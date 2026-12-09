@@ -38,6 +38,7 @@ namespace MWC_Localization_Core
             public float LastAudioTime = -1f;
             public float CurrentSegmentEnd;
             public string CurrentCaption;
+            public string FormattedCaption;
             public GameObject Root;
             public TextMesh Mesh;
             public TextMesh ShadowMesh;
@@ -55,6 +56,7 @@ namespace MWC_Localization_Core
         private readonly List<AudioListener> activeListeners = new List<AudioListener>();
         private readonly List<OverheadTrack> overheadTracks = new List<OverheadTrack>();
         private readonly Func<bool> isEnabled;
+        private int lastListenerScanFrame = -1;
 
         private string assetsFolder;
         private TextMesh subtitleMesh;
@@ -89,6 +91,8 @@ namespace MWC_Localization_Core
             overheadClipTargets.Clear();
             overheadObjectTargets.Clear();
             relevantSources.Clear();
+            activeListeners.Clear();
+            lastListenerScanFrame = -1;
             currentSource = null;
             currentSegments = null;
             ClearOverheadTracks();
@@ -197,6 +201,7 @@ namespace MWC_Localization_Core
             StopCurrentTrack();
             relevantSources.Clear();
             activeListeners.Clear();
+            lastListenerScanFrame = -1;
             ClearOverheadTracks();
             subtitleMesh = null;
             shadowMesh = null;
@@ -212,6 +217,7 @@ namespace MWC_Localization_Core
             overheadObjectTargets.Clear();
             relevantSources.Clear();
             activeListeners.Clear();
+            lastListenerScanFrame = -1;
             ClearOverheadTracks();
             subtitleMesh = null;
             shadowMesh = null;
@@ -335,6 +341,7 @@ namespace MWC_Localization_Core
             overheadObjectTargets.Clear();
             relevantSources.Clear();
             activeListeners.Clear();
+            lastListenerScanFrame = -1;
             subtitleMesh = null;
             shadowMesh = null;
             sourceScanComplete = false;
@@ -394,10 +401,7 @@ namespace MWC_Localization_Core
                     relevantSources.RemoveAt(i--);
                     continue;
                 }
-                if (!IsSourceAudibleToPlayer(source))
-                    continue;
-
-                if (IsOverheadSource(source))
+                if (!IsSourcePlayingAudibly(source) || IsOverheadSource(source) || !IsSourceInRange(source))
                     continue;
 
                 List<SubtitleSegment> script;
@@ -416,6 +420,7 @@ namespace MWC_Localization_Core
 
         private void RefreshAudioListeners()
         {
+            lastListenerScanFrame = Time.frameCount;
             activeListeners.Clear();
             AudioListener[] listeners = Resources.FindObjectsOfTypeAll<AudioListener>();
             for (int i = 0; i < listeners.Length; i++)
@@ -429,18 +434,25 @@ namespace MWC_Localization_Core
 
         private bool IsSourceAudibleToPlayer(AudioSource source)
         {
-            if (source == null || !source.isActiveAndEnabled || source.gameObject == null
-                || !source.gameObject.activeInHierarchy || !source.isPlaying || source.mute
-                || source.volume < MinimumAudibleSourceVolume || AudioListener.pause
-                || AudioListener.volume < MinimumAudibleSourceVolume)
-                return false;
-
             // PL marks overhead scripts separately. Their labels follow the source
             // and are hidden beyond 7 m, but a playing clip remains tracked so it
             // can appear if the player approaches before playback ends.
-            if (IsOverheadSource(source))
-                return true;
+            return IsSourcePlayingAudibly(source) && (IsOverheadSource(source) || IsSourceInRange(source));
+        }
 
+        private static bool IsSourcePlayingAudibly(AudioSource source)
+        {
+            if (source == null || !source.isActiveAndEnabled || !source.isPlaying)
+                return false;
+
+            GameObject owner = source.gameObject;
+            return owner != null && owner.activeInHierarchy && !source.mute
+                && !(source.volume < MinimumAudibleSourceVolume || AudioListener.pause
+                    || AudioListener.volume < MinimumAudibleSourceVolume);
+        }
+
+        private bool IsSourceInRange(AudioSource source)
+        {
             // Respect the AudioSource's own 3D attenuation range for other local audio.
             if (source.spatialBlend > 0.01f)
             {
@@ -455,7 +467,8 @@ namespace MWC_Localization_Core
 
         private float GetNearestListenerDistance(Vector3 sourcePosition)
         {
-            if (activeListeners.Count == 0)
+            // Multiple 3D sources can ask for a listener in the same frame.
+            if (activeListeners.Count == 0 && lastListenerScanFrame != Time.frameCount)
                 RefreshAudioListeners();
 
             float nearest = float.PositiveInfinity;
@@ -482,9 +495,12 @@ namespace MWC_Localization_Core
             if (source == null)
                 return false;
 
-            string clipName = source.clip != null ? source.clip.name : string.Empty;
-            string objectName = source.gameObject != null ? source.gameObject.name : string.Empty;
-            return overheadClipTargets.Contains(clipName) || overheadObjectTargets.Contains(objectName);
+            AudioClip clip = source.clip;
+            if (clip != null && overheadClipTargets.Contains(clip.name))
+                return true;
+
+            GameObject owner = source.gameObject;
+            return owner != null && overheadObjectTargets.Contains(owner.name);
         }
 
         private bool TryResolveScript(AudioSource source, out List<SubtitleSegment> script)
@@ -567,7 +583,7 @@ namespace MWC_Localization_Core
             for (int sourceIndex = 0; sourceIndex < relevantSources.Count; sourceIndex++)
             {
                 AudioSource source = relevantSources[sourceIndex];
-                if (source == null || !IsOverheadSource(source) || !IsSourceAudibleToPlayer(source))
+                if (!IsSourcePlayingAudibly(source) || !IsOverheadSource(source))
                     continue;
 
                 OverheadTrack track = FindOverheadTrack(source);
@@ -613,22 +629,18 @@ namespace MWC_Localization_Core
                 && audioTime >= track.Segments[track.NextSegmentIndex].Timestamp)
             {
                 SubtitleSegment segment = track.Segments[track.NextSegmentIndex++];
+                if (track.CurrentCaption != segment.Text)
+                    track.FormattedCaption = null;
                 track.CurrentCaption = segment.Text;
                 track.CurrentSegmentEnd = GetSegmentEnd(segment, track.NextSegmentIndex, track.Segments, track.Source);
             }
 
             if (track.CurrentCaption != null && audioTime < track.CurrentSegmentEnd)
-                WriteOverheadText(track, track.CurrentCaption);
+                WriteOverheadText(track);
         }
 
-        private void WriteOverheadText(OverheadTrack track, string text)
+        private void WriteOverheadText(OverheadTrack track)
         {
-            if (track == null || track.Source == null || string.IsNullOrEmpty(text))
-            {
-                HideOverheadLabel(track);
-                return;
-            }
-
             EnsureOverheadLabel(track);
             if (track.Root == null || track.Mesh == null)
                 return;
@@ -640,7 +652,10 @@ namespace MWC_Localization_Core
                 return;
             }
 
-            string formatted = WrapOverheadText("\"" + text + "\"", OverheadSingleLineMaxChars);
+            if (track.FormattedCaption == null)
+                track.FormattedCaption = WrapOverheadText("\"" + track.CurrentCaption + "\"", OverheadSingleLineMaxChars);
+
+            string formatted = track.FormattedCaption;
             if (track.Mesh.text != formatted)
                 track.Mesh.text = formatted;
             if (track.ShadowMesh != null && track.ShadowMesh.text != formatted)
@@ -741,6 +756,7 @@ namespace MWC_Localization_Core
             if (track == null)
                 return;
             track.CurrentCaption = null;
+            track.FormattedCaption = null;
             track.CurrentSegmentEnd = 0f;
             HideOverheadLabel(track);
         }

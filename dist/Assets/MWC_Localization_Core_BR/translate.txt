@@ -75,8 +75,10 @@ STEERING WHEEL = VOLANTE
 ALARM CLOCK = DESPERTADOR
 FABRIC ROLL = ROLO DE TECIDO
 SCALE = BALANÇA
+ADJUST = AJUSTAR
 HEIGHT ADJUSTMENT = AJUSTE DE ALTURA
 PROPELLER DRIVE BELT = CORREIA DE TRANSMISSÃO DA HÉLICE
+SEARCH LIGHT = HOLOFOTE
 
 BURGER 25 MK = HAMBÚRGUER 25 MK
 JUMBO CHEESE 37 MK = QUEIJO JUMBO 37 MK
@@ -103,12 +105,15 @@ MOTOR OIL 10W-60 89 MK = ÓLEO DE MOTOR 10W-60 89 MK
 MOTOR OIL 0W-30 125 MK = ÓLEO DE MOTOR 0W-30 125 MK
 Ice Scraper 39.95 MK = RASPADOR DE GELO 39,95 MK
 Lug Wrench 35 MK = CHAVE DE RODA 35 MK
+Wheelcovers 115 MK = CALOTAS 115 MK
 FUNERAL CANDLE 21 MK = VELA FUNERÁRIA 21 MK
+SANDBAG 65 MK = SACO DE AREIA 65 MK
 
 energy drink = BEBIDA ENERGÉTICA
 automatic transmission fluid = FLUIDO DE TRANSMISSÃO AUTOMÁTICA
 classifieds magazine = REVISTA DE CLASSIFICADOS
 sandbag = SACO DE AREIA
+wheel cover box = CAIXA DE CALOTAS
 cable plug = PLUGUE
 Lastname = SOBRENOME
 Post Package = PACOTE POSTAL
@@ -196,6 +201,8 @@ Camshaft Race = EIXO DE COMANDO RACE
 2 Barrel Carb = CARBURADOR DE 2 CORPOS
 4 Barrell Racing Carb = CARBURADOR DE CORRIDA DE 4 CORPOS
 Exhaust Pipe Side = TUBO DE ESCAPE LATERAL
+Exhaust Y Pipe = TUBO DE ESCAPE EM Y
+Side Pipe = TUBO DE ESCAPE LATERAL
 Dual Exhaust Tip = PONTEIRA DE ESCAPE DUPLA
 Fan belt = CORREIA DO VENTILADOR
 rear light = LANTERNA TRASEIRA
@@ -382,6 +389,9 @@ race-mittaristo = medidor de corrida
 peltinen kojetaulu = painel de controle
 puristuspainemittari = testador de compressão
 kiekkamittari halpa = tacômetro barato
+tristar vanteet = rodas tristar
+draggar vanteet kromi = rodas draggar cromadas
+sivuputket = tubos laterais
 
 //Death Screen
 Man found dead from hypothermia = Homem\né achado\nmorto por\nfrio
@@ -984,6 +994,7 @@ OPEN BOX = ABRIR CAIXA
 "Then just place the product box inside the packaging box and thats it!" = "Depois é só colocar a caixa do produto dentro da caixa de embalagem e pronto!"
 "Good luck everybody! You are important part of the IT chain!" = "Boa sorte a todos! Vocês são parte importante da cadeia de TI!"
 "No signal? Now what is this... Fuck this." = "Sem sinal? E agora o que é isso... Foda-se."
+"I am sorry, but managing director is not available today. You should come back tomorrow." = "Sinto muito, mas o diretor não está disponível hoje. Volte amanhã."
 
 //HouseWood CarPos
 Car for sale. = CARRO À VENDA
@@ -1218,3 +1229,74 @@ Mittatilausjouset / Coil spring order    = Pedido de molas helicoidais
 "That house is so rotten I could not get it light up!" = Aquela casa está tão podre que não consegui acender a luz!
 "I think I saw that Koistinen in the window." = Acho que vi aquele Koistinen na janela.
 "What have I become... Why do I do this." = "No que eu me tornei... Por que fiz isso?"
+
+
+// Auction
+"Auction is over! Thank you for participating. Please all payments to the cashier. Good bye!" = "O leilão terminou! Obrigado pela participação. Façam os pagamentos no caixa. Até logo!"
+"First..." = "Dou-lhe uma..."
+"Second..." = "Dou-lhe duas..."
+"Third..." = "Dou-lhe três..."
+"Hello all and welcome to the auction! My name is Cowboy, but mother in law and tax officer calls me just Kari." = "Olá a todos e bem-vindos ao leilão! Meu nome é Cowboy, mas minha sogra e o fiscal me chamam apenas de Kari."
+"Beautiful Saturday morning. But likely not for the bankrupt person that is being auctioned off." = "Uma bela manhã de sábado. Provavelmente não para o falido cujas coisas estão sendo leiloadas."
+"So shall we begin! You have been able to check the stuff, so that there is no surprises like with mother in law." = "Vamos começar! Vocês puderam examinar as coisas, para não terem surpresas como acontece com a sogra."
+"Everything is being auctioned without base price. Minimum bid is 100mk. You could get anything with 100mk!" = "Tudo será leiloado sem preço inicial. O lance mínimo é de 100 mk. Vocês podem levar qualquer coisa por 100 mk!"
+"Next item is interesting, a Hydrocopter. Particularly good with your mother in law as you cant hear her nagging when driving this machine." = "O próximo item é interessante: um hidrocóptero. Ótimo para levar a sogra, pois não dá para ouvir suas reclamações enquanto dirige."
+"So lets begin the auction!" = "Então vamos começar o leilão!"
+"Auction on Saturday! Start time at 10. Location inspection shop parking lot." = "Leilão no sábado! Começa às 10 horas, no estacionamento da inspeção veicular."
+"Sold for a gentleman that looks like is thrown out of a moving car." = "Vendido ao cavalheiro que parece ter sido jogado de um carro em movimento."
+"Sold for a gentleman that looks like a fly." = "Vendido ao cavalheiro que parece uma mosca."
+"Sold for a gentleman that looks like a offspring of Laurel and Hardy." = "Vendido ao cavalheiro que parece filho do Gordo e o Magro."
+"Sold for a gentleman that has always hid his alcohol usage." = "Vendido ao cavalheiro que sempre escondeu o quanto bebe."
+"Sold for a gentleman that drinks his booze with a spoon." = "Vendido ao cavalheiro que toma cachaça de colher."
+"Sold for a gentleman that looks like a sober Epe. Epe is never sober." = "Vendido ao cavalheiro que parece o Epe sóbrio. O Epe nunca está sóbrio."
+"Sold for a gentleman that has escaped here from his nagging wife." = "Vendido ao cavalheiro que veio se esconder da esposa reclamona."
+"Sold for a gentleman that has escaped his mother in law who made a surprise visit." = "Vendido ao cavalheiro que fugiu da sogra depois de uma visita surpresa."
+"Sold for a gentleman that apparently has no fingers." = "Vendido ao cavalheiro que aparentemente não tem dedos."
+"Sold for a gentleman that looks like a president Kekkonen with a hair." = "Vendido ao cavalheiro que parece o presidente Kekkonen com cabelo."
+"Sold for a parking meter lookalike." = "Vendido ao sujeito que parece um parquímetro."
+"Sold for a German dachshund lookalike." = "Vendido ao sujeito que parece um cachorro salsicha."
+"Sold for a parliamentary assistant lookalike." = "Vendido ao sujeito que parece um assessor parlamentar."
+"Sold for a smoked salmon lookalike." = "Vendido ao sujeito que parece um salmão defumado."
+"Sold for a gentleman that looks like a plumber that breaks pipes." = "Vendido ao cavalheiro que parece um encanador que quebra canos."
+"Sold for a magician whose best trick is missing wallet." = "Vendido ao mágico cujo melhor truque é fazer a carteira desaparecer."
+"Sold for a car inspector that is blind lookalike." = "Vendido ao sujeito que parece um inspetor de veículos cego."
+"Sold for a gentleman that looks like novelist who is illiterate." = "Vendido ao cavalheiro que parece um escritor analfabeto."
+"Sold for a gentleman that looks sleepy." = "Vendido ao cavalheiro que parece estar com sono."
+"Sold for a gentleman that looks like a small seashell." = "Vendido ao cavalheiro que parece uma conchinha."
+"Sold for a gentleman that looks like a duck in the eyes of blind person." = "Vendido ao cavalheiro que parece um pato aos olhos de uma pessoa cega."
+"This item has been made by someone." = "Este item foi feito por alguém."
+"And the next item..." = "E o próximo item..."
+"And the next one..." = "E o próximo..."
+"This item is treasure for one, and garbage for other. That is alchemy for sure." = "Este item é um tesouro para uns e lixo para outros. Isso certamente é alquimia."
+"This is something I could have never built. Cowboy is cowboy, but I can't do everything." = "Isso eu nunca conseguiria construir. Cowboy é Cowboy, mas não sei fazer tudo."
+"You probably know better what this next item is." = "Provavelmente vocês sabem melhor do que eu o que é este próximo item."
+"What could I say about this... Likely made from elements. Unlike my mother in law and tax official." = "O que posso dizer sobre isso... Deve ser feito de elementos. Diferente da minha sogra e do fiscal."
+"With this you could figure out where to hide the booze bottle." = "Com isto, talvez vocês descubram onde esconder a garrafa de bebida."
+"Maybe this next item caused the bankrupt to begin with. Perhaps valuable, or not." = "Talvez este item tenha causado a falência. Pode ser valioso, ou não."
+"This item is unknown for blind and deaf. But tax official knows for sure how valuable this is." = "Este item é desconhecido para cegos e surdos. Mas o fiscal certamente sabe quanto vale."
+"Next item, anybody interested? You can always bid it and throw it away." = "Próximo item, alguém interessado? Vocês sempre podem dar um lance e jogar fora depois."
+"This is something you should bid for. Your wife does not agree. And tax official would ask for more. = "Vale a pena dar um lance nisso. Sua esposa discorda. E o fiscal cobraria mais.
+"This item is shaped like my wife. No idea how it looks. And that's what my wife would say as well." = "Este item tem o formato da minha esposa. Não faço ideia de como ele é. E minha esposa diria o mesmo."
+"This is probably most useless item. Probably very important for some of you!" = "Este provavelmente é o item mais inútil. Talvez seja muito importante para alguns de vocês!"
+"You could probably try to bribe police with this item. While you can keep the booze bottle yourself." = "Talvez possam tentar subornar a polícia com este item e ficar com a garrafa para vocês."
+PAY AUCTION PURCHASES = PAGAR COMPRAS DO LEILÃO
+TOTAL AUCTION PURCHASES = TOTAL DAS COMPRAS DO LEILÃO
+Hydrocopter keys = CHAVES DO HIDROCÓPTERO
+
+// Auction items
+Fridgerator = FRIGOBAR
+Tool cart = CARRINHO DE FERRAMENTAS
+Wrecked Satsuma = SATSUMA SUCATADO
+Wrecked Maryada = MARYADA SUCATADO
+Wrecked Lamore = LAMORE SUCATADO
+Car audio system = SISTEMA DE SOM AUTOMOTIVO
+Tractor engine = MOTOR DE TRATOR
+Truck engine = MOTOR DE CAMINHÃO
+Trailer = REBOQUE
+Hydrocopter = HIDROCÓPTERO
+
+// Garage rental
+Tallivuokra = Aluguel da garagem
+"Garage for renting! 310mk per week. Heating and electricity included. Call 08-642891 = "Garagem para alugar! 310 mk por semana. Aquecimento e eletricidade inclusos. Ligue para 08-642891
+"Hello! The garage rent is 310mk and paid directly from the bank account. If you need to cancel the rent, just call again to this number. Thank you!" = "Olá! O aluguel da garagem custa 310 mk e é pago diretamente pela conta bancária. Para cancelar o aluguel, basta ligar novamente para este número. Obrigado!"
+"The garage rent has been now cancelled. Thank you." = "O aluguel da garagem foi cancelado. Obrigado."

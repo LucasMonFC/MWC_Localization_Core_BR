@@ -86,6 +86,9 @@ namespace MWC_Localization_Core
             // Bank Account
             arrayPaths.Add("Systems/BankAccount:0"); // Selite : Transaction descriptions (FI)
 
+            // Auction item names (the bid amount is appended separately by the FSM).
+            arrayPaths.Add("JOBS/AUCTION/AuctionDB:1"); // Items
+
             // Day Array
             arrayPaths.Add("Systems/TV/TVGraphics/CHAT/Day:0");
             arrayPaths.Add("Systems/TV/TVGraphics/GFXTanaanWeek/Text:0");

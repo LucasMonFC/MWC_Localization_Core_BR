@@ -167,6 +167,7 @@ namespace MWC_Localization_Core
             // ATM transaction description labels
             AddTargetRule(byKey, "Systems/BankAccount", "Data", "Interest", 5, "Talletuskorko");
             AddTargetRule(byKey, "Systems/Expenses", "Rent", "Rent", 6, "Vuokra");
+            AddTargetRule(byKey, "Systems/Expenses", "RentGarage", "Rent", 6, "Tallivuokra");
             AddTargetRule(byKey, "Systems/Expenses", "Kela", "Pay", 5, "Ty\u00f6tt\u00f6myystuki");
             AddTargetRule(byKey, "Systems/Expenses", "Livingsupport", "Asumistuki", 4, "Asumistuki");
             AddTargetRule(byKey, "JOBS/ADs", "Data", "Bank transfer 2", 5, "Jakopalkkio");
@@ -411,6 +412,9 @@ namespace MWC_Localization_Core
             AddMagazineFormatRules(byKey, "Sheets/YellowPagesMagazine/Pages/Page2/Right2/Row2/Regular/ListRegular22");
             AddMagazineFormatRules(byKey, "Sheets/YellowPagesMagazine/Pages/Page2/Right2/Row2/Regular/ListRegular23");
             AddMagazineFormatRules(byKey, "Sheets/YellowPagesMagazine/Pages/Page2/Right2/Row2/Regular/ListRegular24");
+
+            // The auction cashier builds the total from a label, a dynamic amount and MK.
+            AddTargetRule(byKey, "JOBS/AUCTION/AuctionDB/PaymentBox", "Buy", "", -1, "TOTAL AUCTION PURCHASES");
         }
     }
 }
