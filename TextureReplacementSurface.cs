@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
+using HutongGames.PlayMaker;
 using HutongGames.PlayMaker.Actions;
 using Ionic.Zip;
 using UnityEngine;
@@ -15,6 +17,7 @@ namespace MWC_Localization_Core
         private const string GameSceneName = "GAME";
         private const string TextureFolderName = "texture";
         private const string DriversLicenceTextureName = "drivers_lincence";
+        private const string PokerMachinePath = "PERAPORTTI/Building/LOD100/VideoPoker/GameLogic/Rami-Pokeri";
         private const string RallyRegistrationObjectPath = "RallyRegistration";
         private const string RallyRegistrationFsmName = "Setup";
         private const string RallyRegistrationStateName = "Init";
@@ -89,6 +92,7 @@ namespace MWC_Localization_Core
         private bool hasApplied;
         private bool hasLoadedReplacementTextures;
         private PlayMakerFSM rallyHookedFsm;
+        private GameObject hookedPokerMachine;
         private bool pendingModTextureApply;
         private int modTextureDelayFramesRemaining;
 
@@ -154,6 +158,8 @@ namespace MWC_Localization_Core
             applied += ApplyMaterialTextures();
             applied += ApplyCameraOverlays();
             applied += ApplyImageSprites();
+            if (loadedSceneName == GameSceneName && sceneTextureKeys.Any(name => name.StartsWith("Pokeri-", StringComparison.OrdinalIgnoreCase)))
+                applied += InstallPokerTextureHooks();
             applied += InstallRallyRefreshHook(loadedSceneName);
 
             pendingModTextureApply = false;
@@ -431,6 +437,45 @@ namespace MWC_Localization_Core
                 CoreConsole.Warning($"[{Name}] Pulou material '{material.name}' durante substituição de textura: {ex.Message}");
                 return 0;
             }
+        }
+
+        private int InstallPokerTextureHooks()
+        {
+            GameObject machine = LocalizationUtils.FindGameObjectIncludingInactive(PokerMachinePath);
+            if (machine == null || machine == hookedPokerMachine)
+                return 0;
+
+            int installed = 0;
+            foreach (PlayMakerFSM fsm in machine.GetComponentsInChildren<PlayMakerFSM>(true))
+            {
+                if (fsm.gameObject != machine && fsm.name != "Pokeri-Game" && fsm.name != "Pokeri-MainMenu")
+                    continue;
+                if (fsm.Fsm == null || fsm.FsmStates == null)
+                    continue;
+                if (!fsm.Fsm.Initialized)
+                    fsm.Fsm.Init(fsm);
+
+                foreach (FsmState state in fsm.FsmStates)
+                {
+                    FsmStateAction[] actions = state.Actions;
+                    // Insert after each screen change, working backwards to keep the original indices.
+                    for (int i = actions.Length - 1; i >= 0; i--)
+                    {
+                        SetMaterialTexture change = actions[i] as SetMaterialTexture;
+                        Texture screen = change?.texture?.Value;
+                        Material material = change?.material?.Value;
+                        if (material == null || screen == null || !screen.name.StartsWith("Pokeri-", StringComparison.OrdinalIgnoreCase))
+                            continue;
+
+                        int after = i + 1 == actions.Length ? -1 : i + 1;
+                        if (MSCLoader.PlayMakerExtensions.FsmInject(fsm, state.Name,
+                            (Action)delegate { ApplyMaterialProperty(material, "_MainTex", null); }, false, after, false))
+                            installed++;
+                    }
+                }
+            }
+            hookedPokerMachine = machine;
+            return installed;
         }
 
         private int ApplyCameraOverlays()
