@@ -80,6 +80,8 @@ HEIGHT ADJUSTMENT = AJUSTE DE ALTURA
 PROPELLER DRIVE BELT = CORREIA DE TRANSMISSÃO DA HÉLICE
 SEARCH LIGHT = HOLOFOTE
 CANOPY = COBERTURA
+coupler = ACOPLADOR
+TANK SWITCH = INTERRUPTOR DE TANQUE
 
 BURGER 25 MK = HAMBÚRGUER 25 MK
 JUMBO CHEESE 37 MK = QUEIJO JUMBO 37 MK
@@ -407,6 +409,8 @@ Häkämyrkytys tappoi miehen Peräjärvellä = Envenenamento por CO\nmata homem 
 Man found dead from carbon poisoning = Monóxido\nde carbono\nmata\nhomem em\nperäjärvi
 Nuori mies kuoli juotuaan energiajuomia = Jovem morre após beber\nbebidas energéticas
 Energy drinks killed local male = Local\nmorre\napós beber\nenergético
+Nuori mies silpoutui hydrokopterin propelliin = Jovem mutilado pela\nhélice do hidrocóptero
+HYDROCOPTER propeller decapitated young male = Jovem e\ndecapitado\npor hélice de\nhidrocóptero
 
 //ATM
 INSERT BANK CARD = INSERIR CARTÃO BANCÁRIO
