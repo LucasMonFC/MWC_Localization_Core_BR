@@ -19,7 +19,7 @@ namespace MSC_Localization_Core
         public override string ID => "MSC_Localization_Core_BR";
         public override string Name => "MSC_Localization_Core";
         public override string Author => "LucasMonOficial";
-        public override string Version => "1.2.0";
+        public override string Version => "1.2.1";
         public override string Description => "Núcleo de localização multilíngue para My Summer Car";
         public override Game SupportedGames => Game.MySummerCar;
 
@@ -40,6 +40,7 @@ namespace MSC_Localization_Core
         // Scene state (formerly SceneTranslationManager).
         // Leaving a scene clears its translated flag so we re-translate on return.
         private string currentScene = string.Empty;
+        private bool gamePostLoadReached;
         private readonly HashSet<string> translatedScenes = new HashSet<string>();
 
         // LateUpdate driver
@@ -110,6 +111,7 @@ namespace MSC_Localization_Core
 
             translatedScenes.Clear();
             currentScene = string.Empty;
+            gamePostLoadReached = false;
 
             LoadCustomFonts();
 
@@ -158,6 +160,7 @@ namespace MSC_Localization_Core
 
         private void Mod_PostLoad()
         {
+            gamePostLoadReached = true;
             ModConsole.Print($"[{Name}] Jogo totalmente carregado - traduzindo...");
             LocalizationUtils.PruneCaches();
             TranslateScene();
@@ -227,7 +230,8 @@ namespace MSC_Localization_Core
                 CoreConsole.Print($"[{Name}] Traduzindo cena do jogo...");
                 TranslateScene();
                 MarkSceneTranslated("GAME");
-                RunSurfaceInitialPasses("Inicial ");
+                // Let the texture surface see the final targets after loading.
+                RunSurfaceInitialPasses("Inicial ", skipTextures: !gamePostLoadReached);
                 config.ApplyGameObjectAdjustments();
             }
             else if (sceneName == "Intro" && ShouldTranslateScene("Intro"))
@@ -344,11 +348,14 @@ namespace MSC_Localization_Core
         private bool HasSceneBeenTranslated(string scene) { return translatedScenes.Contains(scene); }
         private void MarkSceneTranslated(string scene) { translatedScenes.Add(scene); }
 
-        private void RunSurfaceInitialPasses(string logPrefix)
+        private void RunSurfaceInitialPasses(string logPrefix, bool skipTextures = false)
         {
             if (surfaces == null) return;
             for (int i = 0; i < surfaces.Count; i++)
             {
+                if (skipTextures && surfaces[i] == textureReplacementSurface)
+                    continue;
+
                 int count = surfaces[i].InitialPass();
                 if (count > 0)
                     CoreConsole.Print($"[{Name}] {logPrefix ?? string.Empty}{surfaces[i].Name}: traduziu {count}");
@@ -549,7 +556,7 @@ namespace MSC_Localization_Core
                     currentScene = sceneName;
                     MarkSceneTranslated(sceneName);
                     if (sceneName != "Ending")
-                        RunSurfaceInitialPasses("Recarregar ");
+                        RunSurfaceInitialPasses("Recarregar ", skipTextures: sceneName == "GAME" && !gamePostLoadReached);
                     else
                         RunFsmTextHookForScene("Ending");
                     config.ApplyGameObjectAdjustments();
