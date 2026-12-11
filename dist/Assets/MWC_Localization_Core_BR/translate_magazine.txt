@@ -346,3 +346,5 @@ alaletku = mang.inf
 radio = radio
 hubcap = calota
 pölykpsl. = calota
+towbar = engate
+vetokoukku = engate
