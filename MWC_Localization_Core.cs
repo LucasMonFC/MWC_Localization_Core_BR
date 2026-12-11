@@ -19,7 +19,7 @@ namespace MWC_Localization_Core
         public override string ID => "MWC_Localization_Core_BR";
         public override string Name => "MWC_Localization_Core";
         public override string Author => "potatosalad775&LucasMonOficial";
-        public override string Version => "1.6.2";
+        public override string Version => "1.6.3";
         public override string Description => "Núcleo de localização multilíngue para My Winter Car";
         public override Game SupportedGames => Game.MyWinterCar;
 
@@ -58,6 +58,7 @@ namespace MWC_Localization_Core
         private LateUpdateHandler lateUpdateHandler;
         private GameObject reloadHandlerObject;
         private bool isReloading;
+        private bool gamePostLoadReached;
 
         // Font bundle (static so it persists across MSCLoader instance recreation)
         private static AssetBundle fontBundle;
@@ -128,6 +129,7 @@ namespace MWC_Localization_Core
 
             translatedScenes.Clear();
             currentScene = string.Empty;
+            gamePostLoadReached = false;
 
             LoadCustomFonts();
 
@@ -179,6 +181,7 @@ namespace MWC_Localization_Core
 
         private void Mod_PostLoad()
         {
+            gamePostLoadReached = true;
             ModConsole.Print($"[{Name}] Jogo totalmente carregado - traduzindo...");
             TranslateScene();
             MarkSceneTranslated("GAME");
@@ -247,7 +250,9 @@ namespace MWC_Localization_Core
                 CoreConsole.Print($"[{Name}] Traduzindo cena do jogo...");
                 TranslateScene();
                 MarkSceneTranslated("GAME");
-                RunSurfaceInitialPasses("Initial ");
+                // Some game screens populate their texture references during loading.
+                // Apply the texture surface from PostLoad, after those references exist.
+                RunSurfaceInitialPasses("Initial ", skipTextures: !gamePostLoadReached);
                 config.ApplyGameObjectAdjustments();
             }
             else if (sceneName == "Intro" && ShouldTranslateScene("Intro"))
@@ -356,11 +361,14 @@ namespace MWC_Localization_Core
         private bool HasSceneBeenTranslated(string scene) { return translatedScenes.Contains(scene); }
         private void MarkSceneTranslated(string scene) { translatedScenes.Add(scene); }
 
-        private void RunSurfaceInitialPasses(string logPrefix)
+        private void RunSurfaceInitialPasses(string logPrefix, bool skipTextures = false)
         {
             if (surfaces == null) return;
             for (int i = 0; i < surfaces.Count; i++)
             {
+                if (skipTextures && surfaces[i] == textureReplacementSurface)
+                    continue;
+
                 int count = surfaces[i].InitialPass();
                 if (count > 0)
                     CoreConsole.Print($"[{Name}] {logPrefix ?? string.Empty}{surfaces[i].Name}: traduziu {count}");
@@ -569,7 +577,7 @@ namespace MWC_Localization_Core
                 {
                     currentScene = sceneName;
                     MarkSceneTranslated(sceneName);
-                    RunSurfaceInitialPasses("Recarregar ");
+                    RunSurfaceInitialPasses("Recarregar ", skipTextures: sceneName == "GAME" && !gamePostLoadReached);
                     config.ApplyGameObjectAdjustments();
                 }
 
