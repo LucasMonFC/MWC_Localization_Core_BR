@@ -19,7 +19,7 @@ namespace MWC_Localization_Core
         private const string GameSceneName = "GAME";
         private const string TextureFolderName = "texture";
         private const string DriversLicenceTextureName = "drivers_lincence";
-        private const string WildVestTitleReplacementName = "title #156256";
+        private const string WildVestTitleTextureName = "title";
         private const string PokerMachinePath = "PERAPORTTI/Building/LOD100/VideoPoker/GameLogic/Rami-Pokeri";
         private const string RallyRegistrationObjectPath = "RallyRegistration";
         private const string RallyRegistrationFsmName = "Setup";
@@ -915,24 +915,54 @@ namespace MWC_Localization_Core
             if (source == null)
                 return false;
 
-            // Two game textures are named "title". The export suffix distinguishes
-            // the Wild Vest title in the PNG pack, while Unity exposes only "title".
-            if (string.IsNullOrEmpty(suffix) && TryGetWildVestTitle(source, out replacement))
-            {
-                matchedName = WildVestTitleReplacementName;
+            // Multiple exported textures share the runtime name "title". Ignore the
+            // exporter's numeric suffix and use dimensions to select the replacement.
+            if (string.IsNullOrEmpty(suffix) && TryGetWildVestTitle(source, out replacement, out matchedName))
                 return true;
-            }
 
             return TryGetReplacementTexture(source.name, suffix, out replacement, out matchedName);
         }
 
-        private bool TryGetWildVestTitle(Texture source, out Texture2D replacement)
+        private bool TryGetWildVestTitle(Texture source, out Texture2D replacement, out string matchedName)
         {
             replacement = null;
-            return source != null && source.width == 320 && source.height == 240
-                && string.Equals(NormalizeTextureName(source.name), "title", StringComparison.OrdinalIgnoreCase)
-                && replacementTextures.TryGetValue(WildVestTitleReplacementName, out replacement)
-                && replacement != null;
+            matchedName = null;
+            if (source == null || !string.Equals(GetTextureExportBaseName(source.name), WildVestTitleTextureName,
+                StringComparison.OrdinalIgnoreCase))
+                return false;
+
+            foreach (KeyValuePair<string, Texture2D> entry in replacementTextures)
+            {
+                Texture2D candidate = entry.Value;
+                if (!string.Equals(GetTextureExportBaseName(entry.Key), WildVestTitleTextureName,
+                        StringComparison.OrdinalIgnoreCase)
+                    || candidate == null
+                    || candidate.width != source.width
+                    || candidate.height != source.height)
+                    continue;
+
+                replacement = candidate;
+                matchedName = entry.Key;
+                return true;
+            }
+
+            return false;
+        }
+
+        private static string GetTextureExportBaseName(string textureName)
+        {
+            string normalized = NormalizeTextureName(textureName);
+            int suffixStart = normalized.LastIndexOf(" #", StringComparison.Ordinal);
+            if (suffixStart <= 0 || suffixStart + 2 >= normalized.Length)
+                return normalized;
+
+            for (int i = suffixStart + 2; i < normalized.Length; i++)
+            {
+                if (!char.IsDigit(normalized[i]))
+                    return normalized;
+            }
+
+            return normalized.Substring(0, suffixStart);
         }
 
         private bool TryGetReplacementTexture(
@@ -969,9 +999,8 @@ namespace MWC_Localization_Core
                 return false;
 
             Texture2D sourceTexture = sprite.texture;
-            if (TryGetWildVestTitle(sourceTexture, out replacement))
+            if (TryGetWildVestTitle(sourceTexture, out replacement, out matchedName))
             {
-                matchedName = WildVestTitleReplacementName;
                 return true;
             }
 
