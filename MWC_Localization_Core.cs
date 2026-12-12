@@ -58,7 +58,6 @@ namespace MWC_Localization_Core
         private LateUpdateHandler lateUpdateHandler;
         private GameObject reloadHandlerObject;
         private bool isReloading;
-        private bool gamePostLoadReached;
 
         // Font bundle (static so it persists across MSCLoader instance recreation)
         private static AssetBundle fontBundle;
@@ -129,7 +128,6 @@ namespace MWC_Localization_Core
 
             translatedScenes.Clear();
             currentScene = string.Empty;
-            gamePostLoadReached = false;
 
             LoadCustomFonts();
 
@@ -181,11 +179,11 @@ namespace MWC_Localization_Core
 
         private void Mod_PostLoad()
         {
-            gamePostLoadReached = true;
             ModConsole.Print($"[{Name}] Jogo totalmente carregado - traduzindo...");
             TranslateScene();
             MarkSceneTranslated("GAME");
             RunSurfaceInitialPasses(null);
+            textureReplacementSurface?.ApplyDynamicTextures();
             config.ApplyGameObjectAdjustments();
 
             // ALL continuous monitoring runs in LateUpdate to get correct timing relative to game updates.
@@ -250,9 +248,8 @@ namespace MWC_Localization_Core
                 CoreConsole.Print($"[{Name}] Traduzindo cena do jogo...");
                 TranslateScene();
                 MarkSceneTranslated("GAME");
-                // Some game screens populate their texture references during loading.
-                // Apply the texture surface from PostLoad, after those references exist.
-                RunSurfaceInitialPasses("Initial ", skipTextures: !gamePostLoadReached);
+                // The classifieds cover is composed during loading from the scene materials.
+                RunSurfaceInitialPasses("Initial ");
                 config.ApplyGameObjectAdjustments();
             }
             else if (sceneName == "Intro" && ShouldTranslateScene("Intro"))
@@ -361,16 +358,13 @@ namespace MWC_Localization_Core
         private bool HasSceneBeenTranslated(string scene) { return translatedScenes.Contains(scene); }
         private void MarkSceneTranslated(string scene) { translatedScenes.Add(scene); }
 
-        private void RunSurfaceInitialPasses(string logPrefix, bool skipTextures = false)
+        private void RunSurfaceInitialPasses(string logPrefix)
         {
             if (surfaces == null) return;
             for (int i = 0; i < surfaces.Count; i++)
             {
-                if (skipTextures && surfaces[i] == textureReplacementSurface)
-                    continue;
-
                 int count = surfaces[i].InitialPass();
-                if (count > 0)
+                if (count > 0 && surfaces[i] != textureReplacementSurface)
                     CoreConsole.Print($"[{Name}] {logPrefix ?? string.Empty}{surfaces[i].Name}: traduziu {count}");
             }
         }
@@ -577,13 +571,14 @@ namespace MWC_Localization_Core
                 {
                     currentScene = sceneName;
                     MarkSceneTranslated(sceneName);
-                    RunSurfaceInitialPasses("Recarregar ", skipTextures: sceneName == "GAME" && !gamePostLoadReached);
+                    RunSurfaceInitialPasses("Recarregar ");
                     config.ApplyGameObjectAdjustments();
                 }
 
                 // Restart LateUpdate driver with the new surface list (instance hasn't changed but its tick state has)
                 if (lateUpdateHandler != null)
                 {
+                    textureReplacementSurface?.ApplyDynamicTextures();
                     lateUpdateHandler.ClearCache();
                     lateUpdateHandler.Initialize(surfaces, () => HasSceneBeenTranslated("GAME"));
                 }

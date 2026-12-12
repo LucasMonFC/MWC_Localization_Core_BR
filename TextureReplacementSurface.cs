@@ -137,7 +137,7 @@ namespace MWC_Localization_Core
         public int InitialPass()
         {
             string sceneName = Application.loadedLevelName;
-            if (!ShouldApplyInScene(sceneName) || hasApplied)
+            if (!ShouldApplyInScene(sceneName) || hasApplied || pendingModTextureApply)
                 return 0;
 
             if (isEnabled != null && !isEnabled())
@@ -157,7 +157,6 @@ namespace MWC_Localization_Core
 
                 pendingModTextureApply = true;
                 modTextureDelayFramesRemaining = ModTextureDelayFrames;
-                CoreConsole.Print($"[{Name}] Aguardando um frame para incluir alvos de textura de mods");
                 return 0;
             }
 
@@ -173,18 +172,26 @@ namespace MWC_Localization_Core
             applied += ApplyMaterialTextures();
             applied += ApplyCameraOverlays();
             applied += ApplyImageSprites();
-            if (loadedSceneName == GameSceneName && replacementTextures.Count > 0 && sceneTextureKeys.Count > 0)
-            {
-                applied += ApplyGuiTextures();
-                applied += ApplyPlayMakerTextureReferences();
-            }
             if (loadedSceneName == GameSceneName && sceneTextureKeys.Any(name => name.StartsWith("Pokeri-", StringComparison.OrdinalIgnoreCase)))
-                applied += InstallPokerTextureHooks();
+                InstallPokerTextureHooks();
             applied += InstallRallyRefreshHook(loadedSceneName);
 
             pendingModTextureApply = false;
             hasApplied = true;
-            LogUnmatchedTextures();
+            if (loadedSceneName == MainMenuSceneName)
+                LogTextureSummary();
+            return applied;
+        }
+
+        // GUI and PlayMaker references become available later than scene materials.
+        internal int ApplyDynamicTextures()
+        {
+            if (!hasApplied || loadedSceneName != GameSceneName || sceneTextureKeys.Count == 0)
+                return 0;
+
+            int applied = ApplyGuiTextures();
+            applied += ApplyPlayMakerTextureReferences();
+            LogTextureSummary();
             return applied;
         }
 
@@ -206,7 +213,8 @@ namespace MWC_Localization_Core
                 return 0;
             }
 
-            return ApplyLoadedTextures();
+            int applied = ApplyLoadedTextures();
+            return applied + ApplyDynamicTextures();
         }
 
         public void Reset()
@@ -257,7 +265,6 @@ namespace MWC_Localization_Core
             capturedGuiTextures = Resources.FindObjectsOfTypeAll<GUITexture>();
             capturedFsms = Resources.FindObjectsOfTypeAll<PlayMakerFSM>();
             capturedArrayLists = Resources.FindObjectsOfTypeAll<PlayMakerArrayListProxy>();
-            CoreConsole.Print($"[{Name}] Capturou alvos iniciais de textura: {Count(capturedMaterials)} materiais, {Count(capturedOverlays)} overlays, {Count(capturedImages)} imagens");
         }
 
         private void ClearCapturedTextureTargets()
@@ -333,7 +340,6 @@ namespace MWC_Localization_Core
                     return;
                 }
 
-                int totalPngCount = 0;
                 using (ZipFile zip = ZipFile.Read(zipFile))
                 {
                     foreach (ZipEntry entry in zip)
@@ -341,15 +347,15 @@ namespace MWC_Localization_Core
                         if (entry == null || entry.IsDirectory || !IsPngPath(entry.FileName))
                             continue;
 
-                        totalPngCount++;
                         string textureName = Path.GetFileNameWithoutExtension(NormalizeZipPath(entry.FileName));
                         if (string.IsNullOrEmpty(textureName) || !ShouldLoadTextureInScene(textureName, sceneName))
                             continue;
 
-                        sceneTextureKeys.Add(textureName);
-
-                        if (replacementTextures.ContainsKey(textureName))
+                        if (replacementTextures.TryGetValue(textureName, out Texture2D cached) && !IsUnityObjectNull(cached))
+                        {
+                            sceneTextureKeys.Add(textureName);
                             continue;
+                        }
 
                         byte[] bytes;
                         using (MemoryStream stream = new MemoryStream())
@@ -360,12 +366,12 @@ namespace MWC_Localization_Core
 
                         Texture2D texture = LoadPng(bytes, textureName, zipFile + "::" + entry.FileName);
                         if (!IsUnityObjectNull(texture))
-                            replacementTextures.Add(textureName, texture);
+                        {
+                            replacementTextures[textureName] = texture;
+                            sceneTextureKeys.Add(textureName);
+                        }
                     }
                 }
-
-                if (totalPngCount > 0)
-                    CoreConsole.Print($"[{Name}] Carregou ZIP de texturas '{Path.GetFileName(zipFile)}' com {totalPngCount} substituição(ões) PNG");
             }
             catch (Exception ex)
             {
@@ -544,8 +550,6 @@ namespace MWC_Localization_Core
             }
 
             visitedTextureParameters.Clear();
-            if (applied > 0)
-                CoreConsole.Print($"[{Name}] Aplicou {applied} referência(s) de textura do PlayMaker");
             return applied;
         }
 
@@ -668,8 +672,14 @@ namespace MWC_Localization_Core
         private int ApplyTextureReference(Texture original, Func<object> getCurrent, Action<Texture> setTexture)
         {
             if (original == null || !TryGetReplacementTexture(original, null, out Texture2D replacement, out string key)
-                || replacement == null || ReferenceEquals(original, replacement))
+                || replacement == null)
                 return 0;
+
+            if (ReferenceEquals(original, replacement))
+            {
+                matchedTextureNames.Add(key);
+                return 0;
+            }
 
             CopyTextureSettings(original, replacement);
             setTexture(replacement);
@@ -692,13 +702,12 @@ namespace MWC_Localization_Core
             visitedTextureParameters.Clear();
         }
 
-        private int InstallPokerTextureHooks()
+        private void InstallPokerTextureHooks()
         {
             GameObject machine = LocalizationUtils.FindGameObjectIncludingInactive(PokerMachinePath);
             if (machine == null || machine == hookedPokerMachine)
-                return 0;
+                return;
 
-            int installed = 0;
             foreach (PlayMakerFSM fsm in machine.GetComponentsInChildren<PlayMakerFSM>(true))
             {
                 if (fsm.gameObject != machine && fsm.name != "Pokeri-Game" && fsm.name != "Pokeri-MainMenu")
@@ -721,14 +730,12 @@ namespace MWC_Localization_Core
                             continue;
 
                         int after = i + 1 == actions.Length ? -1 : i + 1;
-                        if (MSCLoader.PlayMakerExtensions.FsmInject(fsm, state.Name,
-                            (Action)delegate { ApplyMaterialProperty(material, "_MainTex", null); }, false, after, false))
-                            installed++;
+                        MSCLoader.PlayMakerExtensions.FsmInject(fsm, state.Name,
+                            (Action)delegate { ApplyMaterialProperty(material, "_MainTex", null); }, false, after, false);
                     }
                 }
             }
             hookedPokerMachine = machine;
-            return installed;
         }
 
         private int ApplyCameraOverlays()
@@ -856,9 +863,7 @@ namespace MWC_Localization_Core
                 return 0;
 
             rallyHookedFsm = fsm;
-            ApplyTexturesOnObject(go, RallyCardTextureSuffix);
-            CoreConsole.Print($"[{Name}] Instalou hook de atualização de textura do rally");
-            return 1;
+            return ApplyTexturesOnObject(go, RallyCardTextureSuffix);
         }
 
         private int ApplyTexturesOnObject(GameObject obj, string textureKeySuffix)
@@ -1216,28 +1221,28 @@ namespace MWC_Localization_Core
             replacement.mipMapBias = source.mipMapBias;
         }
 
-        private void LogUnmatchedTextures()
+        private void LogTextureSummary()
         {
-            List<string> unmatched = new List<string>();
-            foreach (string textureName in sceneTextureKeys)
-            {
-                if (matchedTextureNames.Contains(textureName))
-                    continue;
-
-                unmatched.Add(textureName + ".png");
-            }
-
-            if (unmatched.Count == 0)
+            if (sceneTextureKeys.Count == 0)
                 return;
 
-            const int sampleLimit = 5;
-            int sampleCount = Math.Min(unmatched.Count, sampleLimit);
-            string[] sample = new string[sampleCount];
-            for (int i = 0; i < sampleCount; i++)
-                sample[i] = unmatched[i];
+            int matched = sceneTextureKeys.Count(matchedTextureNames.Contains);
+            CoreConsole.Print($"[{Name}] {loadedSceneName}: {sceneTextureKeys.Count} PNG(s) disponíveis, {matched} com alvo identificado durante o carregamento");
+            if (matched == sceneTextureKeys.Count)
+                return;
 
-            string suffix = unmatched.Count > sampleCount ? ", ..." : string.Empty;
-            CoreConsole.Print($"[{Name}] {unmatched.Count} PNG(s) sem alvo encontrado no passe de {loadedSceneName}: {string.Join(", ", sample)}{suffix}");
+            string[] unmatched = sceneTextureKeys
+                .Where(key => !matchedTextureNames.Contains(key))
+                .OrderBy(key => key, StringComparer.OrdinalIgnoreCase)
+                .Select(key => key + ".png")
+                .ToArray();
+
+            const int batchSize = 10;
+            for (int i = 0; i < unmatched.Length; i += batchSize)
+            {
+                int count = Math.Min(batchSize, unmatched.Length - i);
+                CoreConsole.Print($"[{Name}] {loadedSceneName}: sem alvo no passe inicial: {string.Join(", ", unmatched, i, count)}");
+            }
         }
 
         private static bool IsPngPath(string path)
@@ -1369,9 +1374,5 @@ namespace MWC_Localization_Core
             return !IsUnityObjectNull(sprite) && replacementSpriteSet.Contains(sprite);
         }
 
-        private static int Count(Array values)
-        {
-            return values != null ? values.Length : 0;
-        }
     }
 }
