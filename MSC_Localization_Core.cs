@@ -40,7 +40,6 @@ namespace MSC_Localization_Core
         // Scene state (formerly SceneTranslationManager).
         // Leaving a scene clears its translated flag so we re-translate on return.
         private string currentScene = string.Empty;
-        private bool gamePostLoadReached;
         private readonly HashSet<string> translatedScenes = new HashSet<string>();
 
         // LateUpdate driver
@@ -111,7 +110,6 @@ namespace MSC_Localization_Core
 
             translatedScenes.Clear();
             currentScene = string.Empty;
-            gamePostLoadReached = false;
 
             LoadCustomFonts();
 
@@ -160,12 +158,12 @@ namespace MSC_Localization_Core
 
         private void Mod_PostLoad()
         {
-            gamePostLoadReached = true;
             ModConsole.Print($"[{Name}] Jogo totalmente carregado - traduzindo...");
             LocalizationUtils.PruneCaches();
             TranslateScene();
             MarkSceneTranslated("GAME");
             RunSurfaceInitialPasses(null);
+            textureReplacementSurface?.ApplyDynamicTextures();
             config.ApplyGameObjectAdjustments();
 
             // ALL continuous monitoring runs in LateUpdate to get correct timing relative to game updates.
@@ -230,8 +228,7 @@ namespace MSC_Localization_Core
                 CoreConsole.Print($"[{Name}] Traduzindo cena do jogo...");
                 TranslateScene();
                 MarkSceneTranslated("GAME");
-                // Let the texture surface see the final targets after loading.
-                RunSurfaceInitialPasses("Inicial ", skipTextures: !gamePostLoadReached);
+                RunSurfaceInitialPasses("Inicial ");
                 config.ApplyGameObjectAdjustments();
             }
             else if (sceneName == "Intro" && ShouldTranslateScene("Intro"))
@@ -348,16 +345,13 @@ namespace MSC_Localization_Core
         private bool HasSceneBeenTranslated(string scene) { return translatedScenes.Contains(scene); }
         private void MarkSceneTranslated(string scene) { translatedScenes.Add(scene); }
 
-        private void RunSurfaceInitialPasses(string logPrefix, bool skipTextures = false)
+        private void RunSurfaceInitialPasses(string logPrefix)
         {
             if (surfaces == null) return;
             for (int i = 0; i < surfaces.Count; i++)
             {
-                if (skipTextures && surfaces[i] == textureReplacementSurface)
-                    continue;
-
                 int count = surfaces[i].InitialPass();
-                if (count > 0)
+                if (count > 0 && surfaces[i] != textureReplacementSurface)
                     CoreConsole.Print($"[{Name}] {logPrefix ?? string.Empty}{surfaces[i].Name}: traduziu {count}");
             }
         }
@@ -556,7 +550,7 @@ namespace MSC_Localization_Core
                     currentScene = sceneName;
                     MarkSceneTranslated(sceneName);
                     if (sceneName != "Ending")
-                        RunSurfaceInitialPasses("Recarregar ", skipTextures: sceneName == "GAME" && !gamePostLoadReached);
+                        RunSurfaceInitialPasses("Recarregar ");
                     else
                         RunFsmTextHookForScene("Ending");
                     config.ApplyGameObjectAdjustments();
@@ -565,6 +559,7 @@ namespace MSC_Localization_Core
                 // Restart LateUpdate driver with the new surface list (instance hasn't changed but its tick state has)
                 if (lateUpdateHandler != null)
                 {
+                    textureReplacementSurface?.ApplyDynamicTextures();
                     lateUpdateHandler.ClearCache();
                     lateUpdateHandler.Initialize(surfaces, () => HasSceneBeenTranslated("GAME"));
                 }
