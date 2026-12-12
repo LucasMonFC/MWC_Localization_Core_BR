@@ -262,12 +262,13 @@ Some text in the game is baked into textures (driver's licence, rally registrati
 
 1. **Name each PNG after the game texture** it replaces, e.g. `drivers_lincence.png` (the name must match the game's texture name exactly, including its typos; case-insensitive).
 2. **Zip them** and put the `.zip` in the `texture/` subfolder of the assets folder. Every `.zip` there is scanned; folders inside the ZIP are fine, only the file name matters.
-3. **Press F8** or reload the scene. The console logs each replacement, plus every PNG that didn't match any loaded texture.
+3. **Press F8** or reload the scene. With debug logging enabled, the console summarizes matches and lists PNGs that had no target during the initial pass.
 
-Matching is global: every material (and camera `ScreenOverlay`) in the scene using a texture with that name gets the replacement. The original texture's wrap/filter settings are copied over.
+Matching covers game materials, camera overlays, UI sprites, GUI textures and PlayMaker references. Game targets are captured before mod loading. The original texture's wrap/filter settings are copied over.
 
 Special cases:
 - `drivers_lincence` is only applied in the Main Menu; every other texture is only applied in-game.
+- **Minigame titles**: Wild Vest and Fishgame share the name `title`. Keep the original dimensions so each image reaches the right game. A numeric suffix from the exporter (e.g. `title #123.png`) is optional.
 - **Rally registration card**: the card's textures are swapped at runtime, so renderers under `RallyRegistration` look up `<texture name>card` instead (e.g. `rally_registercard.png`). `rally_registercard` is also applied to any material named `cover 1`.
 
 Players can turn this off with **Enable texture replacement** in the mod settings. The change takes effect on F8 or the next scene load; F8 restores the original textures.
