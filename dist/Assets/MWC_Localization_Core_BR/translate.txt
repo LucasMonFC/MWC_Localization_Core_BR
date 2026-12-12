@@ -705,6 +705,8 @@ ohjelmat = programação de
 GSM K-18 CHAT = CHAT GSM K-18
 TÄNÄÄN = PROGRAMAÇÃO DE HOJE
 RALLISPRINT SM = RALLYSPRINT SM
+Rallisprint-SM Peräjärvi, Lauantai = Rallysprint-SM Peräjärvi, sábado
+Rallisprint-SM Peräjärvi, Sunnuntai = Rallysprint-SM Peräjärvi, domingo
 VIITTÄ VAILLE FILMI = FILME QUASE ÀS CINCO
 TULEVAA OHJELMISTOA = PRÓXIMAS ATRAÇÕES
 MUSAMAKASIINI = ARQUIVO MUSICAL
@@ -712,6 +714,7 @@ UUTISET JA SÄÄ = NOTÍCIAS DO TEMPO
 USKO USKOMATONTA = ACREDITE SE QUISER
 HERÄÄ SUOMI = ACORDA, FINLÂNDIA
 KULUTUSKANAVA = CANAL DE CONSUMO
+euraavaksi = A SEGUIR
 
 //Computer POS
 CONNECTION ESTABLISHED: WAITING = CONEXÃO ESTABELECIDA: AGUARDANDO
@@ -1293,16 +1296,16 @@ TOTAL AUCTION PURCHASES = TOTAL DAS COMPRAS DO LEILÃO
 Hydrocopter keys = CHAVES DO HIDROCÓPTERO
 
 // Auction items
-Fridgerator = FRIGOBAR
-Tool cart = CARRINHO DE FERRAMENTAS
-Wrecked Satsuma = SATSUMA SUCATADO
-Wrecked Maryada = MARYADA SUCATADO
-Wrecked Lamore = LAMORE SUCATADO
-Car audio system = SISTEMA DE SOM AUTOMOTIVO
-Tractor engine = MOTOR DE TRATOR
-Truck engine = MOTOR DE CAMINHÃO
-Trailer = REBOQUE
-Hydrocopter = HIDROCÓPTERO
+Fridgerator = Frigobar
+Tool cart = Carrinho de ferramentas
+Wrecked Satsuma = Satsuma sucata
+Wrecked Maryada = Maryada sucata
+Wrecked Lamore = Lamore sucata
+Car audio system = Sistema de som automotivo
+Tractor engine = Motor de trator
+Truck engine = Motor de caminhão
+Trailer = Reboque
+Hydrocopter = Hidrocóptero
 
 // Garage rental
 Tallivuokra = Aluguel da garagem

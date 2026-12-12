@@ -9,6 +9,8 @@ namespace MWC_Localization_Core
 {
     public class ArrayListProxyHandler : ITranslationSurface
     {
+        private const string MagazineCoverPath = "Systems/MarkettiMagazine";
+
         public string Name { get { return "ArrayListProxyHandler"; } }
         public SurfaceCadence Cadence { get { return SurfaceCadence.Slow; } }
         public bool IsComplete { get { return IsArrayMonitoringComplete && IsFontMonitoringComplete; } }
@@ -52,6 +54,7 @@ namespace MWC_Localization_Core
 
         public int InitialPass()
         {
+            if (IsComplete) return 0;
             int total = TranslateAllArrays();
             ApplyFontsToArrayElements();
             return total;
@@ -59,7 +62,7 @@ namespace MWC_Localization_Core
 
         public int MonitorTick(float deltaTime)
         {
-            int total = MonitorAndTranslateArrays();
+            int total = IsArrayMonitoringComplete ? 0 : MonitorAndTranslateArrays();
             ApplyFontsToArrayElements();
             return total;
         }
@@ -74,6 +77,8 @@ namespace MWC_Localization_Core
             arrayPaths.Add("GUI/HUD/Day/HUDValue:0");  // Day names: MONDAY, TUESDAY, etc.
             
             // Magazine System
+            // Logic / Set issue nmbr reads Days into DayS before rendering the cover.
+            arrayPaths.Add(MagazineCoverPath + ":7");
             arrayPaths.Add("CARPARTS/PARTSYSTEM/PostSystem/KeywordsFI:0"); // LinesSelected (FI)
             arrayPaths.Add("CARPARTS/PARTSYSTEM/PostSystem/KeywordsFI:1"); // LinesRandom1 (FI)
             arrayPaths.Add("CARPARTS/PARTSYSTEM/PostSystem/KeywordsFI:2"); // LinesRandom2 (FI)
@@ -108,11 +113,7 @@ namespace MWC_Localization_Core
             parentSearchPaths = new List<string>
             {
                 "GUI/HUD/Day",                            // HUD Day Display
-                "Sheets/YellowPagesMagazine/Page1/Row1",  // Magazine Page 1 Row 1
-                "Sheets/YellowPagesMagazine/Page1/Row2",  // Magazine Page 1 Row 2
-                "Sheets/YellowPagesMagazine/Page2/Row3",  // Magazine Page 2 Row 3
-                "Sheets/YellowPagesMagazine/Page2/Row4",  // Magazine Page 2 Row 4
-                // Add more parent paths as needed
+                "Sheets/YellowPagesMagazine/Pages",       // Both pages, including inactive columns
             };
         }
 
@@ -165,7 +166,7 @@ namespace MWC_Localization_Core
             string lookupPath = arrayKey.Substring(0, colonIndex);
 
             PlayMakerArrayListProxy proxy;
-            if (!arrayProxyCache.TryGetValue(arrayKey, out proxy))
+            if (!arrayProxyCache.TryGetValue(arrayKey, out proxy) || proxy == null)
             {
                 int componentIndex;
                 if (!int.TryParse(arrayKey.Substring(colonIndex + 1), out componentIndex))
@@ -174,24 +175,10 @@ namespace MWC_Localization_Core
                     return 0;
                 }
 
-                // Find GameObject
-                GameObject obj = LocalizationUtils.FindGameObjectIncludingInactive(lookupPath);
-                if (obj == null)
-                {
-                    // Not available yet - this is normal for lazy-loaded content
+                proxy = FindProxy(lookupPath, componentIndex);
+                if (proxy == null)
                     return 0;
-                }
 
-                // Get PlayMakerArrayListProxy component
-                PlayMakerArrayListProxy[] proxies = obj.GetComponents<PlayMakerArrayListProxy>();
-                if (proxies == null || componentIndex >= proxies.Length)
-                {
-                    CoreConsole.Warning($"PlayMakerArrayListProxy[{componentIndex}] não encontrado em {lookupPath}");
-                    return 0;
-                }
-
-                proxy = proxies[componentIndex];
-                // Cache the proxy for later monitoring
                 arrayProxyCache[arrayKey] = proxy;
             }
 
@@ -235,41 +222,52 @@ namespace MWC_Localization_Core
             return translatedCount;
         }
 
-        // Monitor configured arrays that may appear or populate after scene initialization.
-        // Returns number of newly translated items
-        public int MonitorAndTranslateArrays()
+        private static PlayMakerArrayListProxy FindProxy(string path, int index)
         {
-            int totalTranslated = 0;
-
-            foreach (string arrayKey in arrayPaths)
+            // Each schedule has two children named Text. Only one owns the Days list.
+            if (path.StartsWith("Systems/TV/TVGraphics/GFXTanaan", System.StringComparison.Ordinal))
             {
-                // Try to translate arrays that failed before (not yet loaded)
-                if (!translatedArrays.Contains(arrayKey))
-                {
-                    int translated = TranslateArray(arrayKey);
-                    
-                    // Check if array exists and is populated (even if no new translations found)
-                    // This handles cases where arrays are already translated or didn't need translation
-                    bool isPopulated = false;
-                    if (arrayProxyCache.TryGetValue(arrayKey, out PlayMakerArrayListProxy proxy))
-                    {
-                        if (proxy != null && proxy.arrayList != null && proxy.arrayList.Count > 0)
-                        {
-                            isPopulated = true;
-                        }
-                    }
-
-                    // Mark as processed if we translated something OR if the array is fully populated
-                    // This prevents infinite retry loops for already-translated arrays
-                    if (translated > 0 || isPopulated)
-                    {
-                        if (translated > 0) totalTranslated += translated;
-                        translatedArrays.Add(arrayKey);
-                    }
-                }
+                GameObject schedule = LocalizationUtils.FindGameObjectIncludingInactive(path.Substring(0, path.LastIndexOf('/')));
+                if (schedule == null) return null;
+                foreach (var candidate in schedule.GetComponentsInChildren<PlayMakerArrayListProxy>(true))
+                    if (candidate != null && candidate.referenceName == "Days"
+                        && LocalizationUtils.GetGameObjectPath(candidate.gameObject) == path)
+                        return candidate;
+                return null;
             }
 
-            return totalTranslated;
+            GameObject obj = LocalizationUtils.FindGameObjectIncludingInactive(path);
+            if (obj == null) return null;
+            var proxies = obj.GetComponents<PlayMakerArrayListProxy>();
+            if (path == MagazineCoverPath)
+            {
+                // The other lists contain artwork and saved layout data.
+                foreach (var candidate in proxies)
+                    if (candidate != null && candidate.referenceName == "Days")
+                        return candidate;
+                return null;
+            }
+            return index >= 0 && index < proxies.Length ? proxies[index] : null;
+        }
+
+        // Retry only pending targets. Inactive proxies copy the serialized strings
+        // in Awake, so a populated string prefill is sufficient even on an F8 reload.
+        public int MonitorAndTranslateArrays()
+        {
+            int total = TranslateAllArrays();
+            foreach (var pair in arrayProxyCache)
+            {
+                if (translatedArrays.Contains(pair.Key)) continue;
+                var proxy = pair.Value;
+                if (proxy == null) continue;
+
+                bool ready = proxy.arrayList != null
+                    ? proxy.arrayList.Count > 0
+                    : proxy.preFillType == PlayMakerCollectionProxy.VariableEnum.String
+                        && proxy.preFillStringList != null && proxy.preFillStringList.Count > 0;
+                if (ready) translatedArrays.Add(pair.Key);
+            }
+            return total;
         }
 
         // Translate a proxy's serialized prefill list in place. Returns count translated.
@@ -304,7 +302,7 @@ namespace MWC_Localization_Core
         private string FindTranslation(string original, string lookupPath)
         {
             if (mainTranslations.TryGetExact(original, lookupPath, out string translation))
-                return translation;
+                return lookupPath == MagazineCoverPath ? translation.ToUpperInvariant() : translation;
 
             return null;
         }

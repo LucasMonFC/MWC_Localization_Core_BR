@@ -1,137 +1,114 @@
-using System;
 using System.Collections.Generic;
 using UnityEngine;
 
 namespace MWC_Localization_Core
 {
-    /// <summary>
-    /// MonoBehaviour driver for surface MonitorTicks.
-    /// Runs in LateUpdate() so source changes happen after the game's Update().
-    /// </summary>
+    // Keep the full surface list in the mod for scene resets and reloads.
+    // Only unfinished work belongs in LateUpdate.
     public class LateUpdateHandler : MonoBehaviour
     {
-        private List<ITranslationSurface> surfaces;
-        private float[] nextTickTimes;
-        private bool[] loggedRetired;
-        private bool loggedAllRetired;
-        private Func<bool> isGameSceneReady;
-        private bool isInitialized;
-
-        public void Initialize(
-            List<ITranslationSurface> surfaces,
-            Func<bool> isGameSceneReady)
+        private sealed class Pending
         {
-            this.surfaces = surfaces;
-            this.isGameSceneReady = isGameSceneReady;
-            nextTickTimes = surfaces != null ? new float[surfaces.Count] : new float[0];
-            loggedRetired = surfaces != null ? new bool[surfaces.Count] : new bool[0];
-            loggedAllRetired = false;
+            public ITranslationSurface Surface;
+            public float NextTick;
+            public float Interval;
+        }
 
-            // Stagger Slow surfaces so they don't all fire on the same frame.
-            // Each Slow surface fires every ARRAY_MONITOR_INTERVAL, but consecutive
-            // ones are offset by ARRAY_MONITOR_STEP_INTERVAL — same effective load
-            // as the old hardcoded 4-step rotation.
-            float now = Time.time;
+        private readonly List<Pending> pending = new List<Pending>(8);
+        private int gameLevel;
+
+        public void Initialize(List<ITranslationSurface> surfaces)
+        {
+            pending.Clear();
+            gameLevel = Application.loadedLevel;
             int slowIndex = 0;
-            for (int i = 0; i < nextTickTimes.Length; i++)
+            foreach (var surface in surfaces)
             {
-                float offset = 0f;
-                if (surfaces[i].Cadence == SurfaceCadence.Slow)
-                {
-                    offset = slowIndex * LocalizationConstants.ARRAY_MONITOR_STEP_INTERVAL;
-                    slowIndex++;
-                }
-                nextTickTimes[i] = now + offset;
+                var cadence = surface.Cadence;
+                float offset = cadence == SurfaceCadence.Slow
+                    ? slowIndex++ * LocalizationConstants.ARRAY_MONITOR_STEP_INTERVAL : 0f;
+                if (surface.IsComplete)
+                    LogRetired(surface);
+                else if (cadence != SurfaceCadence.OncePerScene)
+                    Schedule(surface, cadence, offset);
             }
+            UpdateEnabled();
+        }
 
-            isInitialized = true;
+        // Settings may change while the driver is asleep. Leave other deadlines intact.
+        internal void RefreshSurface(ITranslationSurface surface)
+        {
+            for (int i = 0; i < pending.Count; i++)
+            {
+                if (pending[i].Surface != surface) continue;
+                if (surface.IsComplete)
+                {
+                    pending.RemoveAt(i);
+                    UpdateEnabled();
+                }
+                return;
+            }
+            if (!surface.IsComplete && surface.Cadence != SurfaceCadence.OncePerScene)
+            {
+                Schedule(surface, surface.Cadence, 0f);
+                enabled = true;
+            }
+        }
+
+        private void Schedule(ITranslationSurface surface, SurfaceCadence cadence, float offset)
+        {
+            float interval = 0f;
+            switch (cadence)
+            {
+                case SurfaceCadence.Slow: interval = LocalizationConstants.ARRAY_MONITOR_INTERVAL; break;
+                case SurfaceCadence.Medium: interval = LocalizationConstants.CHAT_MONITOR_INTERVAL; break;
+                case SurfaceCadence.Fast: interval = LocalizationConstants.FSM_SOURCE_POLL_INTERVAL; break;
+            }
+            pending.Add(new Pending { Surface = surface, NextTick = Time.time + offset, Interval = interval });
         }
 
         private void LateUpdate()
         {
-            if (!isInitialized)
-                return;
-
-            if (Application.loadedLevelName != "GAME")
-                return;
-            if (isGameSceneReady == null || !isGameSceneReady())
-                return;
+            if (Application.loadedLevel != gameLevel) return;
 
             float now = Time.time;
-            float dt = Time.deltaTime;
-            bool allSlowRetired = !loggedAllRetired;
-            for (int i = 0; i < surfaces.Count; i++)
+            for (int i = 0; i < pending.Count; i++)
             {
-                ITranslationSurface s = surfaces[i];
+                Pending item = pending[i];
+                if (now < item.NextTick) continue;
 
-                if (s.IsComplete)
+                var surface = item.Surface;
+                int translated = surface.MonitorTick(Time.deltaTime);
+                if (translated > 0 && item.Interval > 0f)
+                    CoreConsole.Print($"[LateUpdateHandler] {surface.Name}: traduziu {translated} item(ns)");
+
+                if (surface.IsComplete)
                 {
-                    if (!loggedRetired[i])
-                    {
-                        CoreConsole.Print($"[LateUpdateHandler] {s.Name} concluído; aposentando");
-                        loggedRetired[i] = true;
-                    }
-                    continue;
+                    LogRetired(surface);
+                    pending.RemoveAt(i--);
+                    if (pending.Count == 0) UpdateEnabled();
                 }
-
-                // Track whether every Slow surface (array/proxy monitors) has retired.
-                // Surfaces that monitor live data (HUD/Fast/Medium) are intentionally ignored.
-                if (s.Cadence == SurfaceCadence.Slow)
-                    allSlowRetired = false;
-
-                switch (s.Cadence)
-                {
-                    case SurfaceCadence.PerFrame:
-                        s.MonitorTick(dt);
-                        break;
-
-                    case SurfaceCadence.Fast:
-                        if (now >= nextTickTimes[i])
-                        {
-                            s.MonitorTick(dt);
-                            nextTickTimes[i] = now + LocalizationConstants.FSM_SOURCE_POLL_INTERVAL;
-                        }
-                        break;
-
-                    case SurfaceCadence.Medium:
-                        if (now >= nextTickTimes[i])
-                        {
-                            int translated = s.MonitorTick(dt);
-                            if (translated > 0)
-                                CoreConsole.Print($"[LateUpdateHandler] {s.Name}: traduziu {translated} item(ns)");
-                            nextTickTimes[i] = now + LocalizationConstants.CHAT_MONITOR_INTERVAL;
-                        }
-                        break;
-
-                    case SurfaceCadence.Slow:
-                        if (now >= nextTickTimes[i])
-                        {
-                            int translated = s.MonitorTick(dt);
-                            if (translated > 0)
-                                CoreConsole.Print($"[LateUpdateHandler] {s.Name}: traduziu {translated} item(ns)");
-                            nextTickTimes[i] = now + LocalizationConstants.ARRAY_MONITOR_INTERVAL;
-                        }
-                        break;
-
-                    case SurfaceCadence.OncePerScene:
-                        // No tick.
-                        break;
-                }
-            }
-
-            if (allSlowRetired && !loggedAllRetired)
-            {
-                CoreConsole.Print("[LateUpdateHandler] Todas as superfícies de cadência lenta concluídas; agendador aposentado para esta cena");
-                loggedAllRetired = true;
+                else if (item.Interval > 0f)
+                    item.NextTick = now + item.Interval;
             }
         }
 
-        /// <summary>
-        /// Reset scheduler state when scene changes. Surfaces' own Reset() is called by the main class.
-        /// </summary>
+        private static void LogRetired(ITranslationSurface surface)
+        {
+            CoreConsole.Print($"[LateUpdateHandler] {surface.Name} concluído; aposentando");
+        }
+
+        private void UpdateEnabled()
+        {
+            enabled = pending.Count != 0;
+            if (!enabled)
+                CoreConsole.Print("[LateUpdateHandler] Sem tarefas pendentes, agendador desativado");
+        }
+
         public void ClearCache()
         {
-            isInitialized = false;
+            enabled = false;
+            pending.Clear();
         }
     }
 }
