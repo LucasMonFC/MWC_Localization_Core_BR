@@ -52,14 +52,15 @@ namespace MSC_Localization_Core
 
         public int InitialPass()
         {
-            int total = TranslateAllArrays();
+            if (IsComplete) return 0;
+            int total = IsArrayMonitoringComplete ? 0 : TranslateAllArrays();
             ApplyFontsToArrayElements();
             return total;
         }
 
         public int MonitorTick(float deltaTime)
         {
-            int total = MonitorAndTranslateArrays();
+            int total = IsArrayMonitoringComplete ? 0 : MonitorAndTranslateArrays();
             ApplyFontsToArrayElements();
             return total;
         }
@@ -136,7 +137,7 @@ namespace MSC_Localization_Core
             string objectPath = arrayKey.Substring(0, colonIndex);
 
             PlayMakerArrayListProxy proxy;
-            if (!arrayProxyCache.TryGetValue(arrayKey, out proxy))
+            if (!arrayProxyCache.TryGetValue(arrayKey, out proxy) || proxy == null)
             {
                 int componentIndex;
 
@@ -156,7 +157,7 @@ namespace MSC_Localization_Core
 
                 // Get PlayMakerArrayListProxy component
                 PlayMakerArrayListProxy[] proxies = obj.GetComponents<PlayMakerArrayListProxy>();
-                if (proxies == null || componentIndex >= proxies.Length)
+                if (proxies == null || componentIndex < 0 || componentIndex >= proxies.Length)
                 {
                     CoreConsole.Warning($"PlayMakerArrayListProxy[{componentIndex}] não encontrado em {objectPath}");
                     return 0;
@@ -204,37 +205,21 @@ namespace MSC_Localization_Core
         // Returns number of newly translated items
         public int MonitorAndTranslateArrays()
         {
-            int totalTranslated = 0;
-
-            foreach (string arrayKey in arrayPaths)
+            int total = TranslateAllArrays();
+            foreach (var pair in arrayProxyCache)
             {
-                // Try to translate arrays that failed before (not yet loaded)
-                if (!translatedArrays.Contains(arrayKey))
-                {
-                    int translated = TranslateArray(arrayKey);
-                    
-                    // Check if array exists and is populated (even if no new translations found)
-                    // This handles cases where arrays are already translated or didn't need translation
-                    bool isPopulated = false;
-                    if (arrayProxyCache.TryGetValue(arrayKey, out PlayMakerArrayListProxy proxy))
-                    {
-                        if (proxy != null && proxy.arrayList != null && proxy.arrayList.Count > 0)
-                        {
-                            isPopulated = true;
-                        }
-                    }
+                if (translatedArrays.Contains(pair.Key)) continue;
+                var proxy = pair.Value;
+                if (proxy == null) continue;
 
-                    // Mark as processed if we translated something OR if the array is fully populated
-                    // This prevents infinite retry loops for already-translated arrays
-                    if (translated > 0 || isPopulated)
-                    {
-                        if (translated > 0) totalTranslated += translated;
-                        translatedArrays.Add(arrayKey);
-                    }
-                }
+                // Inactive proxies copy their serialized strings in Awake.
+                bool ready = proxy.arrayList != null
+                    ? proxy.arrayList.Count > 0
+                    : proxy.preFillType == PlayMakerCollectionProxy.VariableEnum.String
+                        && proxy.preFillStringList != null && proxy.preFillStringList.Count > 0;
+                if (ready) translatedArrays.Add(pair.Key);
             }
-
-            return totalTranslated;
+            return total;
         }
 
         // Translate a proxy's serialized prefill list in place. Returns count translated.

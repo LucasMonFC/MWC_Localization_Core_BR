@@ -19,7 +19,7 @@ namespace MSC_Localization_Core
         public override string ID => "MSC_Localization_Core_BR";
         public override string Name => "MSC_Localization_Core";
         public override string Author => "LucasMonOficial";
-        public override string Version => "1.2.1";
+        public override string Version => "1.2.2";
         public override string Description => "Núcleo de localização multilíngue para My Summer Car";
         public override Game SupportedGames => Game.MySummerCar;
 
@@ -40,6 +40,7 @@ namespace MSC_Localization_Core
         // Scene state (formerly SceneTranslationManager).
         // Leaving a scene clears its translated flag so we re-translate on return.
         private string currentScene = string.Empty;
+        private int lastLevel = int.MinValue;
         private readonly HashSet<string> translatedScenes = new HashSet<string>();
 
         // LateUpdate driver
@@ -56,7 +57,8 @@ namespace MSC_Localization_Core
         private const string ReloadKeyDisplayPrefix = "Atalho atual de recarga: ";
         private SettingsKeybind reloadKey;
         private SettingsText reloadKeyDisplay;
-        private string lastReloadKeyLabel = string.Empty;
+        private KeyCode lastKey;
+        private KeyCode lastModifier;
         private SettingsCheckBox showDebugLogs;
         private SettingsCheckBox showWarningLogs;
         private SettingsCheckBox enableTextureReplacement;
@@ -79,8 +81,9 @@ namespace MSC_Localization_Core
             reloadKey = Keybind.Add("reloadKey", "Recarregar traduções", KeyCode.F8);
 
             Settings.AddHeader("Configurações");
+            lastKey = reloadKey?.GetKeyValue ?? KeyCode.F8;
+            lastModifier = reloadKey?.GetModifierValue ?? KeyCode.None;
             reloadKeyDisplay = Settings.AddText(ReloadKeyDisplayPrefix + GetReloadKeybindLabel());
-            UpdateReloadKeyDisplay();
 
             Settings.AddHeader("Texturas");
             enableTextureReplacement = Settings.AddCheckBox("enableTextureReplacement", "Ativar substituição de texturas", true);
@@ -110,6 +113,7 @@ namespace MSC_Localization_Core
 
             translatedScenes.Clear();
             currentScene = string.Empty;
+            lastLevel = int.MinValue;
 
             LoadCustomFonts();
 
@@ -169,7 +173,7 @@ namespace MSC_Localization_Core
             // ALL continuous monitoring runs in LateUpdate to get correct timing relative to game updates.
             lateUpdateHandlerObject = new GameObject("MSC_LateUpdateHandler");
             lateUpdateHandler = lateUpdateHandlerObject.AddComponent<LateUpdateHandler>();
-            lateUpdateHandler.Initialize(surfaces, () => HasSceneBeenTranslated("GAME"));
+            lateUpdateHandler.Initialize(surfaces);
         }
 
         private void Mod_Update()
@@ -185,7 +189,12 @@ namespace MSC_Localization_Core
                 return;
             }
 
+            // MSC assigns a distinct build index to each scene.
+            int level = Application.loadedLevel;
+            if (level >= 0 && level == lastLevel) return;
             string sceneName = Application.loadedLevelName;
+            if (string.IsNullOrEmpty(sceneName)) return;
+            lastLevel = level;
             bool sceneChanged = UpdateScene(sceneName);
 
             if (sceneChanged)
@@ -255,15 +264,15 @@ namespace MSC_Localization_Core
 
         private void UpdateReloadKeyDisplay()
         {
-            if (reloadKeyDisplay == null)
+            if (reloadKeyDisplay == null || reloadKey == null)
                 return;
 
-            string label = GetReloadKeybindLabel();
-            if (label == lastReloadKeyLabel)
+            if (lastKey == reloadKey.GetKeyValue && lastModifier == reloadKey.GetModifierValue)
                 return;
 
-            lastReloadKeyLabel = label;
-            reloadKeyDisplay.SetValue(ReloadKeyDisplayPrefix + label);
+            lastKey = reloadKey.GetKeyValue;
+            lastModifier = reloadKey.GetModifierValue;
+            reloadKeyDisplay.SetValue(ReloadKeyDisplayPrefix + GetReloadKeybindLabel());
         }
 
         private ProgressBarMode BeginProgress(string title, int maxValue, string status)
@@ -342,14 +351,16 @@ namespace MSC_Localization_Core
         }
 
         private bool ShouldTranslateScene(string scene) { return !translatedScenes.Contains(scene); }
-        private bool HasSceneBeenTranslated(string scene) { return translatedScenes.Contains(scene); }
         private void MarkSceneTranslated(string scene) { translatedScenes.Add(scene); }
 
         private void RunSurfaceInitialPasses(string logPrefix)
         {
             if (surfaces == null) return;
+            bool game = Application.loadedLevelName == "GAME";
             for (int i = 0; i < surfaces.Count; i++)
             {
+                if (!game && (surfaces[i] is ArrayListProxyHandler || surfaces[i] is FsmArrayTranslator
+                    || surfaces[i] is FsmGuiTranslator)) continue;
                 int count = surfaces[i].InitialPass();
                 if (count > 0 && surfaces[i] != textureReplacementSurface)
                     CoreConsole.Print($"[{Name}] {logPrefix ?? string.Empty}{surfaces[i].Name}: traduziu {count}");
@@ -475,6 +486,7 @@ namespace MSC_Localization_Core
                 yield return null;
 
                 // Drop translation data
+                if (lateUpdateHandler != null) lateUpdateHandler.ClearCache();
                 translations.Clear();
                 translations.ResetPatterns();
                 if (surfaces != null)
@@ -516,6 +528,7 @@ namespace MSC_Localization_Core
                 }
 
                 translatedScenes.Clear();
+                lastLevel = int.MinValue;
 
                 UpdateProgress(progressMode, 5, "Reaplicando fontes...");
                 yield return null;
@@ -560,8 +573,7 @@ namespace MSC_Localization_Core
                 if (lateUpdateHandler != null)
                 {
                     textureReplacementSurface?.ApplyDynamicTextures();
-                    lateUpdateHandler.ClearCache();
-                    lateUpdateHandler.Initialize(surfaces, () => HasSceneBeenTranslated("GAME"));
+                    lateUpdateHandler.Initialize(surfaces);
                 }
 
                 UpdateProgress(progressMode, 7, "Reload concluído.");
@@ -595,13 +607,9 @@ namespace MSC_Localization_Core
 
                 string path = LocalizationUtils.GetGameObjectPath(tm.gameObject);
 
-                if (!string.IsNullOrEmpty(tm.text))
-                {
-                    if (translator.TranslateAndApplyFont(tm, path))
-                        translatedCount++;
-                }
-
-                if (LocalizationConfig.IsForcedFontPath(path) && translator.ApplyFontOnly(tm, path))
+                if (translator.TranslateAndApplyFont(tm, path))
+                    translatedCount++;
+                else if (LocalizationConfig.IsForcedFontPath(path) && translator.ApplyFontOnly(tm, path))
                     forcedFontAppliedCount++;
             }
 

@@ -255,6 +255,10 @@ namespace MSC_Localization_Core
                 if (proxy == null || string.IsNullOrEmpty(proxy.referenceName))
                     continue;
 
+                // The weekday header reads a serialized list copied in Awake, before any news splits.
+                if (proxy.referenceName == "day")
+                    totalTranslated += TranslateArrayListInPlace(proxy.preFillStringList, teletextTranslations, sharedTranslations);
+
                 int translated = TranslateArrayListInPlace(proxy._arrayList, teletextTranslations, sharedTranslations);
                 if (translated > 0)
                 {
@@ -267,7 +271,7 @@ namespace MSC_Localization_Core
         }
 
         internal static int TranslateArrayListInPlace(
-            ArrayList list,
+            IList list,
             Dictionary<string, string> teletextDict,
             TranslationDictionary fallback)
         {

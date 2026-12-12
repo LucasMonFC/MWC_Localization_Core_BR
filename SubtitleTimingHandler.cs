@@ -48,7 +48,6 @@ namespace MSC_Localization_Core
         private readonly List<TimingRule> rules = new List<TimingRule>();
         private readonly HashSet<string> resolvedRules = new HashSet<string>();
         private readonly HashSet<string> translatedSourceRules = new HashSet<string>();
-        private readonly Dictionary<string, GameObject> objectCache = new Dictionary<string, GameObject>();
         private readonly Dictionary<string, float> subtitleDurationsByText = new Dictionary<string, float>();
         private readonly Dictionary<string, float> audioDurationsBySourceKey = new Dictionary<string, float>();
         private TranslationDictionary translations;
@@ -90,7 +89,6 @@ namespace MSC_Localization_Core
             translatedSourceRules.Clear();
             subtitleDurationsByText.Clear();
             audioDurationsBySourceKey.Clear();
-            objectCache.Clear();
         }
 
         public void ClearTranslations()
@@ -211,7 +209,7 @@ namespace MSC_Localization_Core
         {
             changed = false;
 
-            GameObject go = FindTargetObject(rule.ObjectPath);
+            GameObject go = LocalizationUtils.FindGameObjectIncludingInactive(rule.ObjectPath);
             if (go == null)
                 return false;
 
@@ -434,7 +432,7 @@ namespace MSC_Localization_Core
             changed = false;
             resolved = false;
 
-            GameObject go = FindTargetObject(rule.ObjectPath);
+            GameObject go = LocalizationUtils.FindGameObjectIncludingInactive(rule.ObjectPath);
             if (go == null)
                 return false;
 
@@ -735,7 +733,7 @@ namespace MSC_Localization_Core
         {
             changed = false;
 
-            GameObject go = FindTargetObject(objectPath);
+            GameObject go = LocalizationUtils.FindGameObjectIncludingInactive(objectPath);
             if (go == null)
                 return false;
 
@@ -777,40 +775,6 @@ namespace MSC_Localization_Core
             }
 
             return false;
-        }
-
-        private GameObject FindTargetObject(string path)
-        {
-            if (string.IsNullOrEmpty(path))
-                return null;
-
-            GameObject cached;
-            if (objectCache.TryGetValue(path, out cached) && cached != null)
-                return cached;
-
-            GameObject found = GameObject.Find(path);
-            if (found == null)
-            {
-                string leafName = path.Substring(path.LastIndexOf('/') + 1);
-                Transform[] all = Resources.FindObjectsOfTypeAll<Transform>();
-                for (int i = 0; i < all.Length; i++)
-                {
-                    Transform t = all[i];
-                    if (t == null || t.name != leafName)
-                        continue;
-
-                    if (LocalizationUtils.GetGameObjectPath(t.gameObject) == path)
-                    {
-                        found = t.gameObject;
-                        break;
-                    }
-                }
-            }
-
-            if (found != null)
-                objectCache[path] = found;
-
-            return found;
         }
 
         private static FsmState FindState(PlayMakerFSM fsm, string stateName)
