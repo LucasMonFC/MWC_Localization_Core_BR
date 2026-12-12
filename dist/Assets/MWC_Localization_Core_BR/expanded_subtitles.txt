@@ -3873,3 +3873,142 @@ CLIP|wrong number 001|0.60|1.81|Andero, eu tenho um jogo novo!
 CLIP|wrong number 001|2.41|2.41|Você não é o Andero, cai fora, porra!
 CLIP|älänotku|0.00|1.94|Agora não fique aí se balançando!
 CLIP|älänotku|1.94|5.17|Não tem nada de errado com a mesa, é só a sua cabeça que está torta!
+CLIP|hetekka_intro|0.25|0|Oi, pessoal, e bem-vindos ao leilão!
+CLIP|hetekka_intro|5.60|0|Eu me apresento como Cowboy.
+CLIP|hetekka_intro|9.41|0|Já minha sogra e o fiscal me chamam de Hetekka-Kari.
+CLIP|hetekka_intro|16.32|0|Hetekka é nome de cama. Pelo menos ninguém vai querer sentar em cima de mim.
+CLIP|hetekka_intro2|0.00|0|Que bela manhã de sábado, pelo menos pra maioria de nós.
+CLIP|hetekka_intro2|4.85|0|Pro sujeito cujas coisas estão sendo leiloadas, nem tanto.
+CLIP|hetekka_intro2|8.98|0|Tomara que vocês tenham no bolso a grana que faltou pra empresa dele.
+CLIP|hetekka_intro2|15.40|0|Assim ninguém mais precisa falir.
+CLIP|hetekka_intro2|18.30|0|Se fosse comigo, iam embora meu carro, minhas roupas e até meu chapéu.
+CLIP|hetekka_intro2|24.63|0|Teria que vender até a gravata. Ia ser uma cena e tanto.
+CLIP|hetekka_intro2|28.76|0|E garanto que vocês não iam querer ver.
+CLIP|hetekka_intro2|33.85|0|Minha esposa ia olhar e dizer: "E agora, Kari? O que foi dessa vez?"
+CLIP|hetekka_intro2|39.04|0|E eu: "Só tô ensaiando pra minha futura falência."
+CLIP|hetekka_intro3|0.00|0|Então, vamos nessa?
+CLIP|hetekka_intro3|2.77|0|Os itens serão vendidos no estado em que estão.
+CLIP|hetekka_intro3|6.39|0|Vocês já tiveram uma hora pra olhar o que está à venda.
+CLIP|hetekka_intro3|10.72|0|Assim ninguém compra gato por lebre.
+CLIP|hetekka_intro3|13.91|0|Igual quando a sogra vem de brinde com o casamento.
+CLIP|hetekka_intro4|0.00|0|Tudo vai ser vendido sem preço inicial.
+CLIP|hetekka_intro4|3.23|0|O lance sobe de 100 em 100 mk.
+CLIP|hetekka_intro4|6.98|0|Com sorte, dá pra levar qualquer coisa por 100 mk.
+CLIP|hetekka_intro4|12.16|0|É tão pouco que até a sogra ficaria com vergonha,
+CLIP|hetekka_intro4|16.10|0|achando que você não pode pagar mais.
+CLIP|hetekka_letsbegin|0.00|0|Então, vamos começar!
+CLIP|hetekka_1st|0.00|0|Dou-lhe uma...
+CLIP|hetekka_2nd|0.00|0|Dou-lhe duas...
+CLIP|hetekka_3rd|0.00|0|Dou-lhe três...
+CLIP|hetekka_present01|0.00|0|Agora temos aqui um objeto que alguém fez, em algum lugar, algum dia.
+CLIP|hetekka_present02|0.00|0|E o próximo item...
+CLIP|hetekka_present03|0.00|0|E o próximo...
+CLIP|hetekka_present04|0.00|0|Olhem só o que temos agora.
+CLIP|hetekka_present04|2.38|0|A primeira coisa que me vem à cabeça é: o tesouro de um é o lixo de outro.
+CLIP|hetekka_present04|7.30|0|Mas o contrário já é outra história.
+CLIP|hetekka_present04|9.55|0|Brincadeiras à parte, a gente só descobre quanto vale a sucata
+CLIP|hetekka_present04|11.39|0|quando ela troca de dono e alguém paga por ela.
+CLIP|hetekka_present04|16.07|0|Quem se livra da sua sucata ganha dinheiro. Quem compra gasta.
+CLIP|hetekka_present04|22.08|0|Esse negócio de leilão tem um quê de alquimia.
+CLIP|hetekka_present05|0.00|0|Temos à venda uma coisa que eu não saberia construir nem se me obrigassem.
+CLIP|hetekka_present05|6.92|0|Cowboy é Cowboy, mas nem o Cowboy consegue fazer tudo.
+CLIP|hetekka_present06|0.00|0|Agora temos isso aqui. Seja lá o que for.
+CLIP|hetekka_present06|2.64|0|Vocês já devem ter olhado bem e sabem pelo que estão dando lance.
+CLIP|hetekka_present07|0.00|0|Temos isso aqui. O que será que eu posso dizer a respeito?
+CLIP|hetekka_present07|4.07|0|De uma coisa eu tenho certeza: é feito de elementos.
+CLIP|hetekka_present07|8.63|0|Já minha sogra parece feita de tudo o que sobrou.
+CLIP|hetekka_present07|13.14|0|E pro fiscal vale o mesmo. Um abraço pra ele.
+CLIP|hetekka_present08|0.00|0|Com isso aqui, dá pra inventar um jeito de esconder a garrafa de bebida.
+CLIP|hetekka_present09|0.00|0|Aqui está um objeto que, pra alguém, deve valer muito.
+CLIP|hetekka_present09|4.61|0|Pelo menos já valeu, pra quem teve de se desfazer dele por causa da falência.
+CLIP|hetekka_present09|10.22|0|Ou vai ver foi esse troço que causou a falência. Quem é que sabe?
+CLIP|hetekka_present10|0.00|0|Um cego não saberia dizer que cara isso tem,
+CLIP|hetekka_present10|4.85|0|e um surdo não saberia dizer que barulho faz.
+CLIP|hetekka_present10|7.64|0|Mas o fiscal saberia dizer exatamente quanto custa,
+CLIP|hetekka_present10|11.90|0|mesmo que tivesse saído quase de graça.
+CLIP|hetekka_present11|0.00|0|Temos aqui mais um item.
+CLIP|hetekka_present11|2.62|0|Alguém se interessa?
+CLIP|hetekka_present11|5.16|0|Na pior das hipóteses, dá pra chutar isso pra fora do caminho.
+CLIP|hetekka_present11|10.06|0|Só não chute com muita força, senão quebra o dedo do pé.
+CLIP|hetekka_present11|14.12|0|Aí vai sair mancando que nem minha sogra.
+CLIP|hetekka_present12|0.00|0|Temos aqui um objeto com o formato da minha esposa.
+CLIP|hetekka_present12|4.14|0|Por mais que eu olhe, não consigo saber que cara tem.
+CLIP|hetekka_present12|9.58|0|Minha esposa diria o mesmo, só que acrescentaria
+CLIP|hetekka_present12|11.97|0|que é tão enferrujado quanto eu.
+CLIP|hetekka_present13|0.25|0|Temos aqui uma coisa que deve ser inútil pro primeiro,
+CLIP|hetekka_present13|4.37|0|pro segundo, pro terceiro e pro quarto...
+CLIP|hetekka_present13|9.11|0|Pro quinto e pro sexto também. Mas talvez seja indispensável pra alguém aqui!
+CLIP|hetekka_present14|0.00|0|Se me perguntarem, vale a pena dar um lance nisso.
+CLIP|hetekka_present14|5.59|0|Sua esposa provavelmente diria que não vale.
+CLIP|hetekka_present14|9.08|0|E o fiscal mandaria você pagar o que deve.
+CLIP|hetekka_present15|0.00|0|Esse item aqui pode salvar uma garrafa de bebida.
+CLIP|hetekka_present15|4.60|0|O Epe comprou um desses. Quando a polícia apareceu pra multar ele de novo...
+CLIP|hetekka_present15|11.41|0|O Epe subornou o policial com um desses.
+CLIP|hetekka_present15|14.43|0|Assim ele não precisou dar a bebida de suborno. Ficou com a garrafa.
+CLIP|hetekka_present16_hydrocopter|0.00|0|Agora tenho pra vocês uma máquina e tanto.
+CLIP|hetekka_present16_hydrocopter|3.93|0|Isto é um hidrocóptero.
+CLIP|hetekka_present16_hydrocopter|6.71|0|Quase um helicóptero. Quer dizer, nem de longe.
+CLIP|hetekka_present16_hydrocopter|10.78|0|Era usado num instituto de pesquisa de focas.
+CLIP|hetekka_present16_hydrocopter|15.01|0|Mas fazia um barulho infernal e atrapalhava a reprodução das focas.
+CLIP|hetekka_present16_hydrocopter|20.27|0|Aliás, atrapalhava a vida delas em geral.
+CLIP|hetekka_present16_hydrocopter|23.75|0|Só por isso já vale a pena comprar.
+CLIP|hetekka_present16_hydrocopter|26.32|0|Com esse barulho, você nem ouve a esposa reclamar ou a sogra chegar.
+CLIP|hetekka_present16_hydrocopter|33.26|0|Se a sogra perguntar se ainda tem café e pão doce, você grita:
+CLIP|hetekka_present16_hydrocopter|37.02|0|"Desculpa, não tô ouvindo! Tô sem tempo, tenho que ir pesquisar as focas!"
+CLIP|hetekka_present16_hydrocopter|43.22|0|Aí é só dar partida e cair fora.
+CLIP|hetekka_soldto01|0.00|0|Vendido ao cavalheiro que parece ter caído de um carro em movimento,
+CLIP|hetekka_soldto01|6.44|0|numa curva fechada. E mais de uma vez.
+CLIP|hetekka_soldto01|8.80|0|Aconteceu com a minha sogra uma vez. Pensei: "Será que ficou por lá?"
+CLIP|hetekka_soldto01|14.62|0|Mas não.
+CLIP|hetekka_soldto01|15.79|0|Ela se arrastou de volta pro carro, pra minha decepção.
+CLIP|hetekka_soldto02|0.00|0|Vendido àquele cavalheiro com cara de mosca.
+CLIP|hetekka_soldto03|0.00|0|Vendido ao cavalheiro que parece filho do Gordo e o Magro.
+CLIP|hetekka_soldto03|6.40|0|É comprido até demais pra um sujeito tão baixinho.
+CLIP|hetekka_soldto04|0.00|0|Vendido ao sujeito que parece nunca ter bebido... na frente dos outros.
+CLIP|hetekka_soldto05|0.00|0|Vendido ao sujeito que parece tomar pinga como bebida
+CLIP|hetekka_soldto05|4.60|0|e comer pinga de colher, como se fosse comida.
+CLIP|hetekka_soldto06|0.00|0|Vendido àquele cavalheiro charmoso, que parece o Epe sóbrio.
+CLIP|hetekka_soldto06|6.37|0|A graça é que o Epe nunca tá sóbrio.
+CLIP|hetekka_soldto07|0.00|0|Vendido ao cavalheiro que veio só pra não ouvir a esposa
+CLIP|hetekka_soldto07|5.19|0|reclamando desde sábado de manhã.
+CLIP|hetekka_soldto08|0.00|0|Vendido ao cavalheiro que fugiu de casa porque a sogra apareceu de surpresa.
+CLIP|hetekka_soldto09|0.00|0|Vendido ao cavalheiro sem dedos que parece um torneiro mecânico.
+CLIP|hetekka_soldto10|0.00|0|Vendido ao sujeito que parece o presidente Kekkonen com cabelo.
+CLIP|hetekka_soldto11|0.00|0|Vendido ao sujeito que parece um parquímetro.
+CLIP|hetekka_soldto12|0.00|0|Vendido ao sujeito que parece um cachorro salsicha.
+CLIP|hetekka_soldto13|0.00|0|Vendido ao sujeito que parece um assessor parlamentar.
+CLIP|hetekka_soldto14|0.00|0|Vendido ao sujeito que parece um salmão defumado.
+CLIP|hetekka_soldto15|0.00|0|Vendido ao sujeito que parece um encanador que quebra canos.
+CLIP|hetekka_soldto16|0.00|0|Vendido ao mágico cujo melhor truque é fazer a carteira sumir.
+CLIP|hetekka_soldto17|0.00|0|Vendido ao sujeito que parece um inspetor de veículos cego.
+CLIP|hetekka_soldto18|0.00|0|Vendido ao sujeito que parece um escritor analfabeto.
+CLIP|hetekka_soldto19|0.00|0|Vendido ao sujeito que parece que ainda nem acordou direito hoje.
+CLIP|hetekka_soldto20|0.00|0|Vendido ao cavalheiro que parece uma conchinha.
+CLIP|hetekka_soldto21|0.00|0|Vendido ao cavalheiro que, se um cego apalpasse, ia perguntar:
+CLIP|hetekka_soldto21|7.29|0|"Isso aqui é um pato enorme?"
+CLIP|hetekka_soldto21|9.81|0|Eu não me ofenderia. Ele tem mais cara de pato do que o cego.
+CLIP|hetekka_soldto21|15.97|0|Mas o fiscal reconheceria os dois de olhos fechados
+CLIP|hetekka_soldto21|21.91|0|e cobraria metade do patrimônio em imposto.
+CLIP|hetekka_outro|0.00|0|Pronto, os itens foram vendidos!
+CLIP|hetekka_outro|2.67|0|Fiquem de olho nos anúncios do jornal pra saber quando tem outro leilão.
+CLIP|hetekka_outro|7.97|0|E apareçam pra dar lances de novo.
+CLIP|hetekka_outro|10.55|0|Aqui dá pra gritar com alguém além da esposa, da sogra ou do fiscal.
+CLIP|hetekka_outro|16.33|0|Em outros cantos da Finlândia, acham que Cowboy só mexe com vaca.
+CLIP|hetekka_outro|19.78|0|Lá de onde eu vim, Cowboy é quem faz bons negócios.
+CLIP|hetekka_outro|24.59|0|Lembrem-se: quando o Cowboy vem negociar, negócio é o que não falta.
+CLIP|hetekka_outro|31.33|0|Passem no caixa e paguem os itens que compraram.
+CLIP|hetekka_outro|35.71|0|Muito obrigado a todos. Tchau e até a próxima!
+CLIP|hetekka_nobids1|0.00|0|Façam um lance, nem que seja só um.
+CLIP|hetekka_nobids1|2.76|0|É um leilão de falência, mas não é pra me levar à falência!
+CLIP|hetekka_nobids2|0.00|0|Algum lance?
+CLIP|hetekka_nobids3|0.00|0|Começa por 100 mk!
+CLIP|hetekka_nobids4|0.00|0|Nenhum lance!
+CLIP|hetekka_random1|0.00|0|Mesmo que não sirvam pra vocês, vale comprar esses itens.
+CLIP|hetekka_random1|5.36|0|Dá pra trocar por outra coisa. Perguntem pro Epe.
+CLIP|hetekka_random1|9.40|0|Uma vez ele me perguntou se eu sabia que tipo de troca dá pra fazer
+CLIP|hetekka_random1|15.67|0|com chinelos, luvas, trapos e um fora.
+CLIP|hetekka_random1|18.56|0|Eu não sabia. Aí ele disse que, quando deixa os chinelos na casa errada,
+CLIP|hetekka_random1|24.94|0|compra luvas pra esposa pra evitar encrenca.
+CLIP|hetekka_random1|31.83|0|Quando a namorada vai morar com ele, ela traz um monte de trapos.
+CLIP|hetekka_random1|36.40|0|E quando a esposa descobre, ele leva um fora.
+CLIP|hetekka_random1|40.76|0|Se perguntarem pro Epe se é verdade, ele nem confirma nem desmente.

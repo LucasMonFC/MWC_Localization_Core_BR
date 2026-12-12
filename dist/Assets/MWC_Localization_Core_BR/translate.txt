@@ -1307,6 +1307,7 @@ Tractor engine = Motor de trator
 Truck engine = Motor de caminhão
 Trailer = Reboque
 Hydrocopter = Hidrocóptero
+Floor jack = Macaco de chão
 
 // Garage rental
 Tallivuokra = Aluguel da garagem
