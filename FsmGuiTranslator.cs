@@ -338,9 +338,7 @@ namespace MWC_Localization_Core
         /// state's FINISHED event can fire and drive the configured transition
         /// (e.g. Thrist/Pivot:Scale/State 3 -> White). Per-frame SetProperty: skip
         /// Finish() so OnUpdate keeps re-translating each frame, since SetProperty
-        /// keeps overwriting the TextMesh with the Finnish source. The dict lookup
-        /// is LRU-cached, so the per-frame cost is a hash hit plus a TextMesh.text
-        /// assignment.
+        /// keeps overwriting the TextMesh with the Finnish source. The last result is cached per action.
         /// </summary>
         public class TranslateTextMeshAction : HutongGames.PlayMaker.FsmStateAction
         {
@@ -349,6 +347,9 @@ namespace MWC_Localization_Core
             public string label;
             public string path;
             public bool finishOnEnter;
+            private string lastSource;
+            private string lastResult;
+            private int lastRevision;
 
             public override void OnEnter()
             {
@@ -365,15 +366,23 @@ namespace MWC_Localization_Core
             {
                 try
                 {
-                    if (target == null || target.gameObject == null) return;
+                    if (target == null) return;
 
                     string source = target.text;
                     if (string.IsNullOrEmpty(source) || translations == null) return;
 
-                    if (!translations.TryTranslate(source, path, out string translated)) return;
-                    if (string.IsNullOrEmpty(translated) || translated == source) return;
+                    // This action has a fixed target and scope. Cache misses too, so
+                    // repeated unknown labels don't scan every pattern every frame.
+                    if (source != lastSource || lastRevision != translations.Revision)
+                    {
+                        translations.TryTranslate(source, path, out lastResult);
+                        lastSource = source;
+                        lastRevision = translations.Revision;
+                    }
 
-                    target.text = translated;
+                    // PlayMaker can rewrite the same original every frame.
+                    if (!string.IsNullOrEmpty(lastResult) && lastResult != source)
+                        target.text = lastResult;
                 }
                 catch (System.Exception ex)
                 {
@@ -406,66 +415,51 @@ namespace MWC_Localization_Core
             private TextMesh interactionMesh;
             private TextMesh subtitlesMesh;
             private Vector3 partnameBaseLocalPosition;
-            private bool hasBasePosition;
+            private Vector3 targetPosition;
+            private int lastMaxLines;
+            private LineCount partnameLines, interactionLines, subtitleLines;
 
             public void Refresh()
             {
-                if (partnamePrimary == null || partnamePrimary.gameObject == null)
+                if (partnamePrimary == null)
                 {
                     partnamePrimary = ResolveTextMesh(PartnamePath);
                     if (partnamePrimary == null) return;
+                    partnameBaseLocalPosition = partnamePrimary.transform.localPosition;
+                    lastMaxLines = 0;
                 }
-                if (interactionMesh == null || interactionMesh.gameObject == null)
+                if (interactionMesh == null)
                     interactionMesh = ResolveTextMesh(InteractionPath);
-                if (subtitlesMesh == null || subtitlesMesh.gameObject == null)
+                if (subtitlesMesh == null)
                     subtitlesMesh = ResolveTextMesh(SubtitlesPath);
 
                 Transform t = partnamePrimary.transform;
-                if (!hasBasePosition)
+                int maxLines = System.Math.Max(partnameLines.Read(partnamePrimary),
+                    System.Math.Max(interactionLines.Read(interactionMesh), subtitleLines.Read(subtitlesMesh)));
+
+                if (maxLines != lastMaxLines)
                 {
-                    // First call - capture Partname's current local position as the
-                    // neutral baseline. Assumes no other code has nudged Partname yet
-                    // (matches the assumption the old GuiTextMonitor made).
-                    partnameBaseLocalPosition = t.localPosition;
-                    hasBasePosition = true;
+                    lastMaxLines = maxLines;
+                    targetPosition = partnameBaseLocalPosition;
+                    targetPosition.y += maxLines <= 1 ? SingleLineOffset
+                        : System.Math.Min(MaxOffset, TwoLineOffset + (maxLines - 2) * PerExtraLineStep);
                 }
 
-                int maxLines = CountLines(partnamePrimary);
-                int interactionLines = CountLines(interactionMesh);
-                if (interactionLines > maxLines) maxLines = interactionLines;
-                int subtitleLines = CountLines(subtitlesMesh);
-                if (subtitleLines > maxLines) maxLines = subtitleLines;
-
-                float offsetY;
-                if (maxLines <= 1)
-                {
-                    offsetY = SingleLineOffset;
-                }
-                else
-                {
-                    offsetY = TwoLineOffset + (maxLines - 2) * PerExtraLineStep;
-                    if (offsetY > MaxOffset) offsetY = MaxOffset;
-                }
-
-                Vector3 target = new Vector3(
-                    partnameBaseLocalPosition.x,
-                    partnameBaseLocalPosition.y + offsetY,
-                    partnameBaseLocalPosition.z);
-
-                // Skip the write if Partname is already at the target position to
-                // avoid triggering unnecessary transform-changed callbacks. Shadow is
-                // a child of Partname (per the GameObject hierarchy path) so it rides
-                // along automatically when the parent's local position changes.
-                if (t.localPosition != target)
-                    t.localPosition = target;
+                // Restore the offset even if the game moved the parent without changing text.
+                if (t.localPosition != targetPosition)
+                    t.localPosition = targetPosition;
             }
 
             public void Reset()
             {
+                // F8 can run while the offset is visible. Don't capture it as the new baseline.
+                if (partnamePrimary != null && lastMaxLines > 1 && partnamePrimary.transform.localPosition == targetPosition)
+                    partnamePrimary.transform.localPosition = partnameBaseLocalPosition;
                 partnamePrimary = null;
                 interactionMesh = null;
                 subtitlesMesh = null;
-                hasBasePosition = false;
+                lastMaxLines = 0;
+                partnameLines = interactionLines = subtitleLines = default(LineCount);
             }
 
             private static TextMesh ResolveTextMesh(string path)
@@ -474,26 +468,30 @@ namespace MWC_Localization_Core
                 return go != null ? go.GetComponent<TextMesh>() : null;
             }
 
-            private static int CountLines(TextMesh textMesh)
+            private struct LineCount
             {
-                if (textMesh == null || textMesh.gameObject == null || !textMesh.gameObject.activeInHierarchy)
-                    return 1;
+                private string previous;
+                private int lines;
 
-                string text = textMesh.text;
-                if (string.IsNullOrEmpty(text)) return 1;
-
-                int lines = 1;
-                for (int i = 0; i < text.Length; i++)
+                public int Read(TextMesh mesh)
                 {
-                    if (text[i] == '\n') lines++;
+                    if (mesh == null || !mesh.gameObject.activeInHierarchy) return 1;
+                    string text = mesh.text;
+                    if (string.IsNullOrEmpty(text)) return 1;
+                    if (text == previous) return lines;
+
+                    previous = text;
+                    lines = 1;
+                    for (int i = 0; i < text.Length; i++)
+                        if (text[i] == '\n') lines++;
+                    return lines;
                 }
-                return lines;
             }
         }
 
         /// <summary>
         /// Appended at the end of each layout-contributing state (Partname/On,
-        /// Interaction/State 1, Subtitles/State 3). Whenever the state enters, ticks,
+        /// Subtitles/State 3). Whenever the state enters, ticks,
         /// or exits, recomputes Partname's Y offset against the current live line
         /// counts of all three indicators. OnExit ensures the offset relaxes when an
         /// indicator's display state transitions out.

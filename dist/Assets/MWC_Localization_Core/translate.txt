@@ -687,6 +687,8 @@ ohjelmat = 프로그램
 GSM K-18 CHAT = GSM K-18 채팅
 TÄNÄÄN = 오늘
 RALLISPRINT SM = 랠리스프린트 SM
+Rallisprint-SM Peräjärvi, Lauantai = 랠리스프린트 Peräjärvi (토)
+Rallisprint-SM Peräjärvi, Sunnuntai = 랠리스프린트 Peräjärvi (일)
 VIITTÄ VAILLE FILMI = 개봉 예정 영화
 TULEVAA OHJELMISTOA = 방영 예정 프로그램
 MUSAMAKASIINI = 음악 창고
@@ -694,6 +696,7 @@ UUTISET JA SÄÄ = 뉴스와 날씨
 USKO USKOMATONTA = 믿기 어려운 이야기
 HERÄÄ SUOMI = 깨어나라, 핀란드
 KULUTUSKANAVA = 소비자 채널
+euraavaksi = 다음 프로그램
 
 //// Computer POS
 Copying... 0% = 복사 중... 0%
@@ -1145,3 +1148,15 @@ Game over = 게임 오버
 Pelaajan Nimi = 플레이어 이름
 Traumatized! Game over! = 충격! 게임 오버!
 Oven = 오븐
+
+//// Auction
+Fridgerator = 소형 냉장고
+Tool cart = 공구 카트
+Wrecked Satsuma = 사츠마 폐차
+Wrecked Maryada = 마리야다 폐차
+Wrecked Lamore = 라모레 폐차
+Car audio system = 카 오디오
+Tractor engine = 트랙터 엔진
+Truck engine = 트럭 엔진
+Trailer = 트레일러
+Hydrocopter = 하이드로콥터

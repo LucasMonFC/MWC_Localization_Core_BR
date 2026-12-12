@@ -42,6 +42,7 @@ namespace MWC_Localization_Core
 
         // Scene state (formerly SceneTranslationManager).
         // Leaving a scene clears its translated flag so we re-translate on return.
+        private int lastLevel = int.MinValue;
         private string currentScene = string.Empty;
         private readonly HashSet<string> translatedScenes = new HashSet<string>();
 
@@ -93,6 +94,7 @@ namespace MWC_Localization_Core
             CoreConsole.Initialize(showDebugLogs, showWarningLogs);
 
             translatedScenes.Clear();
+            lastLevel = int.MinValue;
             currentScene = string.Empty;
 
             LoadCustomFonts();
@@ -133,6 +135,8 @@ namespace MWC_Localization_Core
         {
             ModConsole.Print($"[{Name}] Game fully loaded - translating...");
             TranslateScene();
+            UpdateScene("GAME");
+            lastLevel = Application.loadedLevel;
             MarkSceneTranslated("GAME");
             RunSurfaceInitialPasses(null);
             config.ApplyGameObjectAdjustments();
@@ -140,7 +144,7 @@ namespace MWC_Localization_Core
             // ALL continuous monitoring runs in LateUpdate to get correct timing relative to game updates.
             lateUpdateHandlerObject = new GameObject("MWC_LateUpdateHandler");
             lateUpdateHandler = lateUpdateHandlerObject.AddComponent<LateUpdateHandler>();
-            lateUpdateHandler.Initialize(surfaces, () => HasSceneBeenTranslated("GAME"));
+            lateUpdateHandler.Initialize(surfaces);
         }
 
         private void Mod_Update()
@@ -154,7 +158,11 @@ namespace MWC_Localization_Core
                 return;
             }
 
+            int level = Application.loadedLevel;
+            if (level >= 0 && level == lastLevel) return;
             string sceneName = Application.loadedLevelName;
+            if (string.IsNullOrEmpty(sceneName)) return;
+            lastLevel = level;
             bool sceneChanged = UpdateScene(sceneName);
 
             if (sceneChanged)
@@ -226,14 +234,17 @@ namespace MWC_Localization_Core
         }
 
         private bool ShouldTranslateScene(string scene) { return !translatedScenes.Contains(scene); }
-        private bool HasSceneBeenTranslated(string scene) { return translatedScenes.Contains(scene); }
         private void MarkSceneTranslated(string scene) { translatedScenes.Add(scene); }
 
         private void RunSurfaceInitialPasses(string logPrefix)
         {
             if (surfaces == null) return;
+            bool game = Application.loadedLevelName == "GAME";
             for (int i = 0; i < surfaces.Count; i++)
             {
+                // The proxy trees only exist in GAME.
+                if (!game && (surfaces[i] is ArrayListProxyHandler || surfaces[i] is HashTableProxyHandler
+                    || surfaces[i] is FsmArrayTranslator)) continue;
                 int count = surfaces[i].InitialPass();
                 if (count > 0)
                     CoreConsole.Print($"[{Name}] {logPrefix ?? string.Empty}{surfaces[i].Name}: translated {count}");
@@ -348,6 +359,8 @@ namespace MWC_Localization_Core
         {
             CoreConsole.Print($"[{Name}] [F8] Reloading translations...");
 
+            if (lateUpdateHandler != null) lateUpdateHandler.ClearCache();
+
             // Drop translation data
             translations.Clear();
             translations.ResetPatterns();
@@ -373,6 +386,7 @@ namespace MWC_Localization_Core
                 surfaces[i].Initialize(ctx);
 
             translatedScenes.Clear();
+            lastLevel = int.MinValue;
 
             // Reapply fonts to existing TextMeshes (re-translate happens via the per-scene initial pass)
             TextMesh[] allTextMeshes = LocalizationUtils.GetAllTextMeshesIncludingInactive();
@@ -398,10 +412,7 @@ namespace MWC_Localization_Core
 
             // Restart LateUpdate driver with the new surface list (instance hasn't changed but its tick state has)
             if (lateUpdateHandler != null)
-            {
-                lateUpdateHandler.ClearCache();
-                lateUpdateHandler.Initialize(surfaces, () => HasSceneBeenTranslated("GAME"));
-            }
+                lateUpdateHandler.Initialize(surfaces);
 
             CoreConsole.Print($"[{Name}] [F8] Reloaded {translations.Count} translations. Reapplied fonts/adjustments to {reappliedCount} TextMeshes.");
         }
@@ -420,13 +431,9 @@ namespace MWC_Localization_Core
 
                 string path = LocalizationUtils.GetGameObjectPath(tm.gameObject);
 
-                if (!string.IsNullOrEmpty(tm.text))
-                {
-                    if (translator.TranslateAndApplyFont(tm, path))
-                        translatedCount++;
-                }
-
-                if (LocalizationConfig.IsForcedFontPath(path) && translator.ApplyFontOnly(tm, path))
+                if (!string.IsNullOrEmpty(tm.text) && translator.TranslateAndApplyFont(tm, path))
+                    translatedCount++;
+                else if (LocalizationConfig.IsForcedFontPath(path) && translator.ApplyFontOnly(tm, path))
                     forcedFontAppliedCount++;
             }
 
