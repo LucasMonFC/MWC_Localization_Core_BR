@@ -1,0 +1,24 @@
+{
+  "gameDomain": "mywintercar",
+  "modId": "197",
+  "archivePreviousVersion": false,
+  "changelogFile": "CHANGELOG.md",
+  "packages": [
+    {
+      "key": "Core",
+      "nexusName": "A. Core Plugin",
+      "description": "Core plugin .DLL without configuration files and translation strings.",
+      "category": "main",
+      "zipName": "MWC_Localization_Core-{version}.zip",
+      "content": ["MWC_Localization_Core.dll"]
+    },
+    {
+      "key": "Template",
+      "nexusName": "B. Language Pack Template",
+      "description": "Language Pack Template for Creators.",
+      "category": "main",
+      "zipName": "MWC_Localization_Core-LanguagePackTemplate-{version}.zip",
+      "content": ["MWC_Localization_Core.dll", "Assets/MWC_Localization_Core"]
+    }
+  ]
+}

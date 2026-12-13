@@ -317,3 +317,78 @@ Press **F8** in-game to reload all configuration and translation files instantly
 ```
 
 `dotnet build` is **not** supported — the project is a legacy .NET Framework 3.5 csproj. `build.ps1` uses Visual Studio 2022's `MSBuild.exe` and auto-detects your My Winter Car install via the Steam registry + `libraryfolders.vdf`. Full details: [Setting up development environment](https://github.com/potatosalad775/MWC_Localization_Core/wiki/Setting-up-development-environment).
+
+### Publishing to NexusMods (Maintainers)
+
+`publish.ps1` builds the plugin, zips it, and uploads the zip(s) to a NexusMods mod page as new versions of files that already exist there. It runs locally because the build needs the game's DLLs. Which mod and which files it publishes is set in [publish.config.json](publish.config.json).
+
+**Configuring for your own mod page**
+
+The config in this repository publishes the two files of the [core mod page](https://www.nexusmods.com/mywintercar/mods/197). If you maintain a language pack on your own page, replace it with your own. A single zip holding the DLL and your translations needs only this:
+
+```json
+{
+  "modId": "1234",
+  "packages": [
+    {
+      "zipName": "MyLanguagePack-{version}.zip",
+      "content": ["MWC_Localization_Core.dll", "Assets/MWC_Localization_Core"]
+    }
+  ]
+}
+```
+
+| Setting | Meaning |
+|---|---|
+| `modId` | The number in your mod page URL (`nexusmods.com/mywintercar/mods/<modId>`) |
+| `gameDomain` | The game part of that URL. Default `mywintercar` |
+| `archivePreviousVersion` | `true` moves the previous version of each file to the archive. Default `false` |
+| `changelogFile` | Markdown changelog to read, relative to the config file. Optional |
+| `packages` | One entry per file on your mod page; each becomes one zip |
+| `packages[].content` | Files and folders to zip, relative to `dist/`. They keep the same relative paths inside the zip |
+| `packages[].zipName` | Name of the zip, written to `publish/`. `{version}` is replaced with the mod version |
+| `packages[].nexusName` | Name of the file on the Files tab, matched exactly. Optional when the mod page has one active file |
+| `packages[].description` | Short description shown under the file (max 255 characters). Optional |
+| `packages[].category` | `main` (default), `optional` or `miscellaneous` |
+| `packages[].key` | Short name for `-Only`. Needed only with several packages |
+
+The file must already exist on the mod page: upload the first version by hand, then use the script for updates. The file is plain JSON, so comments are not allowed.
+
+**One-time setup**
+
+1. Create a personal API key at <https://www.nexusmods.com/settings/api-keys>. The account needs edit rights on the mod.
+2. Copy `.env.example` to `.env` and paste the key into `NEXUSMODS_API_KEY`. `.env` is git-ignored; never commit the key. Setting an environment variable of the same name works too, and takes precedence.
+
+**Releasing**
+
+1. Bump the version in `MWC_Localization_Core.cs` and `Properties/AssemblyInfo.cs`. The script reads the version from `MWC_Localization_Core.cs`.
+2. Add a section for that version to [CHANGELOG.md](CHANGELOG.md), then commit:
+   ```markdown
+   ## 1.1.5
+   - Fixed teletext page 188
+   - Updated Korean translations
+   ```
+   The script sends the lines under the matching heading to NexusMods as the changelog, one entry per line. `## v1.1.5` and `## [1.1.5] - 2026-12-13` also match. If the version has no section, it warns and publishes without a changelog.
+3. Check what would be published, without uploading:
+   ```powershell
+   .\publish.ps1 -DryRun
+   ```
+4. Publish. The script shows the files and changelog, then asks you to type `yes` before it uploads:
+   ```powershell
+   .\publish.ps1
+   ```
+
+Every zip is uploaded before any file on the page is updated, so a failed upload publishes nothing. The mod page version is updated to match.
+
+| Option | Effect |
+|---|---|
+| `-DryRun` | Build and package only; upload nothing |
+| `-Changelog "..."` | Use this text as the changelog instead of the changelog file |
+| `-ChangelogFile <path>` | Read the changelog from a different file |
+| `-Only <key>` | Publish just the package with that `key` |
+| `-ArchivePreviousVersion` | Same as `archivePreviousVersion` in the config, for one run |
+| `-Config <path>` | Use a config file other than `publish.config.json` |
+| `-SkipBuild` | Package the DLL already in `dist/` instead of rebuilding |
+| `-Force` | Skip the confirmation prompt and the "version already published" check |
+
+The script stops if the DLL in `dist/` does not match the source version, or if NexusMods already lists that version. If one file publishes and the other fails, finish with `.\publish.ps1 -SkipBuild -Force -Only <key>`.
