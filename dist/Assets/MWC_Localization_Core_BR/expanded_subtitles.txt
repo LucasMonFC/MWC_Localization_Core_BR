@@ -3676,15 +3676,15 @@ CLIP|taaskototapaskaajuot|7.04|5.56|Você devia mesmo perguntar pro Teimo que di
 CLIP|taaskototapaskaajuot|12.59|0.74|da loja.
 CLIP|taaskototapaskaajuot|13.33|1.85|Nada disso faz sentido nenhum.
 CLIP|taaskototapaskaajuot|15.19|2.96|Ei, pega uma Kurjala e cai fora, sério.
-CLIP|taxijob_call1|0.00|3.72|No ponto de táxi, raramente.
+CLIP|taxijob_call1|0.00|3.72|Alô aqui e do ponto de táxi, falando.
 CLIP|taxijob_call1|3.72|1.49|Alô, alô.
 CLIP|taxijob_call1|5.21|5.21|É, agora teria tanta coisa pra fazer.
-CLIP|taxijob_call1|10.42|8.19|Então, podemos fazer assim: vamos nos encontrar no pátio da fábrica.
+CLIP|taxijob_call1|10.42|8.19|Então, podemos fazer assim: vamos nos encontrar no pátio da PSK.
 CLIP|taxijob_call1|18.61|0.74|Então...
-CLIP|taxijob_call1|19.35|10.42|vamos fazer assim: no próximo dia de limpeza, ao meio-dia, no pátio da fábrica.
-CLIP|taxijob_call1|29.77|9.68|Eu vou até lá com o carro para apresentar esse pedido especial meu,
+CLIP|taxijob_call1|19.35|10.42|vamos fazer assim: no próximo dia de útil, ao meio-dia, no pátio da PSK.
+CLIP|taxijob_call1|29.77|9.68|Eu vou até lá com o carro para apresentar o carro e como o trabalho e feito,
 CLIP|taxijob_call1|39.45|6.70|e aí vamos olhar os detalhes mais de perto.
-CLIP|taxijob_call1|46.15|8.19|Então, meio-dia no pátio da fábrica no próximo dia de limpeza.
+CLIP|taxijob_call1|46.15|8.19|Então, meio-dia no pátio da PSK no próximo dia útil.
 CLIP|taxijob_call1|54.34|0.74|Certo?
 CLIP|taxijob_call1|55.08|0.74|Ok.
 CLIP|taxijob_call1|55.82|2.23|Sim, tchau tchau!
