@@ -40,6 +40,11 @@ namespace MWC_Localization_Core
             AddTargetRule(byKey, "Systems/TV/Teletext", "Pages", "Open page", 0, "stop");
             AddTargetRule(byKey, "Systems/TV/Teletext", "Pages", "Open page", 0, "haku");
 
+            AddTargetRule(byKey, "Systems/TV/TVGraphics/GFXRallyTV/Results/List", "GetTimes", "State 2", 0, "Rallisprint-SM Per\u00e4j\u00e4rvi, Lauantai");
+            AddTargetRule(byKey, "Systems/TV/TVGraphics/GFXRallyTV/Results/List", "GetTimes", "State 3", 0, "Rallisprint-SM Per\u00e4j\u00e4rvi, Sunnuntai");
+            AddTargetRule(byKey, "Systems/TV/Teletext/VKTekstiTV/PAGES/250/Texts/TeleTextResults", "GetTimes", "State 2", 0, "Rallisprint-SM Per\u00e4j\u00e4rvi, Lauantai");
+            AddTargetRule(byKey, "Systems/TV/Teletext/VKTekstiTV/PAGES/250/Texts/TeleTextResults", "GetTimes", "State 3", 0, "Rallisprint-SM Per\u00e4j\u00e4rvi, Sunnuntai");
+
             // TV Forecast: 188
             AddTargetRule(byKey, "Systems/TV/Teletext/VKTekstiTV/PAGES/188/Texts/Updater/Nyt", "Logic", "State 4", 0, "lumisadetta");
             AddTargetRule(byKey, "Systems/TV/Teletext/VKTekstiTV/PAGES/188/Texts/Updater/Nyt", "Logic", "State 4", 1, "Ls");

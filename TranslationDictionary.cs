@@ -42,6 +42,16 @@ namespace MWC_Localization_Core
         private readonly List<TranslationScope> scopes = new List<TranslationScope>();
         private readonly Dictionary<string, TranslationScope> scopesById = new Dictionary<string, TranslationScope>();
 
+        // Injected HUD actions survive F8. Invalidate their last result on any data change,
+        // independently of eviction from the bounded lookup cache.
+        internal int Revision { get; private set; }
+
+        private void InvalidateLookups()
+        {
+            recentLookups.Clear();
+            Revision++;
+        }
+
         public int Count { get { return entries.Count; } }
         public int PatternCount { get { return patterns.Count; } }
 
@@ -52,7 +62,7 @@ namespace MWC_Localization_Core
         {
             if (string.IsNullOrEmpty(rawKey)) return;
             entries[LocalizationUtils.FormatUpperKey(rawKey)] = value;
-            recentLookups.Clear();
+            InvalidateLookups();
         }
 
         /// <summary>Bulk-import entries whose keys have already been normalized (e.g., from TranslationFileParser).</summary>
@@ -61,7 +71,7 @@ namespace MWC_Localization_Core
             if (normalizedEntries == null) return;
             foreach (KeyValuePair<string, string> pair in normalizedEntries)
                 entries[pair.Key] = pair.Value;
-            recentLookups.Clear();
+            InvalidateLookups();
         }
 
         public void Clear()
@@ -69,7 +79,7 @@ namespace MWC_Localization_Core
             entries.Clear();
             scopes.Clear();
             scopesById.Clear();
-            recentLookups.Clear();
+            InvalidateLookups();
         }
 
         /// <summary>
@@ -109,7 +119,7 @@ namespace MWC_Localization_Core
                     scope.Entries[pair.Key] = pair.Value;
             }
 
-            recentLookups.Clear();
+            InvalidateLookups();
         }
 
         /// <summary>
@@ -122,14 +132,14 @@ namespace MWC_Localization_Core
             TranslationScope scope;
             if (!scopesById.TryGetValue(scopeId, out scope)) return;
             scope.Entries[LocalizationUtils.FormatUpperKey(rawKey)] = value;
-            recentLookups.Clear();
+            InvalidateLookups();
         }
 
         public void ResetPatterns()
         {
             patterns.Clear();
             patternSignatures.Clear();
-            recentLookups.Clear();
+            InvalidateLookups();
         }
 
         /// <summary>
@@ -368,6 +378,7 @@ namespace MWC_Localization_Core
 
             // Prepend file-loaded patterns so later files win when patterns overlap.
             patterns.Insert(0, pattern);
+            Revision++;
             return true;
         }
 
