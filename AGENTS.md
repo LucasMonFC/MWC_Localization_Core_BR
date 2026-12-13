@@ -58,7 +58,7 @@ Current surfaces:
 | [FsmArrayTranslator.cs](FsmArrayTranslator.cs) | `Systems/Teletext/VKTekstiTV/Database` ArrayList content through category/index lookup, temporarily activating teletext when needed | Slow until complete |
 | [ArrayListProxyHandler.cs](ArrayListProxyHandler.cs) | Hardcoded ArrayList paths such as HUD day names, plus known parent font paths | Slow |
 | [FsmTextHook.cs](FsmTextHook.cs) + [FsmTextHook.BuiltInTargets.cs](FsmTextHook.BuiltInTargets.cs) | FSM action fields, `FsmString` variables, `BuildString` parts, `SetStringValue`, `SetProperty` string parameters, runtime teletext/weather/rally text, and rally result sheet sources | OncePerScene |
-| [SubtitleTimingHandler.cs](SubtitleTimingHandler.cs) | Source FSM/ArrayList translation for selected long subtitles and audio-clip-based timing for primary/shadow subtitle meshes | OncePerScene |
+| [ExpandedAudioSubtitleSurface.cs](ExpandedAudioSubtitleSurface.cs) | Reads `expanded_subtitles.txt` and synchronizes the primary and shadow subtitle meshes with matching audio playback | PerFrame while enabled with eligible audio sources |
 
 `LateUpdateHandler.Initialize` offsets consecutive `Slow` surfaces by `ARRAY_MONITOR_STEP_INTERVAL` so they do not all fire on the same frame.
 
@@ -102,7 +102,7 @@ When adding new state to a surface, wire it into `Reset()` for runtime caches an
 - `translate_msc.txt` and `translate_magazine.txt` are not loaded in the MSC port.
 - Magazine, MWC VIN plate, TV chat, ATM, Fleetari payment, and PostSystem keyword hash-table logic have been removed.
 - Rally result sheets remain supported through FSM hooks and forced-font paths.
-- Long subtitle timing rules belong in `SubtitleTimingHandler.cs`; it applies those long translations at the source FSM/ArrayList and uses discovered `AudioClip.length` values for matching source FSM waits and subtitle UI timing. Do not add manual duration fallbacks.
+- Long dialogue belongs in `expanded_subtitles.txt`. Use the actual MSC clip names and playback positions. Keep short translations in `translate.txt` for the regular HUD. Do not change source FSM waits or add manual duration fallbacks.
 - New PlayMaker FSM hooks belong in [FsmTextHook.BuiltInTargets.cs](FsmTextHook.BuiltInTargets.cs) via `AddTargetRule(...)`.
 - Console output should go through `CoreConsole.Print/Warning/Error`, not `ModConsole` directly.
 

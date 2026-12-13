@@ -79,6 +79,11 @@ namespace MSC_Localization_Core
         // instances share this single helper so they see a consistent base position.
         private readonly PartnameLayoutHelper layoutHelper = new PartnameLayoutHelper();
 
+        internal void BindLayoutDriver(LateUpdateHandler driver)
+        {
+            layoutHelper.Driver = driver;
+        }
+
         public void Initialize(TranslationContext ctx)
         {
             translations = ctx.Translations;
@@ -461,6 +466,28 @@ namespace MSC_Localization_Core
             private int lastMaxLines;
             private LineCount partnameLines, interactionLines, subtitleLines;
 
+            internal LateUpdateHandler Driver;
+
+            internal void RequestRefresh()
+            {
+                if (Driver != null)
+                    Driver.RequestLayout(this);
+                else
+                    RefreshSafely();
+            }
+
+            internal void RefreshSafely()
+            {
+                try
+                {
+                    Refresh();
+                }
+                catch (System.Exception ex)
+                {
+                    CoreConsole.Error($"[FsmGuiTranslator] Erro ao atualizar layout: {ex.Message}");
+                }
+            }
+
             public void Refresh()
             {
                 if (partnamePrimary == null)
@@ -497,6 +524,7 @@ namespace MSC_Localization_Core
                 // F8 can run while the offset is visible. Don't capture it as the new baseline.
                 if (partnamePrimary != null && lastMaxLines > 1 && partnamePrimary.transform.localPosition == targetPosition)
                     partnamePrimary.transform.localPosition = partnameBaseLocalPosition;
+                Driver = null;
                 partnamePrimary = null;
                 interactionMesh = null;
                 subtitlesMesh = null;
@@ -532,42 +560,16 @@ namespace MSC_Localization_Core
         }
 
         /// <summary>
-        /// Appended at the end of each layout-contributing state (Partname/On,
-        /// Subtitles/State 3). Whenever the state enters, ticks,
-        /// or exits, recomputes Partname's Y offset against the current live line
-        /// counts of all three indicators. OnExit ensures the offset relaxes when an
-        /// indicator's display state transitions out.
+        /// Coalesce both states after PlayMaker and audio have written the HUD.
+        /// The exit request also restores the offset when a label disappears.
         /// </summary>
         public class RefreshPartnameLayoutAction : HutongGames.PlayMaker.FsmStateAction
         {
             public PartnameLayoutHelper helper;
 
-            public override void OnEnter()
-            {
-                RefreshSafely();
-            }
-
-            public override void OnUpdate()
-            {
-                RefreshSafely();
-            }
-
-            public override void OnExit()
-            {
-                RefreshSafely();
-            }
-
-            private void RefreshSafely()
-            {
-                try
-                {
-                    if (helper != null) helper.Refresh();
-                }
-                catch (System.Exception ex)
-                {
-                    CoreConsole.Error($"[FsmGuiTranslator] Erro ao atualizar layout: {ex.Message}");
-                }
-            }
+            public override void OnEnter() => helper?.RequestRefresh();
+            public override void OnUpdate() => helper?.RequestRefresh();
+            public override void OnExit() => helper?.RequestRefresh();
         }
     }
 }

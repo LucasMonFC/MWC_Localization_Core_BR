@@ -82,7 +82,7 @@
     <Compile Include="ModTextTranslator.cs" />
     <Compile Include="FsmTextHook.cs" />
     <Compile Include="FsmTextHook.BuiltInTargets.cs" />
-    <Compile Include="SubtitleTimingHandler.cs" />
+    <Compile Include="ExpandedAudioSubtitleSurface.cs" />
     <Compile Include="MSC_Localization_Core.cs" />
     <Compile Include="TextAdjustment.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />

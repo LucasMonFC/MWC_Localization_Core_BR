@@ -1,0 +1,672 @@
+# Legendas expandidas de My Summer Car
+# CLIP|nome do AudioClip|início em segundos|duração em segundos|texto
+# Duração 0 mantém o trecho até o próximo ou até o fim do áudio.
+# Os tempos seguem AudioSource.time. Use ponto como separador decimal.
+
+# Teimo — loja
+CLIP|teimo_huomio_kännin4|0.00|0|Bêbado de novo? Vê se não vomita no freezer, hein?
+CLIP|teimo_huomio_kännin4|6.50|0|O vômito congelou lá no fundo. Deu trabalho pra limpar!
+CLIP|teimo_huomio_kännin4|11.30|0|Tive que picar o gelo. Até os palitos de peixe ficaram sujos de vômito!
+CLIP|teimo_huomio_kännin4|17.00|0|Raspei um pouco de cada um e pus de volta à venda. Puta merda!
+
+CLIP|bensan_hinta|0.00|0|Dá até medo de ver o preço da gasolina. Não para de subir!
+CLIP|bensan_hinta|7.20|0|No fim dos anos 80, o litro passou de três marcos.
+CLIP|bensan_hinta|14.50|0|Aí muita gente parou de andar de carro.
+CLIP|bensan_hinta|18.20|0|E agora já deve estar nuns cinco marcos o litro. Assusta, viu?
+CLIP|bensan_hinta|24.30|0|Como é que você ainda consegue andar de carro? Tá caro demais!
+
+CLIP|fiat|0.00|0|Reparou numa coisa esquisita lá nas estradinhas de terra?
+CLIP|fiat|8.70|0|Tem um sujeito que vive dando voltas de carrinho. O que será que ele faz?
+CLIP|fiat|16.25|0|Ele vem até aqui, dá uma volta e vai embora pelo mesmo caminho.
+CLIP|fiat|21.95|0|Nunca para aqui pra abastecer. Onde será que ele arruma gasolina?
+CLIP|fiat|27.10|0|Será que tem um tanque no quintal?
+CLIP|fiat|31.00|0|Ou anda chupando gasolina dos carros dos outros?
+CLIP|fiat|36.70|0|Aí tem coisa. Disso eu tenho certeza.
+
+CLIP|hyttysmyrkky|0.00|0|Que porcaria é essa que vendem como repelente?
+CLIP|hyttysmyrkky|5.20|0|Dizem que é pra espantar os mosquitos.
+CLIP|hyttysmyrkky|9.35|0|Mas é só aquela nuvem de spray baixar que os bichinhos já estão de volta.
+CLIP|hyttysmyrkky|15.60|0|Agora eu uso a lata inteira de uma vez.
+CLIP|hyttysmyrkky|19.00|0|Assim eles param de zumbir por um tempo.
+
+CLIP|lama|0.00|0|Essa recessão tá batendo forte aqui na loja.
+CLIP|lama|5.45|0|O pessoal reclama que não tem dinheiro pra nada.
+CLIP|lama|10.15|0|Só queria saber de onde sai o dinheiro da cerveja.
+CLIP|lama|15.10|0|Dizem que estão sem um tostão, mas a cervejinha não pode faltar.
+CLIP|lama|21.20|0|Bom... Pensando bem, pra mim isso é ótimo.
+
+CLIP|nuorisomusiikki|0.00|0|Tá um horror essa música da garotada que toca no rádio hoje em dia.
+CLIP|nuorisomusiikki|7.40|0|É só bate-estaca e aquela guitarra estridente.
+CLIP|nuorisomusiikki|12.40|0|Eu teria vergonha de ouvir isso.
+CLIP|nuorisomusiikki|16.10|0|Música do meu gosto, ninguém toca. Ainda bem que às vezes toca Marjatta.
+CLIP|nuorisomusiikki|24.00|0|Essa sim é boa! Deviam tocar mais músicas assim.
+
+CLIP|puhelin|0.00|0|Puta merda, esse povo não tem mais o que fazer?
+CLIP|puhelin|6.25|0|Vivem me ligando no meio da noite pra falar um monte de bobagem.
+CLIP|puhelin|13.60|0|Dá uma raiva! Já durmo tão pouco e ainda ficam me acordando.
+CLIP|puhelin|18.70|0|Agora tiro o telefone da tomada à noite.
+CLIP|puhelin|22.70|0|Podem ligar à vontade. Meu sono ninguém tira mais.
+
+CLIP|random|0.00|0|Já te contei que eu era o Halppi Hukkani de Peräjärvi na luta livre?
+CLIP|random|8.05|0|Meu bate-estacas era famoso no mundo todo.
+CLIP|random|12.05|0|Eu era ruim de microfone. O pessoal ria quando eu dizia...
+CLIP|random|19.85|0|“Cala a boca, moleque, ou te arrebento a testa!”
+
+CLIP|random2|0.00|0|Que verão esquisito, viu? Uma hora faz sol...
+CLIP|random2|6.60|0|Aí começa a chover. Daí o sol volta a aparecer.
+CLIP|random2|13.15|0|E de noite, quando já tá escuro, às vezes chove também. Mesmo no escuro!
+CLIP|random2|20.50|0|No verão, a gente espera ver o sol, né? Mas de noite fica escuro.
+CLIP|random2|27.30|0|E ontem à noite, não foi? Deu uma trovoada.
+CLIP|random2|32.20|0|Era umas três da manhã. Fui dar uma mijada...
+CLIP|random2|36.40|0|Ouviu o trovão? Foi forte, viu? Passou bem em cima da nossa casa.
+CLIP|random2|42.30|0|Que verão esquisito! Nem lembro quando foi assim da última vez.
+CLIP|random2|48.05|0|Bom, o verão passado foi parecido. Às vezes chovia, às vezes fazia sol.
+CLIP|random2|54.35|0|Mas foi um verão esquisito nesse sentido.
+
+CLIP|random3|0.00|0|Já ouviu o programa do Kahjo no rádio?
+CLIP|random3|5.15|0|Aquele sujeito só fala bobagem. “Lembre de comer pra não sentir fome.
+CLIP|random3|13.70|0|Mas você vai sentir fome do mesmo jeito.” Quem é que aguenta ouvir isso?
+CLIP|random3|20.90|0|Pelo visto, alguém escuta.
+CLIP|random3|24.70|0|Toda semana lá vem o mesmo programa. É cada uma...
+
+CLIP|random4|0.00|0|Antigamente eu era um baita pescador. Foi nos anos 60...
+CLIP|random4|7.15|0|Ou foi nos anos 70? Bom, lá pelo fim dos anos 80, eu tava pescando com a Irma.
+CLIP|random4|16.30|0|Aí eu vi um vulto escuro lá longe, vindo na nossa direção.
+CLIP|random4|22.60|0|E a Irma começou a gritar... “Socorro! Um crocodilo!”
+CLIP|random4|29.20|0|Que crocodilo, que nada! Era uma lontra!
+CLIP|random4|38.30|0|Um crocodilo...
+CLIP|random4|42.00|0|Essa foi boa!
+
+CLIP|random6|0.00|0|Sabe, eu já tive um cachorro. Um dia, um carro atropelou o coitado na estrada.
+CLIP|random6|9.15|0|Quebrou a pata dele. Não tive coragem de mandar sacrificar.
+CLIP|random6|15.30|0|Era meu amigão. Levei no veterinário e deram um jeito na pata.
+CLIP|random6|22.60|0|Mas ele passou meses com a pata engessada. Nem conseguia sair pra passear.
+CLIP|random6|31.00|0|Aquilo me deu uma dó... Aí peguei um carrinho de bebê velho no depósito
+CLIP|random6|38.00|0|e levava ele pra passear no carrinho. Pelo menos ele podia ver o movimento.
+CLIP|random6|45.30|0|Um dia eu tava dando uma volta pela vila, com o cachorro no carrinho,
+CLIP|random6|53.60|0|e veio uma senhora toda chique espiar.
+CLIP|random6|58.85|0|“Ai, meu Deus, que bebê mais fofo!” Nisso, o cachorro pulou em cima dela!
+CLIP|random6|66.50|0|Você precisava ver a cara que ela fez!
+CLIP|random6|72.50|6.50|O coitado deu um susto danado na mulher!
+
+CLIP|suvisprint|0.00|0|E aí, vai participar do Suvisprint?
+CLIP|suvisprint|5.90|0|É neste fim de semana. Sábado, acho. Eu também já corri uma vez.
+CLIP|suvisprint|15.10|0|Até que me saí bem, fiquei em segundo! Só tinha dois competidores.
+CLIP|suvisprint|23.20|0|Mas olha, toma cuidado. Esse negócio de rali já matou muito jovem.
+CLIP|suvisprint|31.80|0|A vida é assim... Às vezes a gente morre, às vezes sai vivo.
+CLIP|suvisprint|39.90|0|Mas se cuida. A gente só vive uma vez.
+
+# Jokke — carona
+CLIP|marriage2|0.00|0|Minha mulher começou com uma conversa...
+CLIP|marriage2|4.95|0|Diz que qualquer dia vai se mudar pra Vaasa.
+CLIP|marriage2|10.05|0|Vai arrumar outro homem.
+CLIP|marriage2|14.50|0|Quer um daqueles finlandeses que falam sueco.
+CLIP|marriage2|20.35|0|Diz que são limpinhos e não bebem.
+CLIP|marriage2|24.95|0|Porra, trinta anos de casados... e de repente eu não sirvo mais?
+
+CLIP|lotto2|0.00|0|Minha mulher jogou na loteria. Na noite do sorteio, ela saiu de casa.
+CLIP|lotto2|6.55|0|Fui conferir o resultado e, puta merda... Os sete números estavam certos!
+CLIP|lotto2|14.20|0|Não sei o que deu em mim. Peguei o bilhete dela.
+CLIP|lotto2|21.15|0|Ela acha que perdeu o bilhete.
+CLIP|lotto2|25.70|0|Mas eu fui lá e recebi o prêmio.
+CLIP|lotto2|32.60|0|Dá pra imaginar? Cinco milhões de marcos, porra! Cinco milhões de marcos!
+
+CLIP|lotto3|0.00|0|Pedi tudo em notas de cem marcos.
+CLIP|lotto3|3.65|0|Botei o dinheiro numa mala e escondi pra minha mulher não descobrir.
+CLIP|lotto3|12.85|0|Mas não posso gastar nada. Ela ia desconfiar.
+CLIP|lotto3|18.60|0|Se eu disser que tô com essa grana toda, ela pega a parte dela e me larga.
+
+CLIP|lotto4|0.00|0|Só me resta beber como sempre, pra ela não desconfiar.
+CLIP|lotto4|5.65|0|Devo ser o bêbado mais rico da Finlândia, porra!
+CLIP|lotto4|12.15|0|Assim ela não me troca por um plantador de tomate lá de Vaasa.
+
+# Telefone — Jokke
+CLIP|cal_lift|0.00|0|Alô? Escuta... Liguei pra todo mundo. Ninguém atende, porra!
+CLIP|cal_lift|10.45|0|Será que você podia me buscar no Pub Nappo e me levar pra casa?
+CLIP|cal_lift|19.45|0|Tô bêbado pra caramba. Se for a pé, nem sei pra que lado ir.
+CLIP|cal_lift|30.95|0|Você me dá uma carona pra casa?
+CLIP|cal_lift|35.10|0|Eu te pago, porra. Pode deixar. Era só isso.
+
+CLIP|call_movinghelp|0.00|0|Oi, oi. Sou eu. Escuta, aconteceu uma coisa...
+CLIP|call_movinghelp|8.75|0|Puta merda... Minha mulher me largou mesmo.
+CLIP|call_movinghelp|15.45|0|Aquela desgraçada! Agora deve estar lá em Vaasa
+CLIP|call_movinghelp|22.50|0|com um plantador de tomate, trepando feito louca.
+CLIP|call_movinghelp|30.90|0|Mas escuta... Comprei um apartamento na cidade.
+CLIP|call_movinghelp|38.90|0|Tem até vista pro lago.
+CLIP|call_movinghelp|45.15|0|Aí eu queria saber se você podia vir me dar uma mão com a mudança.
+CLIP|call_movinghelp|53.15|0|A gente põe as coisas na van. Vou deixar tudo pronto.
+CLIP|call_movinghelp|61.15|0|Passa aqui quando puder. Era só isso. Falou!
+
+# Telefone — Fleetari
+CLIP|call_fleetari04|0.00|0|Puta que pariu, garoto! Eu não consigo... Puta merda!
+CLIP|call_fleetari04|8.70|0|Caralho, cara! Não acredito que você ganhou o Suvisprint!
+CLIP|call_fleetari04|18.00|0|Que piloto, hein? Tem que ter coragem! Tenho que admitir, você tem colhões!
+CLIP|call_fleetari04|26.10|0|Você chegou em primeiro! Quando te vi sair pra largada, pensei...
+CLIP|call_fleetari04|33.10|0|“Isso não vai dar em nada. Esse cara não volta vivo.”
+CLIP|call_fleetari04|37.55|0|E você ganhou, porra! Desculpa ligar a essa hora.
+CLIP|call_fleetari04|44.05|0|Mas que beleza, cara! Você ganhou o rali! Eu nunca ia imaginar.
+CLIP|call_fleetari04|49.85|0|Vou tomar uma daquelas em sua homenagem!
+
+CLIP|call_fleetari05|0.00|0|Oi, aqui é o Fleetari. Que porra você tá fazendo?
+CLIP|call_fleetari05|4.50|0|Devolve o meu Ferndale! O carro é meu, entendeu?
+CLIP|call_fleetari05|10.10|0|Devolve logo, seu idiota! Puta merda, é o seguinte...
+CLIP|call_fleetari05|15.70|0|Devolve o Ferndale ou vai sobrar pra sua lata velha!
+CLIP|call_fleetari05|20.10|0|Tá de brincadeira? É idiota ou o quê?
+CLIP|call_fleetari05|24.05|0|Você pega o carro dos outros e sai pela vila com as garotas, porra?
+CLIP|call_fleetari05|30.00|0|Não tem vergonha, não? Todo mundo sabe que seu carro é uma merda.
+CLIP|call_fleetari05|35.55|0|E você aí, se exibindo com o meu! Devolve a porra do carro!
+CLIP|call_fleetari05|42.00|0|Que idiota! Dá vontade de te dar um soco. Vai sobrar pro seu Satsuma, viu?
+CLIP|call_fleetari05|48.10|0|Se não devolver o Ferndale, vai sobrar pra ele! Seu merdinha!
+
+CLIP|call_fleetari07|0.00|0|Oi, aqui é o Fleetari. Tive uma ideia do caralho.
+CLIP|call_fleetari07|8.05|0|Você tem aquele caminhão limpa-fossa do seu tio, né? Pois é...
+CLIP|call_fleetari07|15.80|0|Quer ganhar dez garrafas de vodca?
+CLIP|call_fleetari07|21.05|0|É só pegar um caminhão cheio de merda e despejar tudo no pátio
+CLIP|call_fleetari07|29.25|0|da vistoria do Lindell. Faz uns dois anos que ele não aprova meu carro.
+CLIP|call_fleetari07|38.10|0|Joga a merda lá no pátio que eu te dou dez garrafas de vodca.
+CLIP|call_fleetari07|46.35|0|É uma puta ideia, hein? Eu sei que você tá a fim.
+CLIP|call_fleetari07|54.05|0|Tô até imaginando... Mas olha, a ideia é boa demais.
+CLIP|call_fleetari07|59.55|0|Boa demais! Era só isso!
+
+# Jani — carro amarelo
+CLIP|kisajuttuja|0.00|0|Quer apostar corrida com essa sucata? Você não tem jeito de piloto, não.
+CLIP|kisajuttuja|5.30|0|Não serve pra nada. Nem sei se vou correr com você.
+CLIP|kisajuttuja|9.05|0|Olha a cara de merda desse seu carro. Sei não... Vou ter que pensar.
+CLIP|kisajuttuja|15.15|0|Não vai dar em nada. Arruma um carro decente, aí a gente conversa.
+
+CLIP|peräjärvenkovajätkä|0.00|0|Esse aí é o tal durão de Peräjärvi? Ele sabe fazer alguma coisa?
+CLIP|peräjärvenkovajätkä|6.15|0|Veio arrumar confusão com essa sucata? Vaza daqui, porra!
+
+CLIP|taaskototapaskaajuot|0.00|0|Porra, tá bebendo essa merda de novo? É o Teimo que vende isso?
+CLIP|taaskototapaskaajuot|5.05|0|Pede pra ele trazer Kurjala pra loja.
+CLIP|taaskototapaskaajuot|8.95|0|Essa aí não presta. Pega uma Kurjala e cai fora, porra!
+
+CLIP|vittuukshuidot|0.00|0|Pra que esse punho aí? Já, já te dou uma porrada!
+CLIP|vittuukshuidot|4.25|0|E vai ser daquelas! Você vai voar que nem um dardo de madeira!
+
+# Sirkka — visita à avó
+CLIP|mummo_dad1|0.00|0|Me admira seu pai nunca ter pegado na garrafa.
+CLIP|mummo_dad1|6.20|0|Ele quase não bebe.
+CLIP|mummo_dad1|10.45|0|No fim dos anos 60, seu pai era uma fera no esqui de fundo.
+CLIP|mummo_dad1|17.00|0|Ganhou o campeonato finlandês, mas ficou fora da seleção olímpica.
+CLIP|mummo_dad1|24.00|0|Foi um baque pra ele. Achei que ia cair na bebida e se acabar.
+CLIP|mummo_dad1|35.10|0|Mas ele levou numa boa.
+CLIP|mummo_dad1|38.10|0|Disse que, se não servia pras Olimpíadas, devia servir pra outra coisa.
+
+# Fleetari — oficina, oito falas sorteadas em Carfuck
+CLIP|carfuck01|0.00|0|Tá, tá... Acha que vou pôr estas mãos de macho nessa merda de Satsuma?
+CLIP|carfuck01|6.35|0|Até me sinto meio fresco só de pensar em alisar essa lataria.
+CLIP|carfuck01|12.30|0|Mas se você pagar... Já vendi a bunda antes.
+
+CLIP|carfuck02|0.00|0|Tem coragem de trazer essa sucata japonesa aqui?
+CLIP|carfuck02|4.30|0|Olha as máquinas de verdade que eu tenho no pátio!
+CLIP|carfuck02|8.05|0|Mas, pensando bem, eu vivo disso.
+CLIP|carfuck02|11.40|0|Se você pagar, transformo até isso aí em ouro.
+
+CLIP|carfuck03|0.00|0|É um monte de ferrugem. Mas tem quatro rodas e volante. É um carro, né?
+CLIP|carfuck03|6.70|0|Falta meio motor e a tração está do lado errado.
+CLIP|carfuck03|10.45|0|Dá pra usar como carrinho pra buscar cereal e suco no Teimo.
+
+CLIP|carfuck04|0.00|0|Essa sua lata amassada aí... Parece um pão cheio de passas.
+CLIP|carfuck04|7.35|0|Mas se a gente acertar o preço, pelo menos dá pra tirar as passas do pão.
+
+CLIP|carfuck05|0.00|0|Puta merda! Tem alguma coisa aqui que tá doendo nos meus olhos.
+CLIP|carfuck05|5.75|0|Não dá nem pra olhar, caralho! Já sei o que é... É esse seu carro!
+CLIP|carfuck05|12.65|0|Será que ajuda se eu puser a máscara de solda pra não enxergar nada mesmo?
+
+CLIP|carfuck06|0.00|0|Nem tudo que brilha é ouro. Deve ser o brilho dos seus sonhos!
+CLIP|carfuck06|6.10|0|Porque esse carro é que não brilha.
+
+CLIP|carfuck07|0.00|0|Isso é um carro ou um brinquedo?
+CLIP|carfuck07|4.30|0|Sei não... Pera aí! Isso é uma mobilete, não é?
+
+CLIP|carfuck08|0.00|0|Ei, eu não conserto mobilete! Ah, não... Acho que é um carro mesmo.
+CLIP|carfuck08|7.40|0|Achei que fosse uma mobilete. Foi mal, esquece.
+
+# Toivo — tio
+CLIP|Eno_Humala05|0.00|0|Agora que eu tô meio bêbado... tenho que tomar mais cuidado
+CLIP|Eno_Humala05|8.20|0|com essas malditas fossas.
+CLIP|Eno_Humala05|13.35|0|Se estiverem abertas, posso cair lá dentro.
+CLIP|Eno_Humala05|18.80|0|E aí é capaz de eu ficar lá um tempão... Se eu der azar
+CLIP|Eno_Humala05|27.00|0|e não tiver um policial por perto pra me tirar de lá...
+CLIP|Eno_Humala05|35.10|0|Uma vez tinha um. Daquela vez eu consegui sair de lá.
+
+CLIP|Eno_AvaimetOmaksi_B|0.00|0|Opa... Oi.
+CLIP|Eno_AvaimetOmaksi_B|4.05|0|Aconteceu uma coisa comigo...
+CLIP|Eno_AvaimetOmaksi_B|9.60|0|É que tinha uma... como é mesmo? Uma blitz.
+CLIP|Eno_AvaimetOmaksi_B|17.35|0|Tinha uma blitz lá na estrada.
+CLIP|Eno_AvaimetOmaksi_B|22.25|0|E eu com o pé pesado no acelerador, porra... Foi ali mesmo que eu perdi...
+CLIP|Eno_AvaimetOmaksi_B|29.65|0|Perdi a carteira de motorista. Eu até podia ter dito pra eles...
+CLIP|Eno_AvaimetOmaksi_B|37.65|0|Podia ter explicado que preciso da carteira pra trabalhar.
+CLIP|Eno_AvaimetOmaksi_B|44.35|0|Mas achei melhor ficar quieto.
+CLIP|Eno_AvaimetOmaksi_B|47.35|0|É que eu andei pagando bem pouco imposto sobre o que eu ganho...
+CLIP|Eno_AvaimetOmaksi_B|56.20|0|Pra falar a verdade, não paguei nada.
+CLIP|Eno_AvaimetOmaksi_B|60.55|0|Foi tudo por fora. Aí eu pensei... Será que você quer
+CLIP|Eno_AvaimetOmaksi_B|67.25|0|assumir o caminhão limpa-fossa?
+CLIP|Eno_AvaimetOmaksi_B|72.65|0|Dava pra você ganhar uma grana fácil,
+CLIP|Eno_AvaimetOmaksi_B|76.80|0|botar uns trocados no bolso.
+CLIP|Eno_AvaimetOmaksi_B|82.55|0|Acho que eu vou tirar umas férias...
+CLIP|Eno_AvaimetOmaksi_B|88.25|0|Daquelas bem compridas. Não vou precisar ir trabalhar.
+CLIP|Eno_AvaimetOmaksi_B|97.25|0|Quer dizer, trabalhar pra quê? Não preciso mais trabalhar nunca!
+CLIP|Eno_AvaimetOmaksi_B|106.35|0|Passa lá no corredor de casa e pega as chaves do caminhão.
+CLIP|Eno_AvaimetOmaksi_B|114.35|0|Aí você já pode começar o serviço.
+
+CLIP|Eno_Humala07|0.00|0|Andei pensando numa coisa...
+CLIP|Eno_Humala07|6.50|0|Será que dava pra pôr um pouco de álcool
+CLIP|Eno_Humala07|15.20|0|nessas nuvens aí no céu?
+CLIP|Eno_Humala07|22.10|0|Aí, quando viesse a chuva...
+CLIP|Eno_Humala07|26.80|0|Naqueles dias chuvosos...
+CLIP|Eno_Humala07|31.85|0|Era só sair lá fora, abrir a boca e beber
+CLIP|Eno_Humala07|39.30|0|direto do céu. Uma dádiva de Deus!
+CLIP|Eno_Humala07|44.95|0|Dava até pra juntar em garrafas e vender.
+CLIP|Eno_Humala07|52.00|0|Talvez nem valha a pena vender...
+CLIP|Eno_Humala07|57.35|0|Afinal, dá pra guardar tudo aqui mesmo,
+CLIP|Eno_Humala07|63.85|0|aqui dentro da barriga. Que beleza de bebida...
+CLIP|Eno_Humala07|72.40|0|Mas aposto que ia ter gente que ia querer comprar
+CLIP|Eno_Humala07|80.80|0|uma garrafa dessas.
+
+# Fleetari — demais variações e ligações
+CLIP|call_fleetari01|0.00|0|Oi, é o Fleetari. O seu conserto já está pronto.
+CLIP|call_fleetari01|4.36|0|Vem buscar suas coisas pra eu poder cuidar dos outros serviços.
+
+CLIP|call_fleetari02|0.00|0|Oi, aqui é o Fleetari, da oficina. Seu pedido está pronto. Pode vir buscar.
+
+CLIP|call_fleetari03|0.00|0|Oi, é o Fleetari da oficina. Seu pedido está pronto. Busque quando puder.
+
+CLIP|call_fleetari06|0.00|0|Aqui é o Fleetari, porra. Escuta aqui, seu filho da puta!
+CLIP|call_fleetari06|5.38|0|Por que não devolveu meu Ferndale? Como sai pela vila no carro dos outros?
+CLIP|call_fleetari06|12.58|0|Já está na hora de devolver, caralho! Que sujeito de merda!
+CLIP|call_fleetari06|18.74|0|Se ele não aparecer no meu pátio, vai acontecer algo com seu Satsuma.
+CLIP|call_fleetari06|24.00|0|Se é que dá pra piorar aquela porcaria! Devolve a porra do Ferndale!
+
+CLIP|carloan01|0.00|0|É meio constrangedor, mas pode pegar meu Ferndale emprestado.
+CLIP|carloan01|5.20|0|Quando eu arrumar seu carro, você traz o meu e a gente troca.
+
+CLIP|carloan02|0.00|0|Pega meu Ferndale pra ir pra casa. Mas pega leve no acelerador, porra.
+CLIP|carloan02|7.78|0|Esse motor bebe gasolina pra caramba!
+
+CLIP|carloan03|0.00|0|Pega meu Ferndale pra ir pra casa. Cuidado com o V8 de sete litros!
+CLIP|carloan03|7.20|0|Se pisar fundo igual nessa sua mobilete, acaba com suas economias!
+
+CLIP|carloan04|0.00|0|Pega meu Ferndale pra ir pra casa. Devolve quando vier buscar seu carro.
+CLIP|carloan04|5.20|0|Devolve com o tanque cheio, hein? Cabem setenta litros.
+CLIP|carloan04|9.20|0|Tem dinheiro? Imagina quanto dá no posto do Teimo.
+
+CLIP|carloan05|0.00|0|Pega meu Ferndale. Ele tem bem mais potência que essa sua lata velha.
+CLIP|carloan05|7.00|0|Cuidado com o pedal. Sabe dirigir automático?
+
+CLIP|hello01|0.00|0|Opa, tudo bem? O que manda, rapaz?
+
+CLIP|junkcar01|0.00|0|Eu aceito essa porcaria, mas ela não vai render muito dinheiro.
+CLIP|junkcar01|5.80|0|Vê se acha algo melhor.
+
+CLIP|junkcar02|0.00|0|Boa! Por esses aí eu pago, sim.
+
+CLIP|junkcar03|0.00|0|Boa! Nem sabia que tinha carros assim no mato!
+CLIP|junkcar03|4.10|0|Por esses eu pago bem.
+
+CLIP|nomoney01|0.00|0|Você me faz perder tempo! Volta quando puder pagar o conserto.
+CLIP|nomoney01|7.44|0|Vai trabalhar um pouco e volta depois.
+CLIP|nomoney01|11.20|0|Quem sabe aí você tenha dinheiro pra pagar.
+
+CLIP|nomoney02|0.00|0|Arruma a grana primeiro. Depois a gente vê esse conserto.
+
+CLIP|nomoney03|0.00|0|Você não tem dinheiro suficiente. E não vou dar mais desconto.
+CLIP|nomoney03|6.90|0|Volta quando tiver a grana ou pede algum outro serviço.
+
+CLIP|nomoney04|0.00|0|Puta merda, esse bando de pobre! Já dou cinquenta por cento de desconto
+CLIP|nomoney04|6.34|0|e você ainda diz que não consegue pagar? Assim não dá. Isto aqui é um negócio!
+
+CLIP|nomoney05|0.00|0|Como reclama de dinheiro olhando esse carro que você quer consertar?
+CLIP|nomoney05|6.76|0|Compra fita adesiva e tinta em spray. Já dá pra deixar ele andando.
+
+CLIP|norally01|0.00|0|Você não pode correr com esse carro. Falta passar na vistoria!
+CLIP|norally01|6.80|0|Agora dá o fora daqui.
+
+CLIP|norally02|0.00|0|Estão faltando os equipamentos de segurança exigidos nesse seu carro.
+CLIP|norally02|5.30|0|Não posso deixar você correr assim. Arruma o carro e volta depois.
+
+CLIP|norally03|0.00|0|Como vem aqui bêbado, seu idiota? Não pode correr nesse estado!
+CLIP|norally03|5.36|0|Vai pra casa agora, porra! Como é que tem coragem?
+
+CLIP|norally04|0.00|0|Da próxima vez, traz o capacete. Sem ele, nem pense em entrar na pista.
+
+CLIP|norally05|0.00|0|Essa é demais! Nem consegue pagar a taxa de inscrição?
+CLIP|norally05|5.50|0|Nem é tão caro assim. Preciso de grana pra organizar isso!
+CLIP|norally05|11.90|0|Não dá pra manter o negócio com merda de pombo.
+
+CLIP|norally06|0.00|0|Como tem coragem de vir aqui sem dinheiro pra pagar a inscrição?
+CLIP|norally06|5.80|0|Acha que vai correr de graça? Organizar uma corrida custa dinheiro!
+CLIP|norally06|12.00|0|Não se paga isso com merda de pombo.
+CLIP|norally06|16.86|0|Arruma umas centenas de marcos e depois volta aqui pra tentar de novo.
+
+CLIP|thanks01|0.00|0|Puta merda, fazia tempo que eu não ria tanto!
+CLIP|thanks01|4.00|0|Você despejou dez mil litros de merda no pátio da vistoria do Lindell!
+CLIP|thanks01|11.08|0|Aquele sujeito mereceu!
+CLIP|thanks01|14.50|0|Passou todos esses anos pedindo por isso, aquele filho da puta!
+CLIP|thanks01|21.50|0|Faz uns dois anos que tento aprovar meu carro.
+CLIP|thanks01|25.40|0|Ele nunca aprova. É inveja, porra! Só pode ser inveja!
+
+CLIP|thanks02|0.00|0|Puta merda, soube o que você fez! Pega dez garrafas de pinga!
+CLIP|thanks02|7.20|0|Nunca achei que você fosse fazer isso. Bom demais!
+CLIP|thanks02|12.25|0|Deixou este velho feliz da vida.
+
+CLIP|thanks03|0.00|0|Pega dez garrafas de pinga por esse serviço.
+CLIP|thanks03|3.70|0|Quando me contaram, eu quase morri de rir!
+CLIP|thanks03|7.98|0|Eu devia ter ido lá ver e tirar uma foto!
+
+
+# Sirkka — demais conversas e ligações
+CLIP|mummo_angry1|0.00|0|Já chega dessas suas palhaçadas!
+
+CLIP|mummo_angry2|0.00|0|Se eu fosse seu pai, te dava um cascudo! Mas não sou!
+
+CLIP|mummo_call1|0.00|0|Oi, é a vovó. Queria te pedir uma coisa. Você tem ido pescar?
+CLIP|mummo_call1|7.00|0|Será que pegou algum peixe? Se tiver, podia trazer uns pra mim?
+CLIP|mummo_call1|14.18|0|Com essas pernas ruins, não consigo ir até o lago. Era só isso.
+
+CLIP|mummo_call2|0.00|0|É a vovó Sirkka falando.
+CLIP|mummo_call2|4.10|0|Pode buscar leite, salsichas e açúcar na loja pra mim?
+CLIP|mummo_call2|11.98|0|Não estou com ânimo pra ir até a vila.
+CLIP|mummo_call2|18.12|0|Seria bom se você pudesse. Era só isso.
+
+CLIP|mummo_call_church|0.00|0|Oi, é a vovó Sirkka. Eu queria ir à igreja.
+CLIP|mummo_call_church|8.78|0|Você podia me levar? Se não puder, tento ir a pé.
+CLIP|mummo_call_church|16.68|0|Mas seria bom se você pudesse. Era só isso.
+
+CLIP|mummo_dad2|0.00|0|Será que a mania de beber pulou seu pai e acabou ficando com você?
+CLIP|mummo_dad2|7.00|0|Tome cuidado com a bebida. Ela já levou muita gente pra debaixo da terra.
+CLIP|mummo_dad2|17.20|0|Não quero ver você nesse caminho. Seu tio também se perde na bebida.
+CLIP|mummo_dad2|26.00|0|Agora, sem o trabalho com o esgoto, deve passar o dia inteiro bebendo.
+
+CLIP|mummo_dad3|0.00|0|Foi assim com o Valto, seu avô. Voltou da guerra outro homem.
+CLIP|mummo_dad3|9.50|0|Não conversava, não dava carinho. Só bebia. Foi muito difícil.
+CLIP|mummo_dad3|18.78|0|Nunca esqueceu aquela guerra. A bebida acabou levando ele.
+
+CLIP|mummo_dad4|0.00|0|Mandaram aqueles rapazes ainda tão novos pra guerra. Como iam sair ilesos?
+CLIP|mummo_dad4|7.76|0|O Valto ainda conseguiu construir esta casa e preparar aqueles dois campos.
+
+CLIP|mummo_drivedone|0.00|0|Chegamos! Muito obrigada, meu filho! Venha me visitar outra vez!
+
+CLIP|mummo_drivehome|0.00|0|Você podia me levar pra casa?
+
+CLIP|mummo_entercar|0.00|0|Como é bom andar de carro! Minhas pernas já estavam doendo.
+
+CLIP|mummo_fire1|0.00|0|Não se brinca com fogo, viu? Muita gente já perdeu a casa e tudo mais.
+
+CLIP|mummo_fire2|0.00|0|Aquele celeiro também pegou fogo. Uma criança foi brincar com fósforos...
+CLIP|mummo_fire2|6.00|0|Que horror! Queimou tão depressa! E as vacas berrando lá dentro...
+CLIP|mummo_fire2|12.76|0|Foi uma coisa terrível! Não se deve brincar com fósforos.
+
+CLIP|mummo_fire_home|0.00|0|Meu Deus! Como é que você foi deixar sua casa pegar fogo desse jeito?
+CLIP|mummo_fire_home|7.22|0|Vai sair caro arrumar tudo de novo. Se é que ainda dá pra arrumar!
+CLIP|mummo_fire_home|13.66|0|Aposto que só sobraram os tijolos e a chaminé.
+CLIP|mummo_fire_home|17.92|0|O que seus pais vão pensar quando voltarem pra casa?
+
+CLIP|mummo_fittan1|0.00|0|Lembrei de uma coisa. Seu primo, o do carrinho verde...
+CLIP|mummo_fittan1|7.20|0|Nunca pegue carona com ele! Está sempre bêbado.
+CLIP|mummo_fittan1|15.34|0|Herdou da nossa família o gosto pela bebida.
+CLIP|mummo_fittan1|21.00|0|Nunca entre naquele carro, ouviu?
+
+CLIP|mummo_fittan2|0.00|0|Um dia fui pegar a correspondência e quase fui atropelada por ele!
+CLIP|mummo_fittan2|6.80|0|Nem olha por onde anda. Só sorri e acena quando passa.
+CLIP|mummo_fittan2|13.30|0|Estava completamente bêbado! Não vá com ele.
+
+CLIP|mummo_future1|0.00|0|Já pensou no que vai fazer da vida? Você vai continuar morando aqui?
+CLIP|mummo_future1|7.58|0|Não vale a pena ir pra cidade. Lá só tem bobagem.
+
+CLIP|mummo_future2|0.00|0|E emprego lá também não tem. Dizem que tem, mas é tanta gente pra uma vaga!
+CLIP|mummo_future2|10.08|0|Fique por aqui, arrume uma esposa e me ajude de vez em quando.
+
+CLIP|mummo_girlfriend1|0.00|0|E então, já está de olho em alguma moça?
+CLIP|mummo_girlfriend1|5.12|0|Você já tem idade pra pensar nisso.
+CLIP|mummo_girlfriend1|10.20|0|Quando aparece uma menina boa, logo ela se muda pra cidade.
+
+CLIP|mummo_girlfriend2|0.00|0|Elas não querem ficar aqui. Só ficam se casarem e tiverem filhos.
+CLIP|mummo_girlfriend2|8.10|0|Assim que você se distrai, pronto!
+CLIP|mummo_girlfriend2|11.80|0|Já foram todas pra cidade. Será que você também vai pra lá?
+
+CLIP|mummo_girlfriend3|0.00|0|O que tem lá que não tem aqui? Aqui tem tudo de que uma pessoa precisa.
+CLIP|mummo_girlfriend3|6.50|0|Você devia mesmo arrumar uma esposa.
+
+CLIP|mummo_greetings|0.00|0|Bom dia, bom dia! Tome um café.
+
+CLIP|mummo_greetings2|0.00|0|Bom dia, meu filho!
+
+CLIP|mummo_job1|0.00|0|E então, você tem conseguido trabalho?
+CLIP|mummo_job1|4.72|0|Aqui anda difícil. Não tem quem empregue.
+CLIP|mummo_job1|9.14|0|Tem que procurar alguma coisa pra fazer.
+CLIP|mummo_job1|13.88|0|Ainda bem que seus pais deixaram dinheiro pra você cuidar da casa.
+
+CLIP|mummo_job2|0.00|0|Seu tio também deve ter trabalho pra você. Faz tempo que não sei daquele homem.
+CLIP|mummo_job2|7.78|0|Quando bebe, some por aí. A bebida dirige e ele vai de passageiro.
+CLIP|mummo_job2|14.70|0|Vai até pro outro lado do mundo... Só para quando acaba o dinheiro.
+
+CLIP|mummo_music1|0.00|0|É um horror quando vou à loja. Aqueles carros no pátio fazem tanto barulho!
+CLIP|mummo_music1|7.56|0|Não aguento ouvir aquilo. Que bate-estaca é esse?
+
+CLIP|mummo_music2|0.00|0|Aquilo é música ou o quê? Só faz tum-tum-tum!
+CLIP|mummo_music2|5.48|0|Não tem o menor sentido!
+
+CLIP|mummo_music3|0.00|0|Essa juventude de hoje está impossível!
+CLIP|mummo_music3|5.52|0|Fazer aquilo em plena luz do dia... Deviam ir trabalhar.
+CLIP|mummo_music3|12.36|0|Assim paravam com aquele barulhão na vila. E com a igreja ali do lado!
+
+CLIP|mummo_music4|0.00|0|E como falam palavrão! Ficam fumando e bebendo cerveja nos carros.
+CLIP|mummo_music4|8.46|0|Só de ouvir já me vem cada baixaria à cabeça! Nem quero mais ir lá.
+
+CLIP|mummo_parents1|0.00|0|Quando seus pais voltam de férias? Eles ainda estão lá naquele lugar?
+CLIP|mummo_parents1|6.50|0|Já faz tanto tempo... O verão da Finlândia não serve pra eles?
+
+CLIP|mummo_parents2|0.00|0|Eu já passei setenta e oito verões aqui na Finlândia.
+CLIP|mummo_parents2|7.30|0|Nunca precisei viajar pra essas bobagens.
+CLIP|mummo_parents2|11.48|0|Seus pais sempre foram de sair muito. Até admiro terem morado aqui tanto tempo.
+
+CLIP|mummo_payment|0.00|0|Muito obrigada! Muito obrigada!
+
+CLIP|mummo_prison|0.00|0|Meu Deus do céu! O que você fez?
+CLIP|mummo_prison|6.80|0|Nunca pensei que teria alguém na prisão dentro da nossa família!
+CLIP|mummo_prison|12.94|0|Não gostei nada de saber disso.
+CLIP|mummo_prison|17.74|0|Agora tome jeito e se comporte direito!
+
+CLIP|mummo_takemoney|0.00|0|Aqui, pegue um dinheirinho. Sei que você precisa.
+
+CLIP|mummo_teimo1|0.00|0|Como é que o Teimo ainda tem disposição pra manter aquela loja aberta?
+CLIP|mummo_teimo1|7.54|0|Com esses hipermercados, ninguém mais quer ir à lojinha do bairro.
+
+CLIP|mummo_teimo2|0.00|0|Todo mundo envelhece, as pernas pioram... Aí ninguém quer sair de casa.
+CLIP|mummo_teimo2|6.92|0|E ele lá, mantendo a loja aberta.
+CLIP|mummo_teimo2|12.52|0|Talvez seja o restaurante ao lado que dê mais dinheiro pra ele.
+
+CLIP|mummo_venttipig1|0.00|0|Vou te avisar de uma coisa. Não vá jogar cartas do outro lado do lago.
+CLIP|mummo_venttipig1|7.94|0|Eu ouvi essa história. E sei que é verdade!
+
+CLIP|mummo_venttipig2|0.00|0|Antes de você nascer, aquele sujeito jogou cartas com o próprio pai.
+CLIP|mummo_venttipig2|7.38|0|O pai ganhou. Ele ficou tão furioso que amaldiçoou o coitado.
+CLIP|mummo_venttipig2|13.00|0|Quando o pai foi dormir, a maldição fez a casa toda pegar fogo!
+
+CLIP|mummo_venttipig3|0.00|0|Eu sei que aquilo não é gente. Ele tem cascos!
+CLIP|mummo_venttipig3|5.48|0|Não vá jogar cartas com ele. Não vai dar em coisa boa.
+CLIP|mummo_venttipig3|11.86|0|Se matou até o próprio pai, imagine o que pode fazer com os outros!
+
+
+# Teimo — demais variações, pedidos, loja e pub
+CLIP|autoverotarra|0.00|0|Já colou o adesivo na janela do carro? É caro pra caramba aquele adesivo!
+CLIP|autoverotarra|8.00|0|Centenas de marcos por um mapa da Finlândia! Que absurdo!
+CLIP|autoverotarra|15.16|0|Até em chiclete se acha um mais barato.
+CLIP|autoverotarra|19.16|0|Mas tem que ser aquele específico! Que inferno!
+
+CLIP|bensarosvosoitto|0.00|0|É o Teimo da loja. Você pegou combustível e não pagou!
+CLIP|bensarosvosoitto|7.58|0|Nem venha mostrar essa sua cara aqui!
+CLIP|bensarosvosoitto|12.42|0|Vou conversar com seu pai quando ele voltar. Até nunca mais!
+
+CLIP|bensarosvosoitto2|0.00|0|É o Teimo da loja. Você pegou combustível e não pagou!
+CLIP|bensarosvosoitto2|7.28|0|Tem testemunhas que podem provar! Vai acabar na cadeia, desgraçado!
+
+CLIP|ei_tarpeeksi_rahaa|0.00|0|Não vai dar pra pagar tudo isso.
+
+CLIP|haistaite|0.00|0|Vai você se foder!
+
+CLIP|hiivaa_ja_sokeria|0.00|0|Tem muito padeiro aqui na vila, hein?
+CLIP|hiivaa_ja_sokeria|4.90|0|A garotada anda comprando tanto açúcar e fermento...
+CLIP|hiivaa_ja_sokeria|11.00|0|Devem sair uns pães muito bons!
+
+CLIP|hyttyset|0.00|0|Malditos mosquitos! Estão em todo lugar!
+
+CLIP|kauppasulkeutuu|0.00|0|Já está na hora de abrir o pub. Se vai comprar algo, aproveita agora.
+
+# Caminho específico para distinguir áudios com o mesmo nome.
+OBJECT|MasterAudio/Teimo/keskari1|0.00|0|Se não gosta, pode comprar em outro lugar.
+OBJECT|MasterAudio/Teimo/keskari1|4.30|0|Ah, espera... Não pode, né? He, he, he!
+
+# Caminho específico para distinguir áudios com o mesmo nome.
+OBJECT|MasterAudio/Teimo/keskari2|0.00|0|Belo dedo! Quer conhecer meu cutelo?
+
+# Caminho específico para distinguir áudios com o mesmo nome.
+OBJECT|MasterAudio/Teimo/keskari4|0.00|0|Vai se foder!
+
+CLIP|keskari5|0.00|0|Dá o fora daqui, moleque!
+
+CLIP|keskari6|0.00|0|Tá, tá. Agora põe manteiga no meio.
+
+CLIP|kiitos|0.00|0|Obrigado e volte sempre!
+
+CLIP|kiitos2|0.00|0|Obrigado e até mais!
+
+CLIP|kiitos3|0.00|0|Até a próxima! Tchau!
+
+CLIP|kiitos4|0.00|0|Obrigado pela parceria!
+
+CLIP|kiitos5|0.00|0|Obrigado e tenha um bom dia!
+
+CLIP|kusta|0.00|0|Não, não! Não mija aí, desgraçado! Olha a sujeira que você fez!
+CLIP|kusta|6.40|0|Puta merda! Agora preciso de um esfregão!
+CLIP|kusta|12.00|0|Assim não dá, porra! Um homem feito se comportando assim! Desgraçado!
+
+CLIP|kusta2|0.00|0|Meu Deus do céu! Precisava mijar bem aqui?
+CLIP|kusta2|5.40|0|Um homem desse tamanho não consegue segurar um pouco mais? Puta merda!
+
+CLIP|kusta3|0.00|0|Mas o que... Puta merda! Você está mijando no chão?
+CLIP|kusta3|5.96|0|Um homem feito fazendo isso! Dá o fora daqui, desgraçado!
+
+CLIP|kustaan_teimon_naamaan|0.00|0|O quê... Eu... O... Mijo...
+CLIP|kustaan_teimon_naamaan|3.80|0|Seu moleque desgraçado, mijando... Meu Deus! Dá o fora daqui agora!
+
+CLIP|mainokset|0.00|0|Escuta, quer ganhar um dinheirinho? Acabaram de chegar os panfletos novos.
+CLIP|mainokset|7.58|0|Como você vive andando pela vila, coloque um em cada caixa de correio.
+CLIP|mainokset|15.72|0|Depois eu te pago pelo serviço. Não é um bom trabalho?
+
+CLIP|mainokset2|0.00|0|Escuta, tenho um serviço que é a sua cara.
+CLIP|mainokset2|4.88|0|Distribua estes panfletos da loja na vila
+CLIP|mainokset2|9.72|0|e eu te pago alguma coisa pelo esforço.
+CLIP|mainokset2|13.76|0|É só deixar um em cada caixa de correio.
+CLIP|mainokset2|17.44|0|É assim que funciona. O que me diz?
+
+CLIP|mainokset_huonotyö|0.00|0|Só conseguiu entregar isso?
+CLIP|mainokset_huonotyö|4.38|0|Eu mesmo entregava mais que isso no caminho de casa!
+CLIP|mainokset_huonotyö|10.06|0|Bom, ainda tenho que te pagar alguma coisa.
+
+CLIP|mainokset_hyvätyö|0.00|0|Parece que achamos sua futura profissão! Você é bom nesse serviço.
+CLIP|mainokset_hyvätyö|8.00|0|Trabalho bem feito merece um bom pagamento!
+
+CLIP|mainokset_keskivertotyö|0.00|0|Não conseguiu entregar todos, então? Bom, quem sabe da próxima vez.
+CLIP|mainokset_keskivertotyö|6.90|0|Pega aqui... Pode ficar com isso.
+
+CLIP|maksa_vahinko|0.00|0|Ei, moleque! Você vai pagar por isso!
+
+CLIP|maksa_vahinko2|0.00|0|Não vou te vender mais nada até você pagar o estrago!
+
+# Caminho específico para distinguir áudios com o mesmo nome.
+OBJECT|MasterAudio/Teimo/random8|0.00|0|Marjatta, minha amada...
+OBJECT|MasterAudio/Teimo/random8|6.00|0|Você achou outro e me deixou.
+OBJECT|MasterAudio/Teimo/random8|13.70|0|Marjatta, ó minha Marjatta!
+OBJECT|MasterAudio/Teimo/random8|18.60|0|Marjatta, minha frutinha!
+
+CLIP|markkalama|0.00|0|Pode pagar com moedas? Perdi a chave da máquina de jogos.
+CLIP|markkalama|6.20|0|O dinheiro ficou preso. Vou ver se ganho umas moedas jogando.
+
+CLIP|pubi_kalia|0.00|0|O que vai querer? Temos uma bebida dourada e bem espumosa.
+CLIP|pubi_kalia|9.00|0|O amarguinho fica na boca até amanhã de manhã. Cerveja Nivalan!
+
+CLIP|pubi_maailma|0.00|0|Veio encher a cara também? Pra esquecer como este mundo é uma desgraça?
+
+CLIP|pubijorina|0.00|0|Jaloviina com luvas de amianto? Ou prefere uns amigos de copo alto?
+
+CLIP|pubitarjous|0.00|0|Hoje tem promoção de cerveja!
+CLIP|pubitarjous|3.74|0|Compra uma e pode comprar outra pelo mesmo preço!
+
+CLIP|puhelu1|0.00|0|Oi, é o Teimo da loja. Chegou sua encomenda pelo correio.
+CLIP|puhelu1|6.84|0|Pode vir buscar quando tiver tempo.
+CLIP|puhelu1|11.16|0|O pagamento é feito aqui no caixa. Certo, até mais!
+
+CLIP|puhelu2|0.00|0|Oi, é o Teimo da loja. Tem umas peças aqui esperando por você.
+CLIP|puhelu2|7.36|0|Chegou um pacote bem grande. Pode vir buscar quando tiver tempo.
+CLIP|puhelu2|15.08|0|É, aquele pacote grande. Bom... Até mais!
+
+CLIP|puhelu3|0.00|0|Oi, é o Teimo da loja. Tem uma encomenda esperando por você.
+CLIP|puhelu3|7.66|0|Veio para este endereço, mas o nome é meio estranho... Acho que é você mesmo.
+CLIP|puhelu3|15.02|0|Deve ser nome artístico, ou sei lá. Enfim, está aqui. Pode vir buscar.
+CLIP|puhelu3|22.80|0|Traga dinheiro. O pagamento é aqui. Até mais!
+
+CLIP|puhelu4|0.00|0|Oi, é o Teimo da loja. Parece que tem um pacote seu aqui.
+CLIP|puhelu4|7.48|0|Veio para este endereço, mas o nome é tão estranho... Será que é seu mesmo?
+CLIP|puhelu4|14.42|0|Ah, é? Então tá bom. Passe aqui pra buscar quando puder.
+CLIP|puhelu4|20.08|0|Traga dinheiro pra pagar no caixa. Obrigado, até mais!
+
+CLIP|päivää|0.00|0|Bom dia e bem-vindo à loja do Teimo!
+
+CLIP|päivää2|0.00|0|Bom dia! O que vai levar?
+
+CLIP|päivää3|0.00|0|Oi, louça! E a louça pra máquina!
+
+CLIP|päivää4|0.00|0|Bom dia! O que te trouxe à vila?
+
+CLIP|päivää5|0.00|0|Quinhentos e oito... Quinhentos e nove... Opa! O que vai querer?
+
+CLIP|päivää6|0.00|0|Bom dia pra você também, grandalhão!
+
+CLIP|random5|0.00|0|Ai, ai... O leite vai estragar de novo.
+CLIP|random5|3.84|0|Esse pessoal que vem passar o verão só compra salsicha e cerveja!
+CLIP|random5|10.00|0|O resto fica estragando aqui. Não querem mais nada.
+CLIP|random5|16.00|0|Hoje ninguém bebe nem leite. Só cerveja!
+
+CLIP|random_jorinat|0.00|0|A máquina de lavar quebrou. Estou usando a última cueca limpa.
+CLIP|random_jorinat|6.92|0|Opa... Essa também já era.
+
+CLIP|silmäharittaa|0.00|0|Eu não toco mais em bebida forte. É só beber um pouco que fico vesgo!
+
+CLIP|sulkemisaika|0.00|0|É hora de fechar. Volte amanhã!
+
+CLIP|teimo_huomio_kännin|0.00|0|Nossa! Até aquele famoso cuco diria que você está bêbado!
+
+CLIP|teimo_huomio_kännin2|0.00|0|Será que preciso alargar os corredores? Você está andando de lado!
+
+CLIP|teimo_huomio_kännin3|0.00|0|É seu aniversário ou está comemorando o quê?
+
+CLIP|teimo_huomio_kännin5|0.00|0|Ah, você veio nesse estado de novo! Não se apoie na prateleira!
+CLIP|teimo_huomio_kännin5|5.40|0|Ela não está presa no chão! Acabei de arrumar tudo!
+CLIP|teimo_huomio_kännin5|10.00|0|Não vou levantar aquilo como da outra vez. Dá raiva só de lembrar!
+
+CLIP|tervetullooeiku|0.00|0|Bem-vindo à loja do Tei... Ah, é só você.
+
+CLIP|tilaus_kännissä|0.00|0|Quanto álcool cabe aí dentro, afinal?
+
+CLIP|tilaus_kännissä2|0.00|0|Não é melhor parar enquanto está de pé?
+
+CLIP|tilaus_kännissä3|0.00|0|Olha só! Você é um poço sem fundo!
+
+CLIP|tilaus_kännissä4|0.00|0|Vamos acabar com a vida de vez!
+
+CLIP|tilaus_kännissä5|0.00|0|Pra um rapaz tão novo, você bebe como um homem feito!
+
+CLIP|tilaus_kännissä6|0.00|0|Não faz mais sentido nenhum esse tanto que você bebe!
+
+CLIP|tilaus_kännissä7|0.00|0|Essa vai ser a última, não é?
+
+CLIP|tilaus_kännissä8|0.00|0|Agora vai beber até pela terceira perna?
+
+CLIP|tilaus_kännissä9|0.00|0|Puta merda... Será que cometo um crime se te servir essa bebida?
+
+CLIP|valomerkki|0.00|0|Muito bem, última rodada!
+
+CLIP|älänotku|0.00|0|Não fique se escorando na mesa. A mesa está boa. Sua cabeça que não está!

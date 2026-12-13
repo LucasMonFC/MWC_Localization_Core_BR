@@ -102,6 +102,9 @@ namespace MSC_Localization_Core
 
         private readonly Func<bool> getLoadTextureMods;
         private readonly Func<bool> isEnabled;
+        // If replacement was off at PreLoad, F8 may enable it after other mods
+        // have loaded. Only accept texture instances from before those mods.
+        private HashSet<int> originalTextureIds;
         private Material[] capturedMaterials;
         private ScreenOverlay[] capturedOverlays;
         private Image[] capturedImages;
@@ -240,13 +243,31 @@ namespace MSC_Localization_Core
 
         internal void CaptureTextureTargetsBeforeMods()
         {
-            if (ShouldLoadTextureMods())
+            ClearCapturedTextureTargets();
+            if (ShouldLoadTextureMods()) return;
+
+            if ((isEnabled != null && !isEnabled()) || !HasTexturePacks())
             {
-                ClearCapturedTextureTargets();
+                // Remember identities for F8 without keeping unused textures alive.
+                originalTextureIds = new HashSet<int>();
+                foreach (Texture texture in Resources.FindObjectsOfTypeAll<Texture>())
+                    if (texture != null) originalTextureIds.Add(texture.GetInstanceID());
                 return;
             }
 
             CaptureTextureTargets();
+        }
+
+        private bool HasTexturePacks()
+        {
+            return !string.IsNullOrEmpty(textureFolder) && Directory.Exists(textureFolder)
+                && Directory.GetFiles(textureFolder, "*.zip", SearchOption.TopDirectoryOnly).Length != 0;
+        }
+
+        private bool IsGameTexture(Texture source)
+        {
+            return originalTextureIds == null || loadedSceneName != GameSceneName
+                || ShouldLoadTextureMods() || (source != null && originalTextureIds.Contains(source.GetInstanceID()));
         }
 
         private void ResetRuntimeState()
@@ -272,6 +293,7 @@ namespace MSC_Localization_Core
 
         private void ClearCapturedTextureTargets()
         {
+            originalTextureIds = null;
             capturedMaterials = null;
             capturedOverlays = null;
             capturedImages = null;
@@ -360,11 +382,15 @@ namespace MSC_Localization_Core
                             continue;
                         }
 
+                        // A correctly sized buffer avoids the stream growth and
+                        // second full PNG allocation made by ToArray().
+                        int capacity = entry.UncompressedSize > 0 && entry.UncompressedSize <= 16 * 1024 * 1024
+                            ? (int)entry.UncompressedSize : 0;
                         byte[] bytes;
-                        using (MemoryStream stream = new MemoryStream())
+                        using (MemoryStream stream = new MemoryStream(capacity))
                         {
                             entry.Extract(stream);
-                            bytes = stream.ToArray();
+                            bytes = stream.Length == stream.Capacity ? stream.GetBuffer() : stream.ToArray();
                         }
 
                         Texture2D texture = LoadPng(bytes, textureName, zipFile + "::" + entry.FileName);
@@ -442,7 +468,7 @@ namespace MSC_Localization_Core
                     return 0;
 
                 Texture currentTexture = material.GetTexture(propertyName);
-                if (IsUnityObjectNull(currentTexture))
+                if (IsUnityObjectNull(currentTexture) || !IsGameTexture(currentTexture))
                     return 0;
 
                 Texture2D replacement;
@@ -626,7 +652,7 @@ namespace MSC_Localization_Core
 
         private bool HasTextureTarget(Texture texture)
         {
-            return texture != null && TryGetReplacementTexture(texture.name, out Texture2D replacement, out _)
+            return texture != null && IsGameTexture(texture) && TryGetReplacementTexture(texture.name, out Texture2D replacement, out _)
                 && replacement != null && !ReferenceEquals(texture, replacement);
         }
 
@@ -674,7 +700,8 @@ namespace MSC_Localization_Core
 
         private int ApplyTextureReference(Texture original, Func<object> getCurrent, Action<Texture> setTexture)
         {
-            if (original == null || !TryGetReplacementTexture(original.name, out Texture2D replacement, out string key)
+            if (original == null || !IsGameTexture(original)
+                || !TryGetReplacementTexture(original.name, out Texture2D replacement, out string key)
                 || replacement == null || !IsCompatibleTextureReplacement(original, replacement, key))
                 return 0;
 
@@ -769,7 +796,8 @@ namespace MSC_Localization_Core
 
                 Texture2D replacement;
                 string matchedName;
-                if (!TryGetReplacementTexture(overlay.texture.name, out replacement, out matchedName) || IsUnityObjectNull(replacement))
+                if (!IsGameTexture(overlay.texture)
+                    || !TryGetReplacementTexture(overlay.texture.name, out replacement, out matchedName) || IsUnityObjectNull(replacement))
                     continue;
 
                 if (!IsCompatibleTextureReplacement(overlay.texture, replacement, matchedName))
@@ -953,7 +981,7 @@ namespace MSC_Localization_Core
                 return false;
 
             Texture currentTexture = action.texture.Value;
-            if (!IsRallySheetDynamicTexture(currentTexture.name))
+            if (!IsGameTexture(currentTexture) || !IsRallySheetDynamicTexture(currentTexture.name))
                 return false;
 
             if (TryGetReplacementTexture(currentTexture.name, out Texture2D replacement, out string matchedName)
@@ -1040,6 +1068,7 @@ namespace MSC_Localization_Core
             if (IsUnityObjectNull(sprite))
                 return false;
 
+            if (!IsGameTexture(sprite.texture)) return false;
             if (TryGetReplacementTexture(sprite.name, out replacement, out matchedName))
                 return true;
 

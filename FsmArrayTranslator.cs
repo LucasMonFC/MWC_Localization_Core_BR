@@ -37,8 +37,10 @@ namespace MSC_Localization_Core
         {
             sharedTranslations = ctx.Translations;
             teletextFilePath = Path.Combine(ctx.AssetsFolder, "translate_teletext.txt");
-            LoadTeletextTranslations(teletextFilePath);
-            sharedTranslations.LoadPatternsFromFile(teletextFilePath);
+            var lines = TranslationFileParser.ReadLines(teletextFilePath);
+            LoadTeletextLines(lines);
+            // Teletext file also carries placeholder FSM patterns shared across the dictionary.
+            sharedTranslations.LoadPatterns(teletextFilePath, lines);
         }
 
         public int InitialPass()
@@ -65,10 +67,15 @@ namespace MSC_Localization_Core
 
         public void LoadTeletextTranslations(string filePath)
         {
+            LoadTeletextLines(TranslationFileParser.ReadLines(filePath));
+        }
+
+        private void LoadTeletextLines(string[] lines)
+        {
             Dictionary<string, Dictionary<string, string>> loadedCategoryTranslations;
             Dictionary<string, List<string>> ignoredIndexTranslations;
-            TranslationFileParser.ParseCategoryBasedFile(
-                filePath,
+            TranslationFileParser.ParseCategoryLines(
+                lines,
                 out loadedCategoryTranslations,
                 out ignoredIndexTranslations);
 

@@ -12,6 +12,7 @@ The bundled language pack ships the `.txt` files and optional `fonts.unity3d` un
 2. Edit `dist/Assets/MSC_Localization_Core_BR/config.txt` with your language settings.
 3. Update translation files:
    - `translate.txt` - main game/UI/FSM text, including the former MSC-specific entries.
+   - `expanded_subtitles.txt` - optional subtitles synchronized to spoken audio.
    - `translate_teletext.txt` - teletext database text.
    - `translate_mod.txt` - optional mod text.
 4. Optionally create custom fonts in `fonts.unity3d`.
@@ -31,7 +32,7 @@ The project references My Summer Car managed assemblies from the path configured
 **FSM GUI Translation** - Injects lightweight PlayMaker actions for vanilla GUI indicators instead of polling those TextMeshes every frame.
 **PlayMaker FSM Hooks** - Patches known FSM action fields and variables used by menus, sheets, rally UI, computer screens, and teletext.
 **Teletext Translation** - Translates `VKTekstiTV` database pages through `translate_teletext.txt`, plus runtime weather and rally-day strings on teletext pages that the game rebuilds while the TV is open.
-**Long Subtitle Timing** - Applies selected long subtitles at their source FSM/ArrayList and uses the matching audio clip length for subtitle/UI timing.
+**Expanded audio subtitles** - Displays dialogue in short segments timed to the playing clip. The option is on by default and can be changed in the mod settings during play.
 **Configurable Fonts** - Maps original game fonts to localized custom fonts.
 **Non-ASCII Support** - Custom fonts and forced-font paths keep accented text and other non-ASCII glyphs readable on surfaces that the game rebuilds dynamically.
 **PNG Texture Replacements** - Replaces loaded material textures with PNG files inside language-pack ZIPs by matching the original Unity texture name.
@@ -46,6 +47,7 @@ dist/
 |   `-- MSC_Localization_Core_BR/
 |       |-- config.txt
 |       |-- translate.txt
+|       |-- expanded_subtitles.txt
 |       |-- translate_teletext.txt
 |       |-- translate_mod.txt
 |       |-- fonts.unity3d
@@ -120,6 +122,20 @@ Pattern entries with placeholders such as `{0}` and `{1}` are also supported for
 Overspeeding. {0}km/h at {1}km/h vehicle limit. = Excesso de velocidade. {0} km/h em zona de {1} km/h.
 ```
 `translate_msc.txt` is no longer loaded in the MSC port; keep those entries in `translate.txt`. `translate_magazine.txt` is also not loaded because MSC does not have the MWC magazine surface.
+
+### expanded_subtitles.txt
+
+Use one UTF-8 line per segment in the form `CLIP|clip name|start|duration|text`. Use the in-game AudioClip name without a file extension. Both time fields are in seconds with a decimal point. A duration of `0` keeps the line visible until the next segment or the end of playback.
+
+```text
+CLIP|cal_lift|0.00|0|Alô? Escuta...
+CLIP|cal_lift|2.55|0|Já liguei pra todo mundo.
+CLIP|cal_lift|6.80|0|Ninguém atende, porra!
+```
+
+Use `OBJECT` in place of `CLIP` to match the name of the GameObject with the AudioSource. When names repeat, use the complete hierarchy path, such as `OBJECT|MasterAudio/Teimo/keskari2|0.00|0|Belo dedo!`, to target a specific speaker. For a label above a nearby speaker, add a separate `OVERHEAD|CLIP|clip name` or `OVERHEAD|OBJECT|object name` line. Overhead labels are visible within 7 meters.
+
+Press **F8** to reload edits. The subtitles follow the current playback position without changing the game's dialogue timers. Regular translations in `translate.txt` remain available when expanded subtitles are disabled or the file is missing.
 
 ### translate_teletext.txt
 Category-based translations for the teletext database. Some categories are index-ordered, so keep section order and entry order aligned with the source data. This separate file is used because the game rebuilds some teletext content while the TV is open.
@@ -255,7 +271,7 @@ The bundle build target should match the game platform, normally Windows Standal
 
 Press **F8** in-game to reload configuration, translations, fonts, surface caches, and runtime hooks:
 
-- Edit `config.txt`, `translate.txt`, `translate_teletext.txt`, or `translate_mod.txt`.
+- Edit `config.txt`, `expanded_subtitles.txt`, `translate.txt`, `translate_teletext.txt`, or `translate_mod.txt`.
 - Return to the game and press F8.
 - Check the console/output log for load counts, missing files, and warnings.
 

@@ -182,6 +182,16 @@ namespace MSC_Localization_Core
 
         private bool ApplySceneTargets(string currentScene)
         {
+            // One temporary index per pass. Missing/late targets get a fresh lookup at PostLoad.
+            var paths = new HashSet<string>();
+            foreach (FsmTarget target in targets)
+            {
+                if (target != null && !target.WholeFsm && !resolvedTargets.Contains(target.Key)
+                    && IsTargetForScene(target, currentScene))
+                    paths.Add(target.ObjectPath);
+            }
+            var objectsByPath = LocalizationUtils.IndexGameObjectsIncludingInactive(paths);
+
             bool changed = false;
             for (int i = 0; i < targets.Count; i++)
             {
@@ -190,7 +200,7 @@ namespace MSC_Localization_Core
                     continue;
 
                 bool resolved;
-                changed |= TryApplyTarget(target, out resolved);
+                changed |= TryApplyTarget(target, target.WholeFsm ? null : objectsByPath[target.ObjectPath], out resolved);
                 if (resolved)
                     MarkTargetResolved(target);
             }
@@ -198,7 +208,7 @@ namespace MSC_Localization_Core
             return changed;
         }
 
-        private bool TryApplyTarget(FsmTarget target, out bool resolved)
+        private bool TryApplyTarget(FsmTarget target, List<GameObject> objects, out bool resolved)
         {
             resolved = false;
             if (target == null)
@@ -206,7 +216,7 @@ namespace MSC_Localization_Core
 
             try
             {
-                return ApplyTarget(target, out resolved);
+                return ApplyTarget(target, objects, out resolved);
             }
             catch (System.Exception ex)
             {
@@ -220,7 +230,7 @@ namespace MSC_Localization_Core
             }
         }
 
-        private bool ApplyTarget(FsmTarget target, out bool resolved)
+        private bool ApplyTarget(FsmTarget target, List<GameObject> objects, out bool resolved)
         {
             resolved = false;
             if (target.WholeFsm)
@@ -248,7 +258,7 @@ namespace MSC_Localization_Core
                 return changed;
             }
 
-            List<PlayMakerFSM> indexedFsms = GetFsmsForIndexedTarget(target);
+            List<PlayMakerFSM> indexedFsms = GetFsmsForIndexedTarget(target, objects);
             bool indexedChanged = false;
             for (int i = 0; i < indexedFsms.Count; i++)
             {
@@ -1176,14 +1186,15 @@ namespace MSC_Localization_Core
             builder.Append(translation);
         }
 
-        private List<PlayMakerFSM> GetFsmsForIndexedTarget(FsmTarget target)
+        // Indexed targets can match several GameObjects sharing one hierarchy path
+        // (e.g. TV forecast page 188 slots), so resolve every matching FSM, not one.
+        private List<PlayMakerFSM> GetFsmsForIndexedTarget(FsmTarget target, List<GameObject> objects)
         {
             List<PlayMakerFSM> cached;
             if (indexedFsmCache.TryGetValue(target.Key, out cached) && AreFsmsValid(cached))
                 return cached;
 
             List<PlayMakerFSM> result = new List<PlayMakerFSM>();
-            List<GameObject> objects = LocalizationUtils.FindAllGameObjectsIncludingInactive(target.ObjectPath);
             for (int i = 0; i < objects.Count; i++)
             {
                 AddMatchingFsms(objects[i].GetComponents<PlayMakerFSM>(), target, result);
