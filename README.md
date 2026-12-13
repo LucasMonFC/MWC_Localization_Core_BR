@@ -125,6 +125,10 @@ Overspeeding. {0}km/h at {1}km/h vehicle limit. = Excesso de velocidade. {0} km/
 
 ### expanded_subtitles.txt
 
+Expanded HUD subtitles for 3D audio appear within 7 meters, or closer if the source has a shorter range. Walking away hides the caption. Coming back during playback shows the current line. Non-spatial audio has no distance limit.
+
+For a source that changes clips during play, add `DYNAMIC|full GameObject path`. The source uses the matching `CLIP` entry for the audio currently playing. Dialogue takes priority over these sources in the HUD.
+
 Use one UTF-8 line per segment in the form `CLIP|clip name|start|duration|text`. Use the in-game AudioClip name without a file extension. Both time fields are in seconds with a decimal point. A duration of `0` keeps the line visible until the next segment or the end of playback.
 
 ```text

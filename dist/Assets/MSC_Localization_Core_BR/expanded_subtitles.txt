@@ -196,7 +196,7 @@ CLIP|mummo_dad1|38.10|0|Disse que, se não servia pras Olimpíadas, devia servir
 # Fleetari — oficina, oito falas sorteadas em Carfuck
 CLIP|carfuck01|0.00|0|Tá, tá... Acha que vou pôr estas mãos de macho nessa merda de Satsuma?
 CLIP|carfuck01|6.35|0|Até me sinto meio fresco só de pensar em alisar essa lataria.
-CLIP|carfuck01|12.30|0|Mas se você pagar... Já vendi a bunda antes.
+CLIP|carfuck01|12.30|0|Mas se você pagar... Então acredito que sua bunda já foi vendida antes.
 
 CLIP|carfuck02|0.00|0|Tem coragem de trazer essa sucata japonesa aqui?
 CLIP|carfuck02|4.30|0|Olha as máquinas de verdade que eu tenho no pátio!
@@ -670,3 +670,1758 @@ CLIP|tilaus_kännissä9|0.00|0|Puta merda... Será que cometo um crime se te ser
 CLIP|valomerkki|0.00|0|Muito bem, última rodada!
 
 CLIP|älänotku|0.00|0|Não fique se escorando na mesa. A mesa está boa. Sua cabeça que não está!
+
+# Fontes que recebem clipes durante a partida
+DYNAMIC|STORE/LOD/ActivateBar/DrunksBar/DrunkAmbience
+DYNAMIC|RADIO/RadioChannels/Channel1
+DYNAMIC|RADIO/RadioChannels/Folk
+DYNAMIC|JAIL/TV/TV_Programs/VideoProgram
+DYNAMIC|YARD/Building/Dynamics/HouseElectricity/ElectricAppliances/TV_Programs/VideoProgram
+
+CLIP|drunk_speak_1|2.20|0|— Sabe como está o Elppa? — Elppa? Não entendi nada.
+CLIP|drunk_speak_1|9.34|0|— O Elppa morreu, porra! — Mas por quê? Como assim?
+CLIP|drunk_speak_1|13.44|0|— Um dia ele simplesmente morreu. — Mas morreu de quê?
+CLIP|drunk_speak_1|17.94|0|— É que... *sons de engasgo*
+CLIP|drunk_speak_1|33.04|0|— Ele comprou, comprou, comprou...
+CLIP|drunk_speak_1|38.78|0|— Comprou um monte de comida na loja.
+CLIP|drunk_speak_1|43.06|0|— Pelo menos uma vez ele... — O Elppa era meio...
+CLIP|drunk_speak_1|45.60|0|— O Elppa comprou aquilo. Quando não conseguiu cerveja, disse que não tinha. Aí o amigo dele foi até a casa.
+CLIP|drunk_speak_1|59.20|0|— O Elppa morreu. — O que isso tem a ver com comida?
+CLIP|drunk_speak_1|65.02|0|— Ele tinha um monte de comida no armário. — Comida para comer?
+CLIP|drunk_speak_1|71.84|0|— Mas do que ele morreu? — Em casa. Não, espere... quer dizer, qual foi a causa da morte?
+CLIP|drunk_speak_1|82.70|0|— Ele parou de respirar.
+CLIP|drunk_speak_1|88.24|0|— É...
+CLIP|drunk_speak_1|92.56|0|— O Elppa era um bom homem.
+CLIP|drunk_speak_1|98.16|0|— Eu vi o Elppa outro dia...
+CLIP|drunk_speak_1|102.16|0|— Em 1998. Estávamos lá, sabe...
+CLIP|drunk_speak_1|107.02|0|— Lembra quando levamos aquilo para lá?
+CLIP|drunk_speak_1|114.10|0|— Sim, jogamos no quintal naquela vez.
+CLIP|drunk_speak_1|117.42|0|— Quinze pessoas da fábrica de salsicha. Lembra? — Meu Deus, o Elppa trabalhava numa fábrica de salsicha!
+CLIP|drunk_speak_1|123.42|0|Ele trabalhava lá. Uma vez, saiu da fábrica, ligou de um telefone público e disse: “Simppa, escuta...
+CLIP|drunk_speak_1|134.20|0|vamos tomar uma cerveja, mas não coma salsicha”. Aí perguntei...
+CLIP|drunk_speak_1|145.28|0|Como assim, beber cerveja sem comer salsicha da fábrica? — Isso era a cara do Elppa.
+CLIP|drunk_speak_1|151.52|0|Um cara da fábrica de salsicha liga dizendo que vamos beber cerveja, mas sem salsicha.
+CLIP|drunk_speak_1|161.64|0|O Elppa sempre oferecia salsicha. Vários tipos, e sempre tinha cerveja.
+CLIP|drunk_speak_1|169.72|0|Então o Elppa me ligou de um telefone público e disse:
+CLIP|drunk_speak_1|174.66|0|“Simppa, vamos beber cerveja, mas sem salsicha nenhuma”.
+CLIP|drunk_speak_1|181.10|0|— E eu pensei... — Fico com o coração apertado.
+CLIP|drunk_speak_1|185.78|0|— O quê? — O Elppa até devolveu o troco para você.
+CLIP|drunk_speak_1|192.00|0|— O quê? Para casa. Não, era pelo preço da cerveja?
+CLIP|drunk_speak_1|199.92|0|Eu e o Elppa tomamos umas cervejas e...
+CLIP|drunk_speak_1|206.44|0|bebemos muito, para falar a verdade. Nunca bebi tanto na vida.
+CLIP|drunk_speak_1|213.08|0|Só duas semanas atrás.
+CLIP|drunk_speak_1|216.88|0|É. Bebemos e fomos à sauna com o Elppa. Sauna, fogão e água quente. Cerveja, mas nem uma salsicha. Aí pensei...
+CLIP|drunk_speak_1|234.80|0|Sabe que situação estranha? Estávamos na casa do Elppa,
+CLIP|drunk_speak_1|240.46|0|com uma caixa de cerveja, na casa do cara da fábrica de salsicha, e não havia salsicha em nenhum armário.
+CLIP|drunk_speak_1|248.44|0|Não tinha salsicha nenhuma, porra. — E depois...
+CLIP|drunk_speak_1|251.54|0|Talvez ele tenha comido tudo sozinho. Mas continue. — Conta.
+CLIP|drunk_speak_1|256.66|0|O Elppa percebeu que eu estava estranhando, mas fiquei com vergonha de perguntar. Ele disse: “Sabe, Simppa...”
+CLIP|drunk_speak_1|270.88|0|“Sabe por que não vou oferecer salsicha?” Perguntei: por quê?
+CLIP|drunk_speak_1|277.80|0|— Fala, Simppa, por que não tinha?
+CLIP|drunk_speak_1|280.92|0|— O Elppa disse que aconteceu o seguinte:
+CLIP|drunk_speak_1|285.58|0|ele saiu da fábrica.
+CLIP|drunk_speak_1|290.56|0|Perguntei por que sairia se gostava de lá e tinha salsicha.
+CLIP|drunk_speak_1|299.68|0|Ele não queria sair, foi demitido. — Mandaram ele embora!
+CLIP|drunk_speak_1|307.96|0|Mandaram o Elppa e mais quatro, cinco, quinze pessoas embora. Todos foram demitidos. — E sabe o que aconteceu? — Conta.
+CLIP|drunk_speak_1|320.98|0|Naquele mês... — Sim. — Quando foram demitidos da fábrica,
+CLIP|drunk_speak_1|327.96|0|Turku vendeu menos salsicha do que nunca.
+CLIP|drunk_speak_1|336.86|0|E sabe por quê?
+CLIP|drunk_speak_1|340.06|0|Nenhum deles comprou salsicha. Os amigos e as famílias também pararam de comprar.
+CLIP|drunk_speak_1|351.18|0|Boicotaram a fábrica por demitir um homem que dedicou a vida às salsichas.
+CLIP|drunk_speak_1|363.06|0|Ele tem casa e carro, uma casinha para as crianças, balanço, jardim, e a esposa tem...
+CLIP|drunk_speak_1|374.61|0|duas cortadoras de grama, uma quebrada. E ainda dizem: “Saia da fábrica!”.
+CLIP|drunk_speak_1|384.21|0|Foi assim que chutaram o Elppa para fora! Que diretor desgraçado fala uma coisa dessas?
+CLIP|drunk_speak_1|393.53|0|Hoje há figurões lá em cima com quem não podemos falar. E nós somos a gente comum aqui embaixo.
+CLIP|drunk_speak_1|404.13|0|Quer saber? Eu posso falar com eles! Vou gritar e falar bobagem até minha voz sair pelo rabo!
+CLIP|drunk_speak_1|407.55|0|Não dá para explicar para eles. Não ouvem, não entendem o idioma que você fala.
+CLIP|drunk_speak_1|418.75|0|— É a língua dos patrões! — E nós não entendemos nada dessa língua deles.
+CLIP|drunk_speak_1|423.89|0|— A gente sabe quem está chegando. — Pois é, eles são assim... é toda essa burocracia.
+CLIP|drunk_speak_1|431.01|0|— O problema está nessa língua. E ninguém sofreu mais com tudo isso do que o Elppa.
+CLIP|drunk_speak_1|440.65|0|— Conheci o Elppa por anos. E agora... o Elppa morreu.
+CLIP|drunk_speak_1|447.51|0|— Você acha que ele também teria morrido se não tivesse sido demitido? — Claro, só que um pouco mais tarde.
+CLIP|drunk_speak_1|453.19|0|— Ou teria acabado com ele antes. — Também é possível.
+CLIP|drunk_speak_1|457.75|0|— Ah, deixa para lá. — É isso.
+CLIP|drunk_speak_1|460.85|0|— Só lembro disso do Elppa. — Eu não lembro de nada dele, mas sei com certeza que fui ao funeral.
+CLIP|drunk_speak_1|470.91|0|— Espera, por que diabos você foi ao funeral do Elppa?
+CLIP|drunk_speak_1|475.05|0|— Sei lá. Resolvi ir. Tentaram me explicar que eu não devia aparecer lá.
+CLIP|drunk_speak_1|481.19|0|— Ligaram para você dizendo para não ir. — Ficaram falando: “Não venha. Jokke, não apareça aqui”.
+CLIP|drunk_speak_1|488.77|0|— Eram todos uns engravatados, uns figurões. — Que nada, eram todos conhecidos.
+CLIP|drunk_speak_1|494.43|0|— Amigos do Elppa. Só queriam me poupar do jeito deles. Repetiam: “Jokke, não venha ao funeral”.
+CLIP|drunk_speak_1|505.95|0|— Então disseram que... — ...dava para ir ao funeral do Elppa...
+CLIP|drunk_speak_1|509.77|0|— Disseram: “Não venha, vai ser melhor para você”. Mas decidi ir mesmo assim... embora eu não tenha terno.
+CLIP|drunk_speak_1|523.75|0|Não tenho terno. Quer dizer, tenho um terno para caixão. Pensei em comprar pelo menos uma camisa.
+CLIP|drunk_speak_1|529.53|0|Consegui uma camisa com estampa de funeral. E mais uma azul.
+CLIP|drunk_speak_1|537.25|0|— Uma camisa de funeral? — É, com estampa de cemitério. — Foi uma ótima compra, hein.
+CLIP|drunk_speak_1|542.11|0|É literalmente uma camisa de cemitério. Tem uma lápide estampada aqui e outra ali do lado.
+CLIP|drunk_speak_1|549.01|0|— Não sei... — E tem uma terceira lápide, com uma linda rosa azul diante do túmulo.
+CLIP|drunk_speak_1|555.93|0|— Acho que sei por que não queriam você lá. — Por quê?
+CLIP|drunk_speak_1|562.23|0|Como assim, por quê? Olha para essa camisa.
+CLIP|drunk_speak_1|567.27|0|— O que tem de errado? — Rosas azuis... — Rosas azuis?
+CLIP|drunk_speak_1|571.99|0|— O Elppa passou a vida fazendo salsichas e depois foi jogado na rua para se virar sozinho.
+CLIP|drunk_speak_1|581.23|0|— E você ainda aparece no funeral dele com uma rosa azul na camisa.
+CLIP|drunk_speak_1|586.45|0|Porra, a camisa inteira tem essa estampa. No funeral estavam a viúva, os filhos e os colegas do Elppa...
+CLIP|drunk_speak_1|592.33|0|— A esposa do Elppa nem estava lá. — Talvez estivesse perto do túmulo.
+CLIP|drunk_speak_1|595.03|0|— Ela não estava lá. — Então onde estava?
+CLIP|drunk_speak_1|598.41|0|— Viajou para algum lugar. — Para a Madeira? — É.
+CLIP|drunk_speak_1|600.03|0|— Bem que eu precisava de uns trocados. — O dinheiro do Elppa acabou.
+
+CLIP|drunk_speak_2|0.58|0|— Não sei. Ganhou dinheiro fácil e foi embora assim que teve oportunidade.
+CLIP|drunk_speak_2|6.22|0|— Mal enterraram o marido e ela já foi embora para o mundo. — Acho que já tinha fugido antes.
+CLIP|drunk_speak_2|13.24|0|— Mas ela sabia que o marido seria enterrado. — Quando viajou para outro país, virou um funeral no exterior; é diferente.
+CLIP|drunk_speak_2|26.50|0|— Para alguém, o Elppa era um amigo. — Para MIM ele era amigo. Meu companheiro das salsichas. Era mesmo.
+CLIP|drunk_speak_2|37.12|0|— O Elppa dedicou a vida às salsichas e à fábrica... quer dizer, talvez não a vida toda. — Não exagera, não foi tudo.
+CLIP|drunk_speak_2|44.66|0|— Ninguém manda alguém trabalhar até morrer. — Exato, mas o intestino de porco não se enfiava sozinho nas salsichas.
+CLIP|drunk_speak_2|51.82|0|— O intestino de porco não... — Intestino grosso para fazer salsicha. Puta merda.
+CLIP|drunk_speak_2|59.52|0|— Era um bom produto. O próprio Elppa dizia.
+CLIP|drunk_speak_2|67.22|0|— Eu e o Elppa já nos divertimos muito juntos...
+CLIP|drunk_speak_2|72.86|0|— Andávamos juntos por aquelas trilhas. — Isso sim era amizade entre homens.
+CLIP|drunk_speak_2|77.88|0|— Eu andava com ele enquanto ainda conseguia caminhar. Naquela época ainda não estava no hospi... *tosse* ainda não estava no hospital.
+CLIP|drunk_speak_2|90.00|0|— Quem estava no hospital? — Ele teve uma inflamação.
+CLIP|drunk_speak_2|94.42|0|— Ele ficou assim? Eu o vi aguentar por muito tempo. — Foi por causa daquela inflamação.
+CLIP|drunk_speak_2|104.66|0|— Disseram que ele se recuperou... mas não se recuperou, não.
+CLIP|drunk_speak_2|111.80|0|— Chegou a hora dele. Mas preciso dizer: ele era um cara muito legal.
+CLIP|drunk_speak_2|117.08|0|— Parar de trabalhar é uma libertação. Mas o Elppa era diferente, feito de outra matéria.
+CLIP|drunk_speak_2|126.02|0|— O problema era que ele achava que, enquanto estivesse vivo, o trabalho precisava ser feito.
+CLIP|drunk_speak_2|134.78|0|— E levou muito a sério terem demitido ele. — Ele ganhava para o pão de cada dia mais do que todos os outros.
+CLIP|drunk_speak_2|142.58|0|— Talvez a tristeza tenha causado aquela inflamação nas pernas. — Pode ser. Vai saber se foi isso mesmo.
+CLIP|drunk_speak_2|155.40|0|— Você acha que foi isso? — Não.
+CLIP|drunk_speak_2|158.30|0|— Então ele morreu assim, sem mais nem menos? — A jornada dele chegou ao fim.
+CLIP|drunk_speak_2|167.40|0|— Sabe... não importa se a pessoa estava triste ou feliz.
+CLIP|drunk_speak_2|173.42|0|— É, mas... — Quando a jornada já começou...
+CLIP|drunk_speak_2|179.22|0|— Dizem que a jornada importa mais do que chegar ao destino. — É.
+CLIP|drunk_speak_2|184.90|0|— Mas se ele nem sabia que tinha começado uma jornada, como poderia chegar ao destino?
+CLIP|drunk_speak_2|191.68|0|— É justamente isso: você não precisa ficar triste durante a jornada se nem sabe que está nela.
+CLIP|drunk_speak_2|205.22|0|— A questão é que... já nem sei. Acho que sim, não é?
+CLIP|drunk_speak_2|218.76|0|— Acho que está acabando. — Quem?
+CLIP|drunk_speak_2|225.92|0|— A cerveja. — As cervejas estão acabando...
+CLIP|drunk_speak_2|232.30|0|— Quer uma dose de vodca junto com a cerveja?
+CLIP|drunk_speak_2|240.60|0|— Não. — Beber junto quer dizer tomar uma dose de vodca com a cerveja.
+CLIP|drunk_speak_2|245.10|0|— Estou sem dinheiro. — Minha carteira está aqui, mas não consigo comprar.
+CLIP|drunk_speak_2|253.36|0|— Não vou comprar. — Não compra, mas sabe implorar por uma garrafa.
+CLIP|drunk_speak_2|256.76|0|— De você? — Das pessoas. — Do que está falando?
+CLIP|drunk_speak_2|261.92|0|— Do garçom.
+CLIP|drunk_speak_2|265.60|0|— Do garçom? — O Simppa deve ter cerveja.
+CLIP|drunk_speak_2|270.30|0|— Eu precisava de uma. Onde está o garçom?
+CLIP|drunk_speak_2|278.94|0|— Que porcaria é essa? Não entendo esse seu resmungo.
+CLIP|drunk_speak_2|287.08|0|— Estão rindo da gente.
+CLIP|drunk_speak_2|290.56|0|— Olha só. — Estão rindo da gente!
+CLIP|drunk_speak_2|296.08|0|— Quem convidou vocês para cá, porra?!
+CLIP|drunk_speak_2|303.76|0|— O Elppa não está aqui. Mas vocês parecem estar.
+CLIP|drunk_speak_2|310.00|0|— Ora, é o Elppa.
+CLIP|drunk_speak_2|313.08|0|— Eu também podia sentar ali. — Se fosse o Elppa, eu pegava aquela cerveja.
+CLIP|drunk_speak_2|320.46|0|— O Elppa está trabalhando. — É.
+CLIP|drunk_speak_2|324.64|0|— Mas talvez esse dinheiro tenha ido para comprar outro pão desgraçado.
+CLIP|drunk_speak_2|330.28|0|Não entendo o Elppa. Eu paguei do meu bolso e pedi: “Traga uma cerveja gelada, porra”.
+CLIP|drunk_speak_2|338.70|0|E o Elppa comprou um pão integral com malte. Mandei ele comer, porque estava tentando parar de beber.
+CLIP|drunk_speak_2|351.26|0|— O Elppa estava tentando parar de beber? — Ele dizia que tinha chegado ao ponto de comer pão.
+CLIP|drunk_speak_2|358.90|0|— É triste ver os amigos olhando enquanto ele bebe. — É...
+CLIP|drunk_speak_2|365.67|0|Não basta todo esse sofrimento de ele finalmente largar a bebida?
+CLIP|drunk_speak_2|370.53|0|Ele não largou nada. Bebia aquela água imunda. Não entendo por que precisava de água.
+CLIP|drunk_speak_2|381.49|0|— Talvez estivesse fingindo? — Era vodca pura!
+CLIP|drunk_speak_2|386.55|0|— Era feita... — Era bebida clandestina.
+CLIP|drunk_speak_2|388.95|0|— Saía direto daquela torneira... — Ele ligou um destilador ao aquecedor.
+CLIP|drunk_speak_2|399.61|0|Que sistema incrível para fazer bebida! E ainda fingia que não bebia nada!
+CLIP|drunk_speak_2|408.81|0|— Que nada. Que sujeito esperto. — Truque antigo!
+CLIP|drunk_speak_2|414.83|0|Moleza. Um velho amigo desgraçado. Ele me passaria a perna na primeira oportunidade!
+CLIP|drunk_speak_2|421.33|0|É, passaria mesmo.
+CLIP|drunk_speak_2|422.41|0|Nunca nos serviu nada daquela torneira. Lembra? Ele bebia tudo sozinho e nunca pagou uma rodada.
+CLIP|drunk_speak_2|431.97|0|Foi uma noite e tanto. — E eu nem precisei pedir nada.
+CLIP|drunk_speak_2|435.57|0|Eu não pediria, por que beberia aquela água da torneira?
+CLIP|drunk_speak_2|441.89|0|E eu achava mesmo que era água comum. — Pois é.
+CLIP|drunk_speak_2|447.61|0|Nem me passou pela cabeça.
+CLIP|drunk_speak_2|460.83|0|Truque velho. Você sabe onde estamos? Num barco em Helsinque ou em algum lugar para onde fomos levados?
+CLIP|drunk_speak_2|466.09|0|— Estamos na Letônia. — Onde?!
+CLIP|drunk_speak_2|470.83|0|Na Letônia ou na Li... Lituânia. Estamos em um desses lugares.
+CLIP|drunk_speak_2|479.11|0|— Bielorrússia. — Fomos parar tão longe assim?
+CLIP|drunk_speak_2|486.77|0|Como viemos parar aqui?
+CLIP|drunk_speak_2|498.67|0|— Você... — Certo, vou indo. — Vou dormir.
+CLIP|drunk_speak_2|502.79|0|Devia ter tomado só um golinho. Enfim... tenha uma boa noite.
+CLIP|drunk_speak_2|511.13|0|Que noite? Ainda nem anoiteceu! — Está cansado? Quer que eu acenda a luz?
+CLIP|drunk_speak_2|520.03|0|Apague a luz. Vou pegar o quarto das garotas. Tem uns fios aqui, mas não sei se estão ligados.
+CLIP|drunk_speak_2|531.35|0|Você saiu direto da sauna? É por isso que está... — Isso não está conectado a nada.
+CLIP|drunk_speak_2|538.91|0|É uma sauna antiga. Acho que já não existem dessas na Finlândia.
+CLIP|drunk_speak_2|544.99|0|Vou prender isso na parede para a eletricidade chegar até lá. — Faça isso, porra.
+CLIP|drunk_speak_2|554.11|0|Até o diabo vai cortar seu cabelo e deixar mais curto. — Não fale mais do meu cabelo.
+CLIP|drunk_speak_2|562.23|0|Pensei que, quando chamassem para o treinamento, precisaria raspar a cabeça. E agora?
+CLIP|drunk_speak_2|571.51|0|Tem um monte de hippies cabeludos por aí. Vou cortar seu cabelo para você.
+CLIP|drunk_speak_2|581.17|0|Preciso aparar essa cabeleira. Adivinha quanto custa cortar o cabelo agora?
+CLIP|drunk_speak_2|588.31|0|— Quanto? — Vinte euros. — Puta merda.
+CLIP|drunk_speak_2|590.39|0|Sobrou bastante. Quatro, três, cinco garrafas... Eu estava pensando em cortar o cabelo.
+CLIP|drunk_speak_2|593.55|0|Tinha sobrado bastante. Quatro, três, cinco garrafas... Eu estava pensando em cortar o cabelo.
+CLIP|drunk_speak_2|603.47|0|E você achava que...
+CLIP|drunk_speak_2|604.35|0|Só aparei. Ela disse, quando fui visitá-la no fim de semana, que eu precisava cortar mais e...
+CLIP|drunk_speak_2|617.17|0|Você chega lá e só tem cabeludos comendo pizza e falando de inteligência artificial.
+CLIP|drunk_speak_2|635.11|0|— Parece uma floresta. — Que nada, não tinha nada disso.
+CLIP|drunk_speak_2|637.87|0|— Não era de graça. Tinha que ficar e pagar. — Não precisava pagar.
+CLIP|drunk_speak_2|641.89|0|Tinha que ficar e pagar. Toda vez que aparece cerveja, porra...
+CLIP|drunk_speak_2|647.35|0|— Não tinha, não tinha cerveja. Não tinha nada. Só mij... só porcaria...
+CLIP|drunk_speak_2|656.55|0|— Nunca houve um dia tão difícil quanto passar um ou dois, até três dias sem cerveja.
+CLIP|drunk_speak_2|667.25|0|— Pelo menos era fácil até 1998. Depois...
+CLIP|drunk_speak_2|674.17|0|— Antes de tudo isso...
+
+CLIP|drunk_speak_3|3.14|0|— Essa máquina já sofreu bastante, e mais de uma vez. — É.
+CLIP|drunk_speak_3|15.78|0|— Não tinha nada em vila nenhuma. Achei que a gente fosse atirar um pouco.
+CLIP|drunk_speak_3|25.06|0|— Atirar nos animais com um rifle.
+CLIP|drunk_speak_3|29.08|0|— Não deu certo. Não havia nada disso lá. Aí um oficial, um babaca qualquer, veio perguntar...
+CLIP|drunk_speak_3|39.50|0|...se eu sabia segurar aquela arma e puxar o gatilho.
+CLIP|drunk_speak_3|44.08|0|— Eu disse que qualquer um consegue, se precisar. Aí acabou. Depois foi só aquele tédio de quartel.
+CLIP|drunk_speak_3|55.50|0|— Nem vale a pena falar. — Pois é...
+CLIP|drunk_speak_3|59.62|0|— Eu nem precisava ir para o serviço militar. Não me deram dispensa... — De onde?
+CLIP|drunk_speak_3|68.62|0|— Do... do treinamento da reserva. — Então não precisava ir? Por quê? — Porque eu...
+CLIP|drunk_speak_3|81.48|0|...dei um jeito para não precisar ir.
+CLIP|drunk_speak_3|86.32|0|— Por que não me contou como fazer isso? — Bem, eu...
+CLIP|drunk_speak_3|90.32|0|— Sabia que estavam atrás de mim e não disse uma palavra. Eu teria economizado doze euros em vez de comprar cerveja para você.
+CLIP|drunk_speak_3|104.48|0|Com esse dinheiro eu podia ao menos ter cortado o cabelo.
+CLIP|drunk_speak_3|109.42|0|Por que não me contou que existia um jeito de escapar?
+CLIP|drunk_speak_3|118.34|0|— Era uma coisa tão complicada que até eu mal consegui entender... Quer dizer...
+CLIP|drunk_speak_3|131.62|0|— Como você conseguiu? — Nem sei. Dei um jeito de não precisar ir. E não fui.
+CLIP|drunk_speak_3|140.32|0|— Você não foi mesmo? — Não fui.
+CLIP|drunk_speak_3|144.36|0|— Arrumei um jeito de nem precisar aparecer lá.
+CLIP|drunk_speak_3|147.36|0|— Sério que não foi? — Não fui.
+CLIP|drunk_speak_3|151.56|0|— Vieram até a minha porta. Eu fiquei quietinho. — Quietinho.
+CLIP|drunk_speak_3|157.74|0|— Fiquei quieto como um rato. Ouvi eles gritarem do lado de fora: “Abra a porta!”
+CLIP|drunk_speak_3|166.62|0|— Eu disse que não abriria de jeito nenhum, mas felizmente não ouviram; falei baixinho. Por isso...
+CLIP|drunk_speak_3|178.14|0|— Você teve sorte. — Saí pela janela dos fundos e nunca mais me viram.
+CLIP|drunk_speak_3|187.34|0|— Não conseguiram me pegar. — Podia ter me contado antes! Era só ficar quieto e pronto, sem serviço militar.
+CLIP|drunk_speak_3|198.90|0|— Você teria ido correndo assim que chamassem.
+CLIP|drunk_speak_3|203.52|0|— Eu precisava ir. — Eu não fui. É só ignorar e não precisa mexer um dedo.
+CLIP|drunk_speak_3|213.58|0|— Pois é, mas eu cheguei lá um dia antes.
+CLIP|drunk_speak_3|224.12|0|— Você ficou lá quase uma semana inteira, porra!
+CLIP|drunk_speak_3|228.84|0|— Não exagere. Eu só fiquei bebendo cerveja.
+CLIP|drunk_speak_3|232.18|0|— Até esqueci de aparecer lá. Esqueci completamente. — Onde?
+CLIP|drunk_speak_3|239.22|0|— No alistamento. — Claro, esqueceu. Se tivesse saído de casa, lembraria.
+CLIP|drunk_speak_3|244.88|0|— No começo eu só esqueci. Depois de uma semana eles apareceram do nada...
+CLIP|drunk_speak_3|251.64|0|...perguntando se eu pretendia me apresentar ao serviço militar. Respondi que deviam estar brincando.
+CLIP|drunk_speak_3|256.52|0|— Você não teria esquecido se tivesse ido. — Estou dizendo que esqueci logo no começo.
+CLIP|drunk_speak_3|263.30|0|— Claro, você ficou uma semana lá só por esporte, né?
+CLIP|drunk_speak_3|268.54|0|— No ano que vem eu ia começar um negócio agrícola. — Então vou te dizer uma coisa...
+CLIP|drunk_speak_3|279.00|0|— Foi um esforço inútil. Se tivesse ido, pelo menos teria feito bem para você.
+CLIP|drunk_speak_3|291.52|0|— Pelo menos economizou uns doze euros. — E economizei com muito estilo!
+CLIP|drunk_speak_3|300.84|0|— Você derramou comida na mesa? — Estou vendo. Depois limpo com água.
+CLIP|drunk_speak_3|312.02|0|— Limpe a mesa.
+CLIP|drunk_speak_3|316.52|0|— Lembra de quando eu estava... em 1985?
+CLIP|drunk_speak_3|326.36|0|— Você não é tão velho assim, porra. — Ah, vai se ferrar.
+CLIP|drunk_speak_3|331.78|0|— Em 1985 eu fazia estágio com o Mikko atrás do bar, naquele lugar em Kokemäki.
+CLIP|drunk_speak_3|345.88|0|— O Mikko estava lá? — Quem? — O Mikko, o barman.
+CLIP|drunk_speak_3|356.96|0|— Eu estava lá. — Você estava, mas e o Mikko, porra?
+CLIP|drunk_speak_3|359.52|0|— Passei o tempo todo achando que o Mikko estava lá! Nunca entrei naquele bar.
+CLIP|drunk_speak_3|365.16|0|— Como assim? Está falando do bar do Rasta? — Isso. Nunca fui porque achei que o Mikko era o dono.
+CLIP|drunk_speak_3|373.92|0|— Eu trabalhava lá, não havia Mikko nenhum. — Você estava lá! Eu podia ter aparecido e ensinado umas coisas.
+CLIP|drunk_speak_3|384.70|0|— Claro. — Pode apostar.
+CLIP|drunk_speak_3|387.54|0|— Pelo menos no Boss era um pouco mais barato. — É, naquela época...
+CLIP|drunk_speak_3|392.32|0|— De onde você tirou esse Mikko imaginário? — Que imaginário? O Mikko estava tão bêbado quanto eu.
+CLIP|drunk_speak_3|401.54|0|— Ah, entendi. Achou que ele trabalhava lá. — Isso. Deixei para lá, pensei que ele estava pelos bares.
+CLIP|drunk_speak_3|410.44|0|— Pois é, não tinha Mikko nenhum. Só eu.
+CLIP|drunk_speak_3|417.58|0|— Que Mikko?
+CLIP|drunk_speak_3|428.84|0|— Porra, não lembro... Ele tinha um sobrenome estrangeiro. — Ah, um sobrenome estrangeiro?
+CLIP|drunk_speak_3|435.82|0|— Era um cara qualquer... — Hörtsiläinen?
+CLIP|drunk_speak_3|441.62|0|— Não, era um cara de Pihäry. — Rotsilainen?
+CLIP|drunk_speak_3|446.64|0|— Sei lá quem era aquele sujeito. Nem sei que língua era, mas o nome parecia Bergström ou algo assim.
+CLIP|drunk_speak_3|455.46|0|— Mikko. — O que ele fez para você?
+CLIP|drunk_speak_3|458.38|0|— Nada. Só pensei que talvez ele aprontasse alguma coisa se eu ficasse por perto.
+CLIP|drunk_speak_3|464.06|0|— Nunca se sabe. — É verdade, nunca se sabe.
+CLIP|drunk_speak_3|468.90|0|— Talvez tenha sido melhor você não ir ao Rastas. Podia descobrir que o Mikko estava lá.
+CLIP|drunk_speak_3|475.52|0|— É. — Mas era eu. — Isso, você.
+CLIP|drunk_speak_3|480.12|0|— Fiquei por lá uns dois dias, mais ou menos.
+CLIP|drunk_speak_3|490.24|0|— Foi tempo demais para uma pausa. — É, ainda mais porque eu gostava daquele trabalho.
+CLIP|drunk_speak_3|499.30|0|— Gostava... — Então por que não ficou mais tempo?
+CLIP|drunk_speak_3|505.84|0|— Aconteceu o que tinha que acontecer. Eu fazia uns bicos à noite e...
+CLIP|drunk_speak_3|511.74|0|— O dinheiro que ganhava no Rastas era uma piada.
+CLIP|drunk_speak_3|518.04|0|— Sempre que trabalhava lá? — Sempre.
+CLIP|drunk_speak_3|523.70|0|— O lucro era sempre ridículo. — Pois é...
+CLIP|drunk_speak_3|529.94|0|— E a culpa é minha? Não decido quando as pessoas bebem nem quanto.
+CLIP|drunk_speak_3|536.64|0|— É. — O quê?
+CLIP|drunk_speak_3|538.94|0|— Você gastava todo aquele dinheiro por aí, porra.
+CLIP|drunk_speak_3|542.28|0|— Pensei: se ninguém vem beber, eu mesmo bebo para não desperdiçar tudo aquilo.
+CLIP|drunk_speak_3|548.94|0|— É... — Eu dizia... — No fim, fez certo.
+CLIP|drunk_speak_3|552.96|0|— O Rastas abria às cinco, quer dizer, às dezessete horas, às cinco da tarde.
+
+CLIP|drunk_speak_4|1.00|0|— Espera, que horas eram? Às sete ou às cinco? Tanto faz.
+CLIP|drunk_speak_4|9.34|0|— Ou talvez à uma?
+CLIP|drunk_speak_4|11.92|0|— A que horas o Rastas abria? — Sei lá, à uma, às sete, às cinco ou nunca.
+CLIP|drunk_speak_4|21.20|0|— Enfim, fui até lá e abri o bar. Não havia ninguém na porta.
+CLIP|drunk_speak_4|33.52|0|— Fiquei esperando um tempão. Pensei que, se ninguém viesse beber aquilo, seria tudo desperdiçado.
+CLIP|drunk_speak_4|46.36|0|— Sabe como dói ver uma cerveja boa ser desperdiçada? — Sei, meu velho.
+CLIP|drunk_speak_4|54.68|0|— Ainda bem que eu estava lá. — Nada se desperdiça comigo. Sou sempre o primeiro a pegar a garrafa.
+CLIP|drunk_speak_4|62.62|0|— Tem que beber logo para não desperdiçar. É isso, entende?
+CLIP|drunk_speak_4|67.18|0|— Senão temos que buscar em outro lugar. — Exatamente. É preciso valorizar e respeitar isso...
+CLIP|drunk_speak_4|74.48|0|— Meu Deus... não deixemos... É como uma garrafa de cerveja, só que parece feita de couro.
+CLIP|drunk_speak_4|85.06|0|— Para que os jovens não deixem isso... não deixem tudo ir para o lixo.
+CLIP|drunk_speak_4|91.72|0|— E quando isso se perde... — É que...
+CLIP|drunk_speak_4|95.50|0|— Temos que usar esse método para não desperdiçar nada. — Pois é.
+CLIP|drunk_speak_4|103.38|0|— Decidi que, enquanto eu estivesse no comando, nenhuma cerveja seria desperdiçada. Pode apostar. Não vou permitir.
+CLIP|drunk_speak_4|115.40|0|— Você fez isso... — Bebi tudo o que consegui. O máximo que coube em mim. — Pelo Rastas...
+CLIP|drunk_speak_4|118.78|0|— Sim, fiz isso pelo Rastas. E, além de tudo...
+CLIP|drunk_speak_4|125.52|0|— Bebi o máximo que pude. Fiz de tudo para esvaziar o estoque.
+CLIP|drunk_speak_4|133.98|0|— Aí apaguei, fiquei acabado. Estava cansado... — Cansado pra caralho...
+CLIP|drunk_speak_4|140.30|0|— Apaguei e devo ter dormido em pé. Saí do trabalho como se tivesse caído de cara em outro lugar.
+CLIP|drunk_speak_4|149.78|0|— Eu só queria ir para casa dormir. Mas estava no meio do expediente... trabalhei assim por dois dias.
+CLIP|drunk_speak_4|158.98|0|— Fiz isso pelo bem maior, para não desperdiçar a cerveja. — É...
+CLIP|drunk_speak_4|164.42|0|— Pegue, esconda isso rápido. — Não tenho mais nada para esconder. Já levaram tudo...
+CLIP|drunk_speak_4|169.56|0|— Esconda. — Igual ao que aconteceu com o Elppa. — Não dá...
+CLIP|drunk_speak_4|172.84|0|— Aqueles figurões não são gente como nós. Vão de Mercedes com os faróis acesos e ficam dançando por aí.
+CLIP|drunk_speak_4|184.10|0|— Ficam indo e voltando sem parar. — Para onde? — Entre o Parlamento e Lanzarote.
+CLIP|drunk_speak_4|190.10|0|— Uma pessoa sensata não precisa ir a lugar nenhum se tudo fica entre o caixa eletrônico e a geladeira.
+CLIP|drunk_speak_4|201.12|0|— Às vezes gosto de passear entre o caixa eletrônico, a geladeira e algum bar.
+CLIP|drunk_speak_4|210.22|0|— A elite decidiu que produtos vencidos servem para as pessoas comuns. Para elas, qualquer coisa pode ser vendida.
+CLIP|drunk_speak_4|223.00|0|— Eles nem percebem a diferença. — Não estão nem aí.
+CLIP|drunk_speak_4|227.30|0|— Não ligam para nada. — Eu sei, mas alguém se importa e presta atenção.
+CLIP|drunk_speak_4|233.46|0|— Faz diferença correr ao banheiro na hora ou só algumas horas depois.
+CLIP|drunk_speak_4|239.24|0|— É completamente diferente. Quando um homem comum bebe, logo precisa correr... — Na hora ou horas depois.
+CLIP|drunk_speak_4|247.48|0|— Claro que ele bebe tudo de uma vez. — Mas a elite talvez não. O que esses figurões fazem?
+CLIP|drunk_speak_4|255.18|0|— Andam por aí nos carrões. — É, como sempre.
+CLIP|drunk_speak_4|257.76|0|— Vão de Mercedes ao caixa eletrônico, só para estacionar o carrão bem na frente,
+CLIP|drunk_speak_4|265.30|0|— depois voltam ao carro e tornam a ir ao caixa. — Não faz o menor sentido.
+CLIP|drunk_speak_4|272.24|0|— Isso não tem lógica nenhuma. E de quem é o dinheiro? De quem?
+CLIP|drunk_speak_4|278.92|0|— Das pessoas comuns, claro! — Isso mesmo, roubam o nosso dinheiro.
+CLIP|drunk_speak_4|283.08|0|— O dinheiro da gente daqui! — Do trabalhador comum!
+CLIP|drunk_speak_4|285.00|0|— Nosso dinheiro. E ainda se acham grandes figurões. Pensam que podem nos vender cerveja choca e a gente vai ficar quieto!
+CLIP|drunk_speak_4|302.92|0|— Para gente assim, o melhor seria construir clubes privados, porra, para as festas de sauna deles.
+CLIP|drunk_speak_4|315.16|0|— Queria que soubessem que o Elppa morreu por causa deles. Isso me deixa fervendo de raiva.
+CLIP|drunk_speak_4|328.64|0|— As mãos deles estão sujas até os cotovelos. — Pois é...
+CLIP|drunk_speak_4|338.74|0|— E para onde vai todo esse dinheiro? Para os Mercedes e aquele cheiro de couro novo. Até a boca deles fede a isso.
+CLIP|drunk_speak_4|353.46|0|— Não trabalho desde aquela época... E agora, o que fazemos?
+CLIP|drunk_speak_4|363.58|0|— Já estive em lugares onde alguém trabalha duro hoje. Eu não. É a vontade desses figurões; não vou para lá.
+CLIP|drunk_speak_4|374.16|0|— No fim a gente acaba cedendo, né? — É. Por isso estamos aqui bebendo vodca.
+CLIP|drunk_speak_4|381.52|0|— Neste paraíso fiscal de verdade...
+CLIP|drunk_speak_4|386.08|0|— Aqui na nossa vila esquecida, nem Deus põe os pés. — Mas o jornal da capital já mete as mãos por aqui! Que tragédia.
+CLIP|drunk_speak_4|395.70|0|— Porra, o seu Pekka traz esse jornal para cá. Isso é toque do diabo, não de Deus!
+CLIP|drunk_speak_4|405.30|0|— Vai à merda com esse seu Mercedes. Olha só o figurão... — E você ganhou um carro novo, porra!
+CLIP|drunk_speak_4|412.48|0|— Claro, a mão de Deus nos protege... deve ser a mão do arado.
+CLIP|drunk_speak_4|417.90|0|— Esse jornal também é para gente comum, que vive o dia de hoje, não daqui a dois anos, porra.
+CLIP|drunk_speak_4|430.84|0|— É...
+CLIP|drunk_speak_4|433.86|0|— É a pura verdade, porra. — Exatamente isso.
+CLIP|drunk_speak_4|441.22|0|— A gente tenta ajudar as pessoas, ser amigo delas...
+CLIP|drunk_speak_4|446.54|0|— ...quero fazer o bem enquanto puder. Mas sou só um bêbado qualquer. Eu...
+CLIP|drunk_speak_4|454.64|0|— ...entendo tudo. Quero dar o melhor de mim... — É, até a última camisa.
+CLIP|drunk_speak_4|463.10|0|— Quero dividir o que tem valor para mim. — É...
+CLIP|drunk_speak_4|469.10|0|— Se eu visse um figurão aqui, mandaria ele embora na mesma hora. Fora daqui, suma!
+CLIP|drunk_speak_4|479.38|0|— Filho da puta, ainda vem falar essas bobagens. — Ah, vai se ferrar...
+CLIP|drunk_speak_4|486.10|0|— Disseram que nosso lugar é no inferno. — Posso dizer quem vai parar lá...
+CLIP|drunk_speak_4|495.44|0|— Todos esses figurões vão para lá. — Vão queimar no inferno.
+CLIP|drunk_speak_4|498.02|0|— Vão acabar no inferno com os Mercedes deles. — É uma máfia desgraçada, combinaram tudo para nos expulsar daqui.
+CLIP|drunk_speak_4|507.12|0|— Depois dizem: “Vão para o inferno!”. Nem imaginam que estaremos esperando por eles lá.
+CLIP|drunk_speak_4|514.74|0|— Aquele desgraçado vai chegar no Mercedes dizendo: “Venham para o inferno!”. Vamos ver quem encara quem e quanto vocês valem.
+CLIP|drunk_speak_4|529.98|0|— Quem vai servir vocês lá? — Quem vai buscar uma cerveja?
+CLIP|drunk_speak_4|535.28|0|— É assim mesmo. Vão ter que servir uns aos outros no inferno. Quem somos nós?
+CLIP|drunk_speak_4|547.16|0|— Lá não tem ninguém além dos que mandaram a gente para o inferno e dos figurões que fizeram isso. É um absurdo.
+CLIP|drunk_speak_4|564.46|0|— Porra... Só pensam no próprio rabo e no próprio umbigo. Não percebem isso.
+CLIP|drunk_speak_4|571.34|0|— Porra... Só pensam no próprio rabo e no próprio umbigo. Não percebem isso. — É...
+
+CLIP|jokke02|0.00|0|Só... mais alguns testes... antes da entrega...
+
+CLIP|jokke03|0.00|0|Eu sou... é... o Jokke...
+
+CLIP|jokke04|0.00|0|É... agggheheh... eeese...
+
+CLIP|jokke05|0.00|0|Nossa...
+
+CLIP|jokke06|0.00|0|Foi... foi... foi...
+
+CLIP|jokke07|0.00|0|Deeeixa disso...
+
+CLIP|jokke08|0.00|0|A Rapala vai nos dar uma surra se... fizermos o pedido...
+
+CLIP|jokke09|0.00|0|Estou sol... soltando isso...
+
+CLIP|jokke10|0.00|0|Uma garraaaafa...
+
+CLIP|jokke11|0.00|0|Caaaiu no colo das criançass...
+
+CLIP|jokke13|0.00|0|Rantakivi... para tomar café...
+
+CLIP|jokke14|0.00|0|Uma foca do lago Saimaa... tão sozinha...
+
+CLIP|jokke15|0.00|0|A água está cooorrendo...
+
+CLIP|jokke16|0.00|0|Simppaaa...
+
+CLIP|jokke17|0.00|0|Se você não sentisse mais nada por causa da bebida...
+CLIP|jokke17|4.26|0|cerveja... isso seria bom, porque...
+CLIP|jokke17|9.54|0|isso incomoda quando você acorda desse sonho?
+CLIP|jokke17|14.32|0|É bom beber cerveja até nos sonhos?
+
+CLIP|jokke18|0.00|0|Beber cerveja nos sonhos é uma coisa boa para mim...
+
+CLIP|jokke19|0.00|0|Ah, que... que rock...
+
+CLIP|jokke20|0.00|0|Você chegou aqui abatido... está tão triste assim?
+
+CLIP|jokke22|0.00|0|No peito... uma pontada estranha... Ah...
+
+CLIP|jokke23|0.00|0|Quando... quando tento dormir... não precisa, não precisa pensar em... respirar...
+
+CLIP|jokke24|0.00|0|Fico pensando em estar num barco...
+
+CLIP|jokke25|0.00|0|Naquela festa... tem cerveja... e no restaurante também tem cerveja.
+
+CLIP|jokke27|0.00|0|É, eu também... não é bem assim...
+
+CLIP|jokke28|0.00|0|Eu... já tive esposas e essas coisas...
+
+CLIP|jokke29|0.00|0|Hum... este momento... daqui tenho... uma vista para o mar...
+
+CLIP|jokke30|0.00|0|É que... estou apertado...
+
+CLIP|jokke31|0.00|0|E eu nem... desci... e vieram sete pessoas falar comigo...
+
+CLIP|jokke32|0.00|0|Eu nem sei... se isso... faz algum sentido...
+
+CLIP|jokke33|0.00|0|Kalle e o peixe... mongadrua, é...
+
+CLIP|jokke34|0.00|0|Estou bebendo vodca... mais do que... cerveja...
+
+CLIP|jokke35|0.00|0|Arttu... Arthur... é dos nossos...
+
+CLIP|jokke37|0.00|0|É verdade... eu até poderia ficar aqui...
+
+CLIP|jokke38|0.00|0|Me expulsaram... me mandaram embora de lá...
+
+CLIP|jokke39|0.00|0|Ah... não aconteceu nada... nada...
+
+CLIP|simppa01|0.00|0|Droga...
+
+CLIP|simppa04|0.00|0|Ainda precisamos conferir isso...
+
+CLIP|simppa05|0.00|0|Mais um dia está passando...
+
+CLIP|simppa06|0.00|0|Porra...
+
+CLIP|simppa07|0.00|0|É... você podia... sabe como é...
+
+CLIP|simppa08|0.00|0|Ah... durma...
+
+CLIP|simppa09|0.00|0|Que diabos... droga...
+
+CLIP|simppa10|0.00|0|O quê? Que bobagem é essa? O que você disse?
+
+CLIP|simppa11|0.00|0|Não... não dá. Eu já... não consigo mais lidar com isso.
+
+CLIP|simppa12|0.00|0|Jokke... para com isso, porra... Já faz uns dezessete anos... Para de repetir a mesma coisa...
+
+CLIP|simppa13|0.00|0|Não é nada... não tem ninguém...
+
+CLIP|simppa14|0.00|0|Mzd... mdrz... mud4zm3n.
+
+CLIP|simppa15|0.00|0|Hum... eu tenho... jzda mxm tu14j...
+
+CLIP|simppa16|0.00|0|Isso fica aqui... ninguém vai mexer nisso...
+
+CLIP|simppa17|0.00|0|Onde está...
+
+CLIP|simppa18|0.00|0|Paaara ooonde vaaai daqui?
+
+CLIP|simppa19|0.00|0|Nããão... nesse estado, não...
+
+CLIP|simppa20|0.00|0|Nããão... cara... você não pode simplesmente... se mudar para lá.
+
+CLIP|simppa21|0.00|0|É, eu vi ele... desmoronando. Da praia, achei que ele ia morrer, porra...
+CLIP|simppa21|9.44|0|E... depois ele se levantou todo... e gritou: “EU NÃO MORRI!”
+
+CLIP|simppa22|0.00|0|Eu lembro... você dizia que precisava de algum tipo de pele...
+
+CLIP|simppa23|0.00|0|Aquela cerveja que você me deu... foi algo enorme...
+
+CLIP|simppa24|0.00|0|O que esse filho da puta está dizendo, porra?
+
+CLIP|simppa25|0.00|0|Cara, me dá isso, porra... minhas pernas estão até ficando fracas...
+
+CLIP|simppa26|0.00|0|Pouca cerveja...
+
+CLIP|simppa27|0.00|0|O que foi?..
+
+CLIP|simppa28|0.00|0|Você não lembra de nada... Já faz uns dez anos...
+
+CLIP|simppa29|0.00|0|Você continua bebendo igual naquela festa do sanduíche... até hoje! Nunca fica sóbrio...
+
+CLIP|simppa30|0.00|0|Você parou porque te ex... expulsaram de lá...
+
+CLIP|kumppani|0.00|0|Olá, aqui é Simo, da revista Kumppani. Tenho uma oferta exclusiva para você.
+CLIP|kumppani|6.70|0|Essa oferta incrível vale só esta semana e é só para você.
+CLIP|kumppani|13.10|0|Os primeiros três meses são totalmente grátis.
+CLIP|kumppani|16.80|0|Nos dois meses seguintes, a assinatura custa só 9,95 marcos, mais o frete.
+CLIP|kumppani|23.70|0|Depois, por mais dois meses, fica por apenas 19,95 marcos, mais o frete.
+CLIP|kumppani|31.35|0|Em seguida, continua por 29,95 marcos, mais o frete, nosso preço especial para membros.
+CLIP|kumppani|40.60|0|Mas não é só isso! Se assinar agora, ganha de graça um conjunto de três peças de roupa íntima de lã,
+CLIP|kumppani|48.59|0|nas cores da moda: marrom, amarelo ou azul-claro.
+CLIP|kumppani|52.50|0|E ainda leva uma trena prática, um ímã de geladeira,
+CLIP|kumppani|58.40|0|uma caneca vermelha da revista e uma pinça superútil com lupa e luz.
+CLIP|kumppani|64.06|0|Só paga o frete!
+CLIP|kumppani|65.60|0|Vamos fazer a assinatura? O que acha dessa oferta incrível?
+CLIP|kumppani|72.70|0|Assine para você e alegre um amigo com uma assinatura de presente. É fácil!
+CLIP|kumppani|77.00|0|Alô? O que você disse? Ainda está aí?
+CLIP|kumppani|84.00|0|Eu não venderia para você nem se implorasse, seu pobre desgraçado.
+
+CLIP|ad_tuiskula|0.28|1.94|* Você não pode perder essa festa! *
+CLIP|ad_tuiskula|2.22|2.78|* Na Tuiskula, em Nivala, dia 15 de julho. *
+CLIP|ad_tuiskula|5.16|2.54|* E-type, DJ Movo e Captain Jack. *
+CLIP|ad_tuiskula|8.06|2.32|* A atração de abertura é Rauski, filho da terra de Alavieska. *
+CLIP|ad_tuiskula|10.44|4.04|* Reserve seu ingresso pelo telefone 0700 523 4523. *
+CLIP|ad_tuiskula|15.10|1.30|* Nos vemos em Tuiskula! *
+
+CLIP|ad_alivieskan-paikallisradion-tunnari|0.00|3.40|* Tomar café juntos, sentados à mesa, *
+CLIP|ad_alivieskan-paikallisradion-tunnari|3.40|3.80|* pôr a conversa em dia *
+CLIP|ad_alivieskan-paikallisradion-tunnari|7.20|6.70|* e ouvir o rádio. Uma rádio para todos! *
+CLIP|ad_alivieskan-paikallisradion-tunnari|24.33|1.84|* Do bebê ao vovô, para todo mundo. *
+
+CLIP|ad_alivieskan-ufokontaktihenkilot-ry|0.00|5.02|* A Associação de Contatos com OVNIs de Alavieska finalmente foi fundada. *
+CLIP|ad_alivieskan-ufokontaktihenkilot-ry|5.47|2.21|* Você já foi abduzido por um OVNI? *
+CLIP|ad_alivieskan-ufokontaktihenkilot-ry|7.83|2.45|* Ou teve sonhos assustadores com OVNIs? *
+CLIP|ad_alivieskan-ufokontaktihenkilot-ry|10.73|7.41|* Seja qual for sua experiência, compartilhe-a com pessoas como você. *
+CLIP|ad_alivieskan-ufokontaktihenkilot-ry|18.14|4.54|* Ligue para nós pelo número 245-283. *
+CLIP|ad_alivieskan-ufokontaktihenkilot-ry|24.98|4.56|* Ou envie seus dados pelo correio para a associação: *
+CLIP|ad_alivieskan-ufokontaktihenkilot-ry|29.54|1.78|* Alivieskan Ufokontaktit ry, *
+CLIP|ad_alivieskan-ufokontaktihenkilot-ry|31.58|5.12|* Koivistankuja 4, 92500 Alavieska. *
+
+CLIP|ad_amisauto1|1.90|2.72|* Tudo para quem é apaixonado por carro. *
+CLIP|ad_amisauto1|4.87|5.28|* Amis-Auto KY, Perärykimäntie 82, 49212 Nuljuntavaara. *
+CLIP|ad_amisauto1|10.48|2.35|* Amis-Auto: dirigia de cabo a rabo! *
+
+CLIP|ad_amisauto2|2.00|2.23|* Seu carro já não chama atenção no posto? *
+CLIP|ad_amisauto2|4.31|2.71|* Encomende um kit de carroceria com a gente! *
+CLIP|ad_amisauto2|7.27|2.15|* Amis-Auto: dirigia de cabo a rabo! *
+CLIP|ad_amisauto2|9.43|2.26|* Fibra de vidro de alta qualidade! *
+
+CLIP|ad_amisauto3|1.69|2.87|* Volante de rali com uma pegada incrível! 849 mk! *
+CLIP|ad_amisauto3|4.58|3.73|* Medidores extras por 299 mk. Medidor de mistura por 549 mk! *
+CLIP|ad_amisauto3|8.31|2.74|* Amis-Auto: dirigia de cabo a rabo! *
+
+CLIP|ad_amisauto4|2.24|5.38|* Pneus Goomer Gobra 80T! Pneus de rali Europeiska! Pneus slick Sutasiko! *
+CLIP|ad_amisauto4|7.79|2.76|* Não fique aí parado. Peça agora! *
+CLIP|ad_amisauto4|10.59|2.46|* Amis-Auto: dirigia de cabo a rabo! *
+
+CLIP|ad_amisauto5|1.85|3.39|* O som agudo incomoda? Seus amigos riem de você? *
+CLIP|ad_amisauto5|5.83|4.50|* Subwoofers de 200 W em oferta por apenas 1.399 mk! *
+CLIP|ad_amisauto5|10.55|2.45|* Amis-Auto: dirigia de cabo a rabo! *
+
+CLIP|ad_amisauto6|1.88|2.22|* Na largada, seu carro fica plantado feito um pau na merda? *
+CLIP|ad_amisauto6|4.19|3.15|* A gente traz potência direto da terra do sol nascente! *
+CLIP|ad_amisauto6|7.47|3.23|* Carburadores duplos, escapamento de aço e silencioso de competição! *
+CLIP|ad_amisauto6|10.76|2.30|* Amis-Auto: dirigia de cabo a rabo! *
+
+CLIP|ad_amisauto7|1.81|1.95|* As garotas já nem olham pra você? *
+CLIP|ad_amisauto7|3.94|5.02|* A gente reforma os bancos com estampa de zebra, leopardo ou pelúcia! *
+CLIP|ad_amisauto7|9.37|2.45|* Amis-Auto: dirigia de cabo a rabo! *
+CLIP|ad_amisauto7|12.00|0.99|* E em breve você... *
+
+CLIP|ad_erkki-armas-hokkanen|0.12|1.62|* Seu touro precisa ser ordenhado? *
+CLIP|ad_erkki-armas-hokkanen|1.74|1.72|* Sua vaca precisa de inseminação? *
+CLIP|ad_erkki-armas-hokkanen|3.54|5.96|* Erkki Armas Hokkanen está à sua disposição, com 40 anos de experiência. *
+CLIP|ad_erkki-armas-hokkanen|9.60|4.36|* Mãos firmes, noites puxadas: Erkki Armas vence qualquer dificuldade! *
+
+CLIP|ad_folkradio_jingle|3.80|1.00|* Eu ouço a Toive Radio. *
+CLIP|ad_folkradio_jingle|5.22|2.40|* Tocamos suas músicas favoritas *
+CLIP|ad_folkradio_jingle|7.62|3.52|* 24 horas por dia, toda semana, o ano inteiro. *
+
+CLIP|ad_hapytai|0.60|1.52|* Coceira nas partes íntimas? *
+CLIP|ad_hapytai|2.26|1.30|* Está com piolhos pubianos? *
+CLIP|ad_hapytai|3.72|1.22|* Sem problema! Compre Pubisil, *
+CLIP|ad_hapytai|4.94|2.46|* o removedor de piolhos pubianos. *
+CLIP|ad_hapytai|7.50|4.04|* Peça já pelo telefone 0700 525 625. *
+CLIP|ad_hapytai|11.80|2.16|* Pubisil, contra piolhos pubianos. *
+CLIP|ad_hapytai|14.42|2.74|* Pubisil, Pubisil: piolhos pubianos, rua! *
+
+CLIP|ad_kjar_jaatelo|0.44|1.42|* O sorvete Beleza e Poder, famoso na TV, *
+CLIP|ad_kjar_jaatelo|1.86|1.12|* já chegou às lojas. *
+CLIP|ad_kjar_jaatelo|3.26|1.88|* Nos sabores moka com chocolate e cheesecake, *
+CLIP|ad_kjar_jaatelo|5.14|1.46|* ao estilo americano. *
+CLIP|ad_kjar_jaatelo|7.78|3.88|* Ah, que delícia! Até a Ritke vai gostar. *
+
+CLIP|ad_ojutkangas_sairaala|3.03|1.00|* Dor de cabeça e ressaca brava? *
+CLIP|ad_ojutkangas_sairaala|5.19|4.72|* Sem problema: Ilokaasu Ojutkangas abriu uma nova clínica em Oulu. *
+CLIP|ad_ojutkangas_sairaala|9.99|2.82|* Agora você não precisa mais viajar até Helsinque; *
+CLIP|ad_ojutkangas_sairaala|12.81|3.54|* a ajuda está na nova clínica de Oulu, *
+CLIP|ad_ojutkangas_sairaala|16.35|4.90|* onde nossa equipe especializada cuida até das ressacas mais fortes rapidinho. *
+CLIP|ad_ojutkangas_sairaala|21.33|2.36|* Venha à clínica Ojutkangas em Oulu. *
+CLIP|ad_ojutkangas_sairaala|23.73|2.88|* Alegria com o gás hilariante de Ojutkangas! *
+
+CLIP|ad_radio_teimo|0.34|3.00|* Alimentos e produtos para o dia a dia, *
+CLIP|ad_radio_teimo|3.34|1.86|* tudo na loja Teimo. *
+CLIP|ad_radio_teimo|5.30|1.62|* Na rua Alipiskantie. *
+CLIP|ad_radio_teimo|7.22|2.70|* Venham de perto ou de longe: *
+CLIP|ad_radio_teimo|9.92|1.94|* pastores e turistas são bem-vindos! *
+
+CLIP|ad_suomi-mongolia_seura|0.00|1.12|* Associação Finlândia-Mongólia. *
+CLIP|ad_suomi-mongolia_seura|9.38|3.58|* Celebre o Dia da Mongólia! *
+CLIP|ad_suomi-mongolia_seura|13.14|2.82|* Vamos unir nossos povos *
+CLIP|ad_suomi-mongolia_seura|15.96|1.80|* mais uma vez. Obrigado! *
+
+CLIP|25|0.00|0.94|Dois cinco.
+
+CLIP|850_pullo|0.00|2.56|Bom, ok, então vamos dizer 8,5.
+
+CLIP|calculating|0.00|1.75|É, é.
+CLIP|calculating|1.75|2.62|É e é.
+CLIP|calculating|4.37|5.24|E então isso daria algo como...
+CLIP|calculating|9.61|0.87|ooo.
+
+CLIP|call_cheat|0.00|5.66|Oi, seu cabeça de tábua, seu moleque, porra, porra.
+CLIP|call_cheat|5.66|4.40|Você me vendeu merda, me enganou, caralho.
+CLIP|call_cheat|10.06|5.02|Eu juro que vou acertar isso em você.
+CLIP|call_cheat|15.08|2.51|Some daqui, seu merda.
+
+CLIP|drunk01|0.00|3.32|Vamos pegar leve agora.
+
+CLIP|drunk02|0.00|3.43|Não, não, de jeito nenhum.
+CLIP|drunk02|3.43|1.37|Vamos exagerar.
+
+CLIP|drunk03|0.00|2.36|Agora isso é um bom esconderijo.
+CLIP|drunk03|2.36|0.39|Sim.
+
+CLIP|drunk04|0.00|7.31|Não tem muito sangue no meu álcool.
+
+CLIP|drunk05|0.00|4.39|Eu atravessei a água aberta uma vez.
+CLIP|drunk05|4.39|2.50|O barco do Aun.
+
+CLIP|drunk06|0.00|4.91|Eu ainda não bebi o suficiente.
+
+CLIP|drunk07|0.00|4.91|Estamos na Quênia pra caralho, mas não importa.
+
+CLIP|drunk08|0.00|7.18|Prezado senhor ou senhora, eu não bebi nada, nem vou beber.
+CLIP|drunk08|7.18|1.30|Estou sóbrio.
+
+CLIP|drunk09|0.00|3.67|Está esburacado ou liso?
+
+CLIP|drunk10|0.00|11.63|É fácil estar com alguém quando a vida não parece um fardo, nem estar sóbrio.
+
+CLIP|drunk11|0.00|5.44|Eu não consumi álcool, e não vou consumir.
+
+CLIP|drunk12|3.89|1.94|ta... ta... ta... ta!
+
+CLIP|drunk13|0.00|3.28|Os patos vieram para a beira do lago e o ouro chegou à margem.
+CLIP|drunk13|3.28|3.50|E é por isso que existe um lago dourado, porque o ouro acabou na margem.
+
+CLIP|edited_caller|0.00|1.02|Alô?
+CLIP|edited_caller|1.02|3.05|Quem está aí?
+CLIP|edited_caller|4.07|3.04|Desculpa, número errado.
+
+CLIP|ei sakkoa 001d|0.00|5.39|Porra, você deve ter sugado isso ou algo assim, já que a agulha não sobe mais.
+CLIP|ei sakkoa 001d|5.39|3.71|Que essa seja a última vez que você tenta me ferrar.
+CLIP|ei sakkoa 001d|9.10|0.67|Some daqui!
+
+CLIP|ei sakkoa 002c|0.00|6.31|Ei, vamos fazer assim desta vez: você recolhe daí esse pedal do acelerador que caiu na pista e
+CLIP|ei sakkoa 002c|6.31|4.90|vai embora, assim não preciso te multar por jogar lixo na beira da estrada.
+
+CLIP|ei sakkoa 003c|0.00|4.79|As pilhas acabaram ou qual diabos do motivo disso não mostrar nenhuma leitura?
+CLIP|ei sakkoa 003c|4.79|3.31|Um cara com essa aparência não pode estar sóbrio.
+CLIP|ei sakkoa 003c|8.10|4.42|Bom, vou deixar passar dessa vez já que não tenho pilhas novas.
+CLIP|ei sakkoa 003c|12.52|1.10|Pode ir embora.
+
+CLIP|ei sakkoa 004a|0.00|6.75|Ohohoho, o seu hálito está tão ruim, que normalmente você levaria uma multa por isso.
+CLIP|ei sakkoa 004a|6.75|6.29|Mas eu sou um cara bonzinho pra caralho, então vou deixar passar dessa vez.
+CLIP|ei sakkoa 004a|13.04|0.45|Adeus.
+
+CLIP|ei sakkoa 005e|0.00|3.18|Então essa é a leitura desta vez.
+CLIP|ei sakkoa 005e|3.18|2.72|Com certeza algo suspeito acontecendo aqui.
+CLIP|ei sakkoa 005e|5.90|2.72|Só não sei o quê ainda.
+CLIP|ei sakkoa 005e|8.62|2.72|Estou de olho em você, Punk.
+CLIP|ei sakkoa 005e|11.35|0.90|Não fuja.
+
+CLIP|epaonnistunut_tinkaus|0.00|2.20|Ei achou mesmo que isso era de graça?
+CLIP|epaonnistunut_tinkaus|2.20|2.46|Vai se enforcar e pular no poço de merda!
+
+CLIP|hanavetta|0.00|1.74|Ei, isso não é água da torneira.
+
+OBJECT|MasterAudio/Shitman/hello|0.00|1.79|Ola, Ola!
+
+CLIP|hello 001a|0.00|5.47|Olha, o Kesselinpärä e o Nassikka conseguiram a carteira de motorista com um kit de
+CLIP|hello 001a|5.47|0.36|arrombamento.
+CLIP|hello 001a|5.83|4.37|Será que atrás do kit dizia como agir num teste do bafômetro?
+
+CLIP|hello 002c|0.00|1.37|Você de novo!
+CLIP|hello 002c|1.37|7.31|Eu nem tenho um apito limpo pra te dar agora, mas isso nunca te incomodou antes.
+
+CLIP|hello 003a|0.00|0.34|Bom.
+CLIP|hello 003a|0.34|2.74|É assim que a barata está dessa vez.
+CLIP|hello 003a|3.08|6.51|Acho que você sabe que quando a polícia te oferece um tubo pra colocar na boca, é pra soprar,
+CLIP|hello 003a|9.59|1.02|não para xupar.
+
+CLIP|hello 004b|0.00|2.40|Olha, tinha algum moleque pequeno ao volante.
+CLIP|hello 004b|2.40|6.53|Achamos que vinha o carro do cavaleiro S., já que nem dava pra ver o motorista por cima do
+CLIP|hello 004b|8.93|0.34|volante.
+CLIP|hello 004b|9.27|3.09|E aí pronto para um longo teste do bafômetro.
+
+CLIP|hello 005d|0.00|6.23|Oi, a gente não já se encontrou antes, e naquela vez também você estava aprontando?
+CLIP|hello 005d|6.23|4.15|Vamos ver pelo que você vai ser multado dessa vez.
+CLIP|hello 005d|10.39|1.24|Assompra ae, garoto.
+
+CLIP|huitominen|0.00|1.62|Ei, que porra você está acenando aí?
+
+CLIP|huitominen2|0.00|1.65|Estou te chamando pra cá, porra, para de choramingar!
+
+CLIP|huutelu2|0.00|3.81|Se você não sair agora mesmo, eu vou derrubar essa casa.
+
+CLIP|instructions|0.00|3.42|É, vai em frente.
+CLIP|instructions|3.42|10.26|Só dá ré até o galpão Aldonso e deixa a merda voar.
+
+CLIP|istualas|0.00|2.96|Vamos colocar o banco periso pra poder ir embora.
+
+CLIP|janitor01|0.00|2.70|Não dirija neste campo de esportes!
+
+CLIP|janitor02|0.00|1.80|Maldito idiota!
+
+CLIP|janitor03|0.00|3.01|O que há com esse estilo de vida horrível?
+
+CLIP|janitor04|0.00|2.45|Todos os tipos de inteligência desafiaram indivíduos...
+
+CLIP|janitor05|0.00|5.12|Os aldeões usam muito do seu tempo para manter este campo em condições!
+
+CLIP|janitor06|0.00|3.42|E estes aqui são os namoradinhos da mamãe.
+
+CLIP|janitor07|0.00|2.85|O sentido dentro dessas cabeças não está fazendo pressão.
+
+CLIP|janitor08|0.00|3.63|Você gostaria se eu dirigisse em círculos no seu quintal?
+
+CLIP|janitor09|0.00|3.08|Não há limite para a existência de pessoas estúpidas.
+
+CLIP|janitor10|0.00|1.96|Para onde devo ligar?
+CLIP|janitor10|1.96|1.95|Instituição de cuidado infantil?
+CLIP|janitor10|3.91|0.97|Jardim zoológico?
+
+CLIP|janitor11|0.00|1.53|Agora desacelere...
+
+CLIP|janitor12|0.00|2.53|Você tem ideia de quanto custa consertar a superfície
+CLIP|janitor12|2.53|0.55|depois disso?
+
+CLIP|janitor13|0.00|2.66|É meu inferno pessoal ver isso acontecendo.
+
+CLIP|janitor14|0.00|1.96|Vá para casa e cresça!
+
+CLIP|janitor15|0.00|4.04|Que diabos está acontecendo se eu simplesmente não entendo nada?
+
+CLIP|kalja|0.00|2.41|Não tem gelo de máquina nesse saco, sim.
+
+CLIP|kilju_alc_ok|0.00|5.15|Um pouco mais forte, poderia até ser tipo uma bebida caseira.
+
+CLIP|kilju_alc_shit|0.00|5.65|Que inferno, o que é que você está tentando me vender?
+CLIP|kilju_alc_shit|5.65|2.57|Isso tem gosto de ág...
+CLIP|kilju_alc_shit|8.22|0.51|...água!
+CLIP|kilju_alc_shit|8.73|2.05|Tem tipo o quê?
+CLIP|kilju_alc_shit|10.79|0.51|Arolium!
+CLIP|kilju_alc_shit|11.30|1.03|Que inferno!
+CLIP|kilju_alc_shit|12.33|2.05|Você e um golpista!
+
+CLIP|kilju_lets_taste|0.00|7.19|Vamos ver quão bom é esse kilju feito com açúcar...
+
+CLIP|kilju_pay|0.00|3.65|Olha, dá pra perde um fígado com isso
+
+CLIP|kilju_take4|0.00|2.87|Se você pretende me vender mais, então aprenda a fazer
+CLIP|kilju_take4|2.87|0.56|isso direito.
+
+CLIP|kilju_take_bonus|0.00|1.23|Aí está!
+CLIP|kilju_take_bonus|1.23|0.61|Beba!
+
+CLIP|kilju_very_good|0.00|4.86|Isso aqui está bom demais, esse kilju, hein!
+CLIP|kilju_very_good|4.86|4.85|Porra, isso aqui está absolutamente perfeito, esse kilju!
+
+CLIP|kilju_vinegar_ok|0.00|4.03|Isso aqui tem um gostinho meio de vinagre.
+CLIP|kilju_vinegar_ok|4.03|2.51|Dá pra sentir o vinagre.
+
+CLIP|kilju_vinegar_shit|0.00|4.18|Porra, isso é como beber água de picles.
+CLIP|kilju_vinegar_shit|4.18|2.09|Gosto de vinagre demais.
+CLIP|kilju_vinegar_shit|6.27|4.69|Não tem como vender isso, não com esse negócio.
+
+CLIP|kilju_yeast_ok|0.00|1.46|Realmente tem isso.
+CLIP|kilju_yeast_ok|1.46|1.95|Um gosto de fermento.
+CLIP|kilju_yeast_ok|3.41|2.44|Dá pra sentir no final.
+
+CLIP|kisaan_haasto|0.00|2.71|Certo, vamos ver quem é o mais rápido.
+
+CLIP|laitapullopois|0.00|2.27|Coloca essa garrafa ali pra fora!
+
+CLIP|lift_goodbye|0.00|1.94|Obrigado e adeus!
+
+CLIP|lift_hello|0.00|3.98|Bom, olá, você chegou rápido mesmo.
+
+CLIP|lift_nomoneythen|0.00|4.31|Eu não sou nenhum guia de jaula no meio do mato.
+CLIP|lift_nomoneythen|4.31|3.92|É assim que funciona, pega do jeito que é dado.
+
+CLIP|lift_pay|0.00|5.84|Aí vem um pouquinho de dinheiro do taxista e pagamento.
+
+CLIP|lift_rightplace|0.00|2.91|Aqui, aqui é a casa.
+CLIP|lift_rightplace|2.91|2.91|Para aqui assim um minuto.
+CLIP|lift_rightplace|5.82|0.58|Obrigado!
+
+CLIP|maito|0.00|1.59|Ainda tem alguma validade nisso aí?
+CLIP|maito|1.59|2.91|Não seria a primeira vez que o Teimo vende leite estragado.
+
+CLIP|moro|0.00|1.46|E aí, e aí, como é que tá, cara?
+
+CLIP|moro2|0.00|1.66|Dá pra ver o Suosinta pela cidade também.
+CLIP|moro2|1.66|2.69|De Kosola, dá pra ouvir, bom, nada claramente desde que eles compraram um
+CLIP|moro2|4.35|0.20|computador.
+
+CLIP|mumble1|0.00|2.76|Bom, bom...
+
+CLIP|mumble10|0.00|8.13|Pra mim, igualdade significa que merda sai do cu de todo mundo.
+
+CLIP|mumble11|0.00|8.92|Você tá ouvindo, eu tô te dizendo, se alguma coisa é, isso aqui é um trabalho de merda.
+CLIP|mumble11|8.92|6.93|Não tão merda quanto o seu trabalho, mas ainda é um trabalho bem merda.
+
+CLIP|mumble2|0.00|9.21|E a sua carga seria merda, merda, merda, merda.
+
+CLIP|mumble3|0.00|7.22|Será que esse dia maldito não é nada além de merda?
+CLIP|mumble3|7.22|0.66|Mmm!
+CLIP|mumble3|7.88|0.65|Mmm!
+
+CLIP|mumble4|0.00|0.90|Obrigado por assistir!
+CLIP|mumble4|0.90|0.30|Tchau!
+CLIP|mumble4|1.20|0.30|Muu!
+CLIP|mumble4|1.50|0.30|Tchau.
+CLIP|mumble4|1.80|0.30|Muu.
+CLIP|mumble4|2.10|0.30|Obrigado!
+
+CLIP|mumble5|0.00|2.78|Então essa é a situação.
+
+CLIP|mumble7|0.00|2.88|Sim, sim.
+
+CLIP|mumble8|0.00|5.53|Não tem como ficar pior do que merda, né.
+
+CLIP|mumble9|0.00|5.57|Se merda fosse como ouro, eu seria um homem rico.
+CLIP|mumble9|5.57|2.22|Mas não é, né?
+
+CLIP|murahdus2|0.00|1.20|Tá bom, não tem.
+
+CLIP|murahdus3|0.00|0.59|VAI!
+
+CLIP|muutkuskit|0.00|4.35|Bom, que porra é essa macaquice toda nesse trânsito maldito?
+CLIP|muutkuskit|4.35|0.87|Porra, porra!
+
+CLIP|nappi|0.00|2.06|Para de mexer nesse botão!
+
+CLIP|nappi2|0.00|2.65|Você não precisa ficar apertando esse botão.
+
+CLIP|odottaa_poistumista|0.00|2.91|Esse ônibus não vai a lugar nenhum enquanto você estiver a
+CLIP|odottaa_poistumista|2.91|0.25|bordo.
+
+CLIP|onnistunut_kauppa|0.00|0.65|Certo, obrigado.
+CLIP|onnistunut_kauppa|0.65|4.19|Não beba tudo de uma vez, isso bate como um soco no olho.
+
+CLIP|Ostaja2-kiitospaljon|0.00|2.25|Muito obrigado é ótimo dia, é por isso que é do norte,
+CLIP|Ostaja2-kiitospaljon|2.25|1.30|é bom, muito obrigado, um ótimo dia!
+
+CLIP|Rapula-Noise03|0.00|2.14|Obrigado por assistir!
+
+CLIP|roskat|0.00|3.13|Então você vai lá e pega todo esse lixo do chão!
+
+CLIP|sadattelua|0.00|4.52|Porra, tinha mesmo que ser hoje, porra!
+
+CLIP|sadattelua2|0.00|7.00|Ah porra, ah porra, agora, agora está, porra, agora está tão perto, ah porra.
+CLIP|sadattelua2|7.00|1.00|Não porra.
+CLIP|sadattelua2|8.00|1.50|É isso, não…
+CLIP|sadattelua2|9.50|6.49|Não dá, porra, faz direito pelo menos uma vez, porra, vamos lá, porra.
+
+CLIP|sadattelua3|0.00|6.01|Porra, porra, se eu tivesse uma arma agora, porra isso já teria acabado,
+CLIP|sadattelua3|6.01|0.46|satanas!
+CLIP|sadattelua3|6.47|0.46|Porra!
+
+CLIP|sakko 001c|0.00|0.84|Oi, parabéns!
+CLIP|sakko 001c|0.84|4.18|Você ganhou dinheiro, prêmios ou uma viagem para o Linnanmäki,
+CLIP|sakko 001c|5.02|2.93|e ainda pode escolher por conta própria!
+
+CLIP|sakko 002e|0.00|7.02|Bom, é bom que a maçã não caia longe da árvore e que você continue a tradição da família.
+CLIP|sakko 002e|7.02|5.18|Só é uma pena que essa maçã tenha caído pelo camburão direto na fossa.
+CLIP|sakko 002e|12.20|2.58|E aqui está o papel para provar.
+
+CLIP|sakko 003a|0.00|6.46|Parece que a multa vai ser tão grande que talvez seja melhor você ligar pra sua mãe e perguntar
+CLIP|sakko 003a|6.46|2.72|se pode pegar um dinheiro da carteira dela.
+CLIP|sakko 003a|9.18|4.42|Acho que as moedas do seu cofrinho não vão ser suficientes dessa vez.
+
+CLIP|sakko 004a|0.00|7.74|Bom, deu pra perceber por esses olhos avermelhados e essa pele toda detonada que hoje seria meu
+CLIP|sakko 004a|7.74|1.37|dia de sorte.
+CLIP|sakko 004a|9.11|0.91|Aqui está.
+CLIP|sakko 004a|10.02|1.36|Seja bem-vindo novamente.
+
+CLIP|sakko 005b|0.00|4.00|Normalmente eu já pegaria sua carteira de motorista por essas infrações,
+CLIP|sakko 005b|4.00|5.09|mas como meu bolso de trás já está cheio de carteiras que eu peguei,
+CLIP|sakko 005b|9.10|2.54|vou escrever uma multa em vez disso.
+CLIP|sakko 005b|11.64|0.73|Aqui está.
+
+CLIP|satasen_pudotus|0.00|2.11|Bom, é, posso baixar cem agora.
+
+CLIP|shitwell01_call|0.00|4.89|Nossa fossa está completamente cheia de novo.
+CLIP|shitwell01_call|4.89|2.09|Venha esvaziar imediatamente.
+
+CLIP|shitwell01_thanks|0.00|3.13|Certo, parece que agora está pronto.
+CLIP|shitwell01_thanks|3.13|2.08|Aqui, pegue o dinheiro.
+
+CLIP|shitwell02_call|0.00|3.04|Ola, como posso dizer.
+CLIP|shitwell02_call|3.04|12.94|Eu não diria isso aqui agora, mas nosso poço de lixo está cheio até a borda, que…
+CLIP|shitwell02_call|15.98|5.33|…uma merda espalhada por todo lado, que…
+CLIP|shitwell02_call|21.31|8.37|…alguém viesse arrumar isso, para que possamos continuar com nossas vidas.
+CLIP|shitwell02_call|29.68|1.51|Muito obrigado.
+
+CLIP|shitwell02_thanks|0.00|1.52|Bom, hm...
+CLIP|shitwell02_thanks|1.52|3.80|Muito obrigado por cuidar disso.
+CLIP|shitwell02_thanks|5.32|12.17|Pegue o dinheiro, e vamos seguir com nossas vidas daqui, cada um para o seu caminho.
+CLIP|shitwell02_thanks|17.49|0.75|Obrigado.
+
+CLIP|shitwell03_call|0.00|3.89|Então, nossa fossa está completamente cheia.
+CLIP|shitwell03_call|3.89|2.60|Você poderia vir limpar?
+CLIP|shitwell03_call|6.49|6.49|Então, se você pudesse vir, eu pagaria algo por isso.
+CLIP|shitwell03_call|12.98|0.64|Tchau!
+
+CLIP|shitwell03_thanks|0.00|4.74|Muito obrigado mesmo por tirar um tempo para fazer esse trabalho.
+CLIP|shitwell03_thanks|4.74|1.29|Estou realmente satisfeito.
+CLIP|shitwell03_thanks|6.03|2.58|Aqui está, aqui está o dinheiro.
+CLIP|shitwell03_thanks|8.61|0.42|Tchau!
+
+CLIP|shitwell04_call|0.00|3.07|Oi, aqui é o Samppa.
+CLIP|shitwell04_call|3.07|6.76|O pai mandou eu ligar e perguntar se você poderia vir.
+CLIP|shitwell04_call|9.83|7.37|Nossa fossa, a fossa sujo, está completamente cheio e precisa ser limpo.
+CLIP|shitwell04_call|17.20|1.84|Você poderia vir?
+CLIP|shitwell04_call|19.04|9.83|O pai não tem tempo de te ligar agora porque está no meio de uma bebedeira.
+CLIP|shitwell04_call|28.87|7.99|Ele conseguiu me dizer pra te ligar e ver se você poderia vir.
+CLIP|shitwell04_call|36.86|3.07|Você poderia vir, por favor?
+CLIP|shitwell04_call|39.93|1.84|Obrigado se puder.
+CLIP|shitwell04_call|41.77|1.22|Tchau tchau!
+
+CLIP|shitwell04_call_2|0.00|8.34|Olá, eu estava me perguntando se você teria um tempo para vir esvaziar aquela fossa,
+CLIP|shitwell04_call_2|8.34|6.12|eu não consigo dar conta sozinho e provavelmente nem saberia como.
+CLIP|shitwell04_call_2|14.46|6.67|Se você pudesse vir, eu te pago por isso, o que acha?
+
+CLIP|shitwell04_thanks|0.00|4.88|Você fez um trabalho muito bom nisso, estou realmente satisfeito.
+CLIP|shitwell04_thanks|4.88|5.37|Eu não teria conseguido fazer sozinho, pelo menos não tão rápido.
+CLIP|shitwell04_thanks|10.26|3.90|Então, obrigado, aqui está um dinheiro, tome, tchau.
+
+CLIP|shitwell05_call|0.00|9.05|Olá, olá, nossa fossa parece ter enchido de resíduos de novo, então você poderia vir esvaziar?
+CLIP|shitwell05_call|9.05|3.39|Eu pago, eu pago com certeza.
+CLIP|shitwell05_call|12.45|3.95|Obrigado, se você puder vim logo, obrigado.
+
+CLIP|shitwell05_thanks|0.00|4.51|Obrigado, a fossa parece completamente vazia, então esta aqui o pagamento.
+CLIP|shitwell05_thanks|4.51|1.23|Obrigado, esta bem.
+CLIP|shitwell05_thanks|5.75|1.22|Aqui está, obrigado.
+
+CLIP|shitwell06_call|0.00|8.48|Olá, hm, acho que essa fossa está completamente cheia.
+CLIP|shitwell06_call|8.48|5.66|Precisa ser esvaziada, essa área aqui.
+CLIP|shitwell06_call|14.14|9.42|Então, você poderia esvaziar tudo completamente e limpar essa sujeira?
+CLIP|shitwell06_call|23.56|6.60|Obrigado, só se puder, isso é tudo.
+CLIP|shitwell06_call|30.16|1.88|Tchau tchau.
+
+CLIP|shitwell06_thanks|0.00|6.53|Muito obrigado mesmo por isso, por você ter vindo até aqui, por ter se disposto,
+CLIP|shitwell06_thanks|6.53|2.60|por ter tido paciência muito obrigado.
+
+CLIP|sormi|0.00|3.26|Enfia esse dedo bem fundo no seu cu.
+
+CLIP|thanks|0.00|2.05|E obrigado pelo pagamento!
+
+CLIP|tupakka|0.00|2.46|Me passa esse cigarro agora mesmo!
+
+CLIP|ulosheitto|0.00|2.93|Pronto, aqui é a sua parada.
+CLIP|ulosheitto|2.93|0.98|Pode descer.
+
+CLIP|vitunvittu|0.00|3.52|Ah porra, porra, porra, porra, porra, porra, porra, porra, porra!
+CLIP|vitunvittu|3.52|1.76|Ah porra, porra, porra, porra!
+CLIP|vitunvittu|5.28|0.35|Porra!
+CLIP|vitunvittu|5.63|0.70|Porra, porra!
+CLIP|vitunvittu|6.34|0.35|Pooorra!
+CLIP|vitunvittu|6.69|1.76|Ah porra, porra, porra, porra!
+CLIP|vitunvittu|8.45|0.35|Porra!
+CLIP|vitunvittu|8.80|0.70|Porra, porra!
+CLIP|vitunvittu|9.50|0.35|Pooorra!
+
+CLIP|wrong number 001|0.00|0.60|Andero, Andero!
+CLIP|wrong number 001|0.60|1.81|Andero, eu tenho um jogo novo!
+CLIP|wrong number 001|2.41|2.40|Você não é o Andero, cai fora, porra!
+
+CLIP|topless_gun|72.60|0|Achei que o Mercedes tinha parado ali.
+CLIP|topless_gun|92.50|0|O carro parou e perguntou o que você estava fazendo ali.
+CLIP|topless_gun|95.50|0|“Provavelmente estou filmando o senhor!”
+
+# Propaganda de radio do MSC
+CLIP|ad_vapaamuurarimainos|0.00|4.38|* Reunião anual secreta dos maçons de Alivieska. *
+CLIP|ad_vapaamuurarimainos|4.38|4.04|* Na pauta, a iniciação dos novos membros *
+CLIP|ad_vapaamuurarimainos|8.42|3.46|* e apertos de mão com chuva dourada. *
+CLIP|ad_vapaamuurarimainos|11.88|4.15|* Próximo domingo, no lugar de sempre. Não conte a ninguém. *
+
+# Programas do rádio — legendas do pacote RadioSubtitles
+
+CLIP|Kansanrunot_jakso01|7.61|6.70|* Bem-vindo novamente para ouvir o programa de rádio Histórias do Povo. *
+CLIP|Kansanrunot_jakso01|14.31|5.82|* Seu anfitrião novamente é Risto Vaasranta. *
+CLIP|Kansanrunot_jakso01|20.13|5.94|* Todas as pessoas comuns podem enviar seus próprios poemas para o nosso show. *
+CLIP|Kansanrunot_jakso01|26.07|6.12|* Eu, Risto, vou lê-los para você nesta noite tranquila. *
+CLIP|Kansanrunot_jakso01|32.19|5.00|* E como sempre, o que torna isso realmente interessante *
+CLIP|Kansanrunot_jakso01|37.19|4.94|* é que também os lerei pela primeira vez. *
+CLIP|Kansanrunot_jakso01|42.13|8.99|* Vamos ver o primeiro poema. Enviado por Markus, de Tuosjärvi. *
+CLIP|Kansanrunot_jakso01|51.12|4.28|* Nome do poema: "Saudades Do Seu Abraço." *
+CLIP|Kansanrunot_jakso01|57.54|3.62|* "Existe vida em um abraço?" *
+CLIP|Kansanrunot_jakso01|61.16|3.23|* "Existe vida após a morte?" *
+CLIP|Kansanrunot_jakso01|65.08|3.02|* "Existe morte em um abraço?" *
+CLIP|Kansanrunot_jakso01|68.24|3.95|* "Mais do que a graça da vida." *
+CLIP|Kansanrunot_jakso01|72.19|4.12|* "Posso deixar em sua companhia?" *
+CLIP|Kansanrunot_jakso01|76.31|4.25|* "Você vai me dar o que é meu?" *
+CLIP|Kansanrunot_jakso01|80.56|3.75|* " Me abrace, me abrace." *
+CLIP|Kansanrunot_jakso01|84.31|5.71|* Com amor, me dê vida." *
+CLIP|Kansanrunot_jakso01|90.46|2.60|* Obrigado, Markus. *
+CLIP|Kansanrunot_jakso01|94.57|5.68|* Isto foi muito poético. *
+CLIP|Kansanrunot_jakso01|102.02|7.20|* Vamos ver o próximo poema. Autor, Jyrki de Kuosjärvi. *
+CLIP|Kansanrunot_jakso01|111.02|4.49|* Nome do poema: "Segredo". *
+CLIP|Kansanrunot_jakso01|117.12|6.03|* "Quem dá, quem tira?" *
+CLIP|Kansanrunot_jakso01|123.15|3.37|* "Quem traz? Quem leva?" *
+CLIP|Kansanrunot_jakso01|126.52|3.61|* "Quem dá a todos?" *
+CLIP|Kansanrunot_jakso01|130.13|3.35|* "Quem é? Quem?" *
+CLIP|Kansanrunot_jakso01|133.48|5.96|* "Eles são os únicos que são suficientes para você?" *
+CLIP|Kansanrunot_jakso01|140.18|4.13|* "Ou você tem um segredo?" *
+CLIP|Kansanrunot_jakso01|146.20|2.83|* Próximo poema. *
+CLIP|Kansanrunot_jakso01|149.58|5.81|* Autor, Aulis from Vatasmaa. *
+CLIP|Kansanrunot_jakso01|157.08|5.04|* Nome do poema: "Eu Não Aguento Mais Isso". *
+CLIP|Kansanrunot_jakso01|162.58|4.69|* "O pão da vida eu carrego nas minhas garras." *
+CLIP|Kansanrunot_jakso01|167.27|3.01|* "O alimento que produzo, para quem são?" *
+CLIP|Kansanrunot_jakso01|170.28|5.00|* "Não são para mim, mas para os outros, continuamente." *
+CLIP|Kansanrunot_jakso01|175.50|5.49|* "Eu continuamente alimento bocas com alimento." *
+CLIP|Kansanrunot_jakso01|180.99|4.02|* "Eu não aguento mais isso, ou poderei?" *
+CLIP|Kansanrunot_jakso01|185.58|8.56|* "Dá-me. Dá-me muito mais do que eu mereço." *
+CLIP|Kansanrunot_jakso01|195.06|3.46|* "Dá-me pão à minha boca." *
+CLIP|Kansanrunot_jakso01|199.56|4.00|* "Caso contrário, eu não aguento mais isso." *
+CLIP|Kansanrunot_jakso01|205.09|13.09|* E o próximo poema foi enviado por Juhani de Vuoksjoki. *
+CLIP|Kansanrunot_jakso01|218.45|5.73|* Nome do poema, "Plenitude Alerta". *
+CLIP|Kansanrunot_jakso01|224.18|4.01|* "Nós nos sentamos quietos, esgueirando-nos silenciosamente." *
+CLIP|Kansanrunot_jakso01|228.19|3.00|* "Silenciosamente esgueirando-nos sentamos muito." *
+CLIP|Kansanrunot_jakso01|231.26|3.15|* "Muito nós damos. Muito nós trazemos." *
+CLIP|Kansanrunot_jakso01|234.41|4.90|* "Muito para nós. O que você vai me dar?" *
+CLIP|Kansanrunot_jakso01|240.33|4.00|* "Há flores, há paz." *
+CLIP|Kansanrunot_jakso01|244.33|4.17|* "Há aço, há poder." *
+CLIP|Kansanrunot_jakso01|249.08|5.09|* "Há, há, há. Isto não irá mudar." *
+CLIP|Kansanrunot_jakso01|254.17|3.03|* "Mesmo se eu dissesse o contrário." *
+CLIP|Kansanrunot_jakso01|258.08|3.20|* "Isto não irá mudar." *
+CLIP|Kansanrunot_jakso01|262.13|2.24|* "Esta é a verdade." *
+CLIP|Kansanrunot_jakso01|265.24|3.00|* "Saudações." *
+CLIP|Kansanrunot_jakso01|269.00|9.42|* E vamos para o próximo poema que nos foi enviado por Esa de Viehtimäki. *
+CLIP|Kansanrunot_jakso01|279.00|4.34|* Nome do poema, "De Flor A Flor". *
+CLIP|Kansanrunot_jakso01|284.07|6.20|* "Uma abelha leva o que os outros trazem." *
+CLIP|Kansanrunot_jakso01|290.37|5.99|* "De manhã elas bebem. À noite, elas ficam acordadas." *
+CLIP|Kansanrunot_jakso01|296.36|5.89|* "Ao entardecer, elas veneram uma a outra." *
+CLIP|Kansanrunot_jakso01|302.25|3.81|* "O quanto eu gosto disso." *
+CLIP|Kansanrunot_jakso01|306.06|3.28|* "O quanto eu gosto de tudo." *
+CLIP|Kansanrunot_jakso01|310.33|4.00|* "O quanto? Não sei." *
+CLIP|Kansanrunot_jakso01|314.33|5.99|* "Mas para nós o dinheiro nos traz felicidade." *
+CLIP|Kansanrunot_jakso01|320.44|12.68|* E o próximo poema vem de Jouko, de Lapeenvesi. *
+CLIP|Kansanrunot_jakso01|333.12|4.09|* Nome do poema, "Uma Bombeada O Fará" *
+CLIP|Kansanrunot_jakso01|337.44|4.89|* "Segunda batida, o ar enchendo." *
+CLIP|Kansanrunot_jakso01|343.09|6.23|* "Com poder eu ataco, pelo melhor de nada, pelo melhor de mim." *
+CLIP|Kansanrunot_jakso01|349.50|5.64|* "Eu salvo se não usar muita força." *
+CLIP|Kansanrunot_jakso01|355.14|5.88|* "Eu salvo quando uso força suficiente." *
+CLIP|Kansanrunot_jakso01|361.22|5.09|* "Com quatro rodas. Com duas rodas." *
+CLIP|Kansanrunot_jakso01|366.31|4.93|* "No final, importa o que eu uso?" *
+CLIP|Kansanrunot_jakso01|372.46|4.87|* "Eu bombeio, então eu pareço bem." *
+CLIP|Kansanrunot_jakso01|378.19|10.85|* E o próximo poema é de Veikko, que não disse de onde ele é. *
+CLIP|Kansanrunot_jakso01|390.34|3.96|* Nome do poema, "Mão Pequena". *
+CLIP|Kansanrunot_jakso01|394.51|2.72|* "O toque de uma mão pequena." *
+CLIP|Kansanrunot_jakso01|397.23|3.27|* "O desejo de uma mão grande." *
+CLIP|Kansanrunot_jakso01|402.03|5.33|* "Você vai sentar no meu colo?" "Você também vai sentar no meu colo?" *
+CLIP|Kansanrunot_jakso01|407.50|3.77|* "Qual de vocês quer mais?" *
+CLIP|Kansanrunot_jakso01|411.27|5.05|* "Você pode me perdoar? Perdoar-me com amor?" *
+CLIP|Kansanrunot_jakso01|416.50|3.56|* "Você pode fazer isto para mim?" *
+CLIP|Kansanrunot_jakso01|420.37|7.82|* "Eu vou ouvir você. Vou tomar de você o que você me der." *
+CLIP|Kansanrunot_jakso01|428.38|8.66|* "Eu não dou. Eu não tomo. Eu apenas vivo. Isto é errado?" *
+CLIP|Kansanrunot_jakso01|438.15|8.18|* E o próximo poema, o último da noite. É de uma pessoa anônima. *
+CLIP|Kansanrunot_jakso01|447.18|3.20|* Nome do poema, "Saudações". *
+CLIP|Kansanrunot_jakso01|451.34|6.75|* "Risto, por favor vai se fu..." Uhum, oops. *
+CLIP|Kansanrunot_jakso01|465.21|8.89|* Isso é tudo dos poemas do povo por enquanto. Sintonize-nos mais tarde e muito boa noite. *
+
+CLIP|Kansanrunot_jakso02|7.16|5.69|* Bem-vindo novamente para ouvir o programa de rádio Histórias do Povo. *
+CLIP|Kansanrunot_jakso02|12.85|3.67|* Eu, Risto Vaasranta, serei seu anfitrião. *
+CLIP|Kansanrunot_jakso02|18.48|4.87|* Vocês todos podem enviar seus poemas para o show. *
+CLIP|Kansanrunot_jakso02|23.35|4.93|* Irei lê-los na graça silenciosa da noite. *
+CLIP|Kansanrunot_jakso02|29.24|3.63|* E como sempre, o que torna isso interessante *
+CLIP|Kansanrunot_jakso02|32.87|5.29|* é que vou lê-los pela primeira vez. *
+CLIP|Kansanrunot_jakso02|38.16|10.93|* Vamos ao primeiro poema da noite. Este aqui foi enviado por Matti, de Maankorpi. *
+CLIP|Kansanrunot_jakso02|49.50|3.81|* Nome do poema, "Dívidas do Povo. *
+CLIP|Kansanrunot_jakso02|55.12|3.71|* As empresas colhem o que plantam. *
+CLIP|Kansanrunot_jakso02|58.83|4.19|* O povo quer muito mais. *
+CLIP|Kansanrunot_jakso02|64.07|2.54|* Minha vida tem dívidas? *
+CLIP|Kansanrunot_jakso02|66.61|3.63|* Minha vida tem um sentido? *
+CLIP|Kansanrunot_jakso02|71.57|3.93|* De conta a conta, dinheiro. *
+CLIP|Kansanrunot_jakso02|75.50|1.83|* Sempre apenas dinheiro. *
+CLIP|Kansanrunot_jakso02|77.52|2.54|* De uma conta para outra. *
+CLIP|Kansanrunot_jakso02|80.06|3.51|* Eu como meu dinheiro todo dia. *
+CLIP|Kansanrunot_jakso02|84.26|6.05|* E o próximo poema é de Veikko, de Niuva. *
+CLIP|Kansanrunot_jakso02|92.14|4.19|* Nome do poema, Toque Gentil. *
+CLIP|Kansanrunot_jakso02|98.00|5.27|* Quando você olha para mim, o que vê? *
+CLIP|Kansanrunot_jakso02|103.27|4.75|* Você me tocaria, como eu toco em você? *
+CLIP|Kansanrunot_jakso02|108.02|4.73|* Você tocaria em mim como eu toco em você? *
+CLIP|Kansanrunot_jakso02|112.75|6.44|* Isso vai acabar? Isso não vai acabar? Como posso servir melhor? *
+CLIP|Kansanrunot_jakso02|119.19|5.28|* A esperança da humanidade, é minha responsabilidade? *
+CLIP|Kansanrunot_jakso02|124.47|4.08|* Me deixem em paz. Me deixem em paz. *
+CLIP|Kansanrunot_jakso02|130.09|2.91|* Sinto falta de uma pequena e quentinha no meu colo. *
+CLIP|Kansanrunot_jakso02|133.00|3.33|* Sinto falta de duas pequenas e quentinhas no meu colo. *
+CLIP|Kansanrunot_jakso02|137.50|2.54|* Eu não vou colocá-las em um barril. *
+CLIP|Kansanrunot_jakso02|140.04|3.27|* Vou apenas segurá-las no meu colo. *
+CLIP|Kansanrunot_jakso02|145.12|7.40|* E o próximo poema é de Reima, de Lappeenpohja. *
+CLIP|Kansanrunot_jakso02|154.26|3.88|* Nome do poema, "Loteria". *
+CLIP|Kansanrunot_jakso02|159.45|5.81|* Se eu ganhasse um milhão, me casaria com o mundo. *
+CLIP|Kansanrunot_jakso02|165.26|5.29|* Eu me casaria, se tivesse tempo para isso. *
+CLIP|Kansanrunot_jakso02|171.45|5.09|* Uma mulher serviria, seja qual fosse a mulher, *
+CLIP|Kansanrunot_jakso02|176.54|5.70|* não escolheria errado, eu escolheria o melhor para mim. *
+CLIP|Kansanrunot_jakso02|183.48|2.91|* Oh, deixe-me ganhar na loteria, *
+CLIP|Kansanrunot_jakso02|186.39|2.89|* deixe-me ganhar na loteria do amor. *
+CLIP|Kansanrunot_jakso02|190.04|3.27|* Minha vida valeria milhões *
+CLIP|Kansanrunot_jakso02|193.31|5.81|* se eu pudesse te abraçar, Irma. *
+CLIP|Kansanrunot_jakso02|200.19|6.29|* Você pode me ouvir? Eu choro. *
+CLIP|Kansanrunot_jakso02|206.48|12.64|* E o próximo poema é de Arvi, de Pohjanpolska. *
+CLIP|Kansanrunot_jakso02|219.12|6.95|* Nome do poema, "Para Você, Para Mim, Para Todos Os Outros". *
+CLIP|Kansanrunot_jakso02|227.04|6.22|* Sento-me na primavera, no outono venerando, o seu peito chorando? *
+CLIP|Kansanrunot_jakso02|234.02|4.51|* Do meu colo tiro uma frase bonita, *
+CLIP|Kansanrunot_jakso02|238.54|3.72|* uma frase de música, uma frase de uma música. *
+CLIP|Kansanrunot_jakso02|242.26|5.02|* Na terra, eu semeio uma batata. *
+CLIP|Kansanrunot_jakso02|248.04|6.39|* Da batata eu faço uma sopa. Da sopa, uma melodia de amor. *
+CLIP|Kansanrunot_jakso02|255.19|7.24|* Minha frase é: "Sopa de salsicha, a'la carte". *
+CLIP|Kansanrunot_jakso02|263.26|5.88|* E o próximo poema é de Teppo, de Laitesmaa. *
+CLIP|Kansanrunot_jakso02|270.04|4.24|* Nome do poema, "Rena". *
+CLIP|Kansanrunot_jakso02|275.04|5.12|* Eu vou longe, para o outro lado do mundo. *
+CLIP|Kansanrunot_jakso02|280.43|5.46|* Lá eu vejo a vida, experimento a vida. *
+CLIP|Kansanrunot_jakso02|285.90|7.48|* Como eu preciso de você, como você precisa de mim, como você precisa de nós. *
+CLIP|Kansanrunot_jakso02|293.38|2.98|* Seja minha rena. *
+CLIP|Kansanrunot_jakso02|297.02|7.29|* Seja para mim, a que salta longe, seja meu Natal. *
+CLIP|Kansanrunot_jakso02|305.45|7.98|* E o próximo poema é de Kaapo, de Enteisto. *
+CLIP|Kansanrunot_jakso02|314.14|4.07|* Nome do poema, "Caixa de Confeitaria". *
+CLIP|Kansanrunot_jakso02|318.50|5.27|* Eu fecho você em meu coração, eu fecho você o tempo todo. *
+CLIP|Kansanrunot_jakso02|323.77|5.44|* Quem tem o último pedaço? *
+CLIP|Kansanrunot_jakso02|329.43|5.93|* Vai caber na sua boca como cabe na minha? *
+CLIP|Kansanrunot_jakso02|335.36|3.90|* Ou irá caber na boca de outra pessoa? *
+CLIP|Kansanrunot_jakso02|339.26|7.12|* Qual pode ser o conteúdo? Será doce ou será azedo? *
+CLIP|Kansanrunot_jakso02|346.38|5.82|* Eu não consigo entender. Quem pode resistir a esses? *
+CLIP|Kansanrunot_jakso02|352.20|5.94|* Melhor sabor. Seja minha confeitaria *
+CLIP|Kansanrunot_jakso02|359.12|8.28|* Próximo poema é de Juhani, de Paasjarvi. *
+CLIP|Kansanrunot_jakso02|368.45|5.88|* Nome do poema, "Leite da Vida". *
+CLIP|Kansanrunot_jakso02|375.24|6.54|* Eu espero muito da vida. Da loja eu pego meu leite. *
+CLIP|Kansanrunot_jakso02|381.78|5.65|* Eu me sinto orgulhoso no caixa. *
+CLIP|Kansanrunot_jakso02|387.43|3.45|* Quando nós não temos nada para dar, *
+CLIP|Kansanrunot_jakso02|390.88|3.19|* nada mais do que nós mesmos. *
+CLIP|Kansanrunot_jakso02|394.07|4.95|* Valorizamos quem faz o leite para nós? *
+CLIP|Kansanrunot_jakso02|399.02|5.31|* Valorizamos quem nos faz bebê-lo? *
+CLIP|Kansanrunot_jakso02|404.33|3.45|* Nós valorizamos alguém? *
+CLIP|Kansanrunot_jakso02|407.79|3.71|* Alguém que realmente precise? *
+CLIP|Kansanrunot_jakso02|413.24|5.19|* Dê-nos valor, seja minha misericórdia. *
+CLIP|Kansanrunot_jakso02|419.28|8.05|* E o último poema da noite, enviado a nós por um anônimo. *
+CLIP|Kansanrunot_jakso02|428.21|4.17|* Nome do poema, "Verdade". *
+CLIP|Kansanrunot_jakso02|433.24|2.91|* De quem é o pão que você comerá, *
+CLIP|Kansanrunot_jakso02|436.15|2.89|* quando as noites forem escuras para todos? *
+CLIP|Kansanrunot_jakso02|439.04|3.09|* Muito você fala, e pouco faz. *
+CLIP|Kansanrunot_jakso02|442.13|3.06|* Quem acredita nisso? *
+CLIP|Kansanrunot_jakso02|445.19|6.31|* De novo, de novo e de novo. As noites foram arruinadas de novo. *
+CLIP|Kansanrunot_jakso02|451.50|3.62|* Alguém já precisou de poemas? *
+CLIP|Kansanrunot_jakso02|455.12|5.95|* Risto, vai tomar no... Certo... *
+CLIP|Kansanrunot_jakso02|461.07|3.64|* Sim... (pigarro) *
+CLIP|Kansanrunot_jakso02|472.51|8.40|* Isso é tudo dos poemas do povo por enquanto. Sintonize-nos mais tarde e muito boa noite. *
+
+CLIP|LuontoKutsuu_01|3.19|4.15|* Seppo Kävyntähkä aqui do "A Natureza Chama", o espetáculo da natureza. *
+CLIP|LuontoKutsuu_01|7.58|6.42|* Agora estou em uma verdadeira região selvagem na Lapônia. Localização, Riuhkonperä. *
+CLIP|LuontoKutsuu_01|14.56|6.57|* Eu estou olhando ao redor da natureza. A natureza está linda hoje, pelo menos na minha opinião. *
+CLIP|LuontoKutsuu_01|21.21|3.95|* É sempre uma visão muito orgulhosa. *
+CLIP|LuontoKutsuu_01|25.43|6.93|* Especialmente esta natureza da Lapônia... ela cria milagres no coração humano. *
+CLIP|LuontoKutsuu_01|32.52|4.81|* Há todos os tipos de pássaros e animais aqui, como... *
+CLIP|LuontoKutsuu_01|37.55|7.64|* Scortchy e S-sh-shorewoodpecker *
+CLIP|LuontoKutsuu_01|46.56|6.88|* Além dissm, um passaro que é, Lazyryebird e Crewpa. *
+CLIP|LuontoKutsuu_01|55.09|6.95|* Crewpas podem ser vistos por sua voz gutural sombria quando eles entoam chamados *
+CLIP|LuontoKutsuu_01|62.04|4.00|* rituais de acasalamento para conseguir fêmeas. *
+CLIP|LuontoKutsuu_01|67.26|4.04|* O som é mais ou menos assim... *
+CLIP|LuontoKutsuu_01|71.75|5.48|* (imitação estranha do som da ave) *
+CLIP|LuontoKutsuu_01|79.37|7.66|* Nas montanhas vivem... animais como os... *
+CLIP|LuontoKutsuu_01|87.51|4.97|* Bannercranker e... *
+CLIP|LuontoKutsuu_01|94.40|2.79|* Awninger comum. *
+CLIP|LuontoKutsuu_01|98.37|2.03|* Ambos são pássaros. *
+CLIP|LuontoKutsuu_01|101.37|7.81|* E quanto a animais de caça de grande porte, eu poderia mencionar alguns como... *
+CLIP|LuontoKutsuu_01|113.16|2.20|* Speebo... *
+CLIP|LuontoKutsuu_01|117.25|2.76|* E snotish. *
+CLIP|LuontoKutsuu_01|121.08|4.00|* Animais de caça de pequeno porte que valem a pena mencionar são... *
+CLIP|LuontoKutsuu_01|125.28|4.72|* S-s-si... Uh... *
+CLIP|LuontoKutsuu_01|132.45|1.71|* Rayback. *
+CLIP|LuontoKutsuu_01|136.03|2.28|* E, hum, scritchy. *
+CLIP|LuontoKutsuu_01|140.37|5.66|* E... pássaros... Ao redor... eu vejo... muitos... *
+CLIP|LuontoKutsuu_01|146.13|3.38|* Criaturas como os... *
+CLIP|LuontoKutsuu_01|151.07|6.17|* Rye... Rye... Ryegroundtit. *
+CLIP|LuontoKutsuu_01|157.50|1.52|* E... *
+CLIP|LuontoKutsuu_01|159.54|1.73|* Teisko *
+CLIP|LuontoKutsuu_01|163.00|5.20|* Teisko come, mais comumente, pequenos alimentos, que você pode encontrar no chão. *
+CLIP|LuontoKutsuu_01|168.51|2.73|* É... por exemplo... *
+CLIP|LuontoKutsuu_01|173.19|4.36|* Por exemplo, um pequeno animal como... *
+CLIP|LuontoKutsuu_01|178.45|6.58|* Tu... Ta... Tari *
+CLIP|LuontoKutsuu_01|187.28|10.78|* E... Criaturas do mar, devo mencionar, peixes, aqui na floresta... Uh... Tipo... *
+CLIP|LuontoKutsuu_01|199.50|5.05|* Como, Wayne. E... *
+CLIP|LuontoKutsuu_01|206.09|2.94|* E... S-s-sparkely. *
+CLIP|LuontoKutsuu_01|210.44|12.11|* E... devo mencionar sobre grandes animais de caça, que se movem por aqui... O tempo *
+CLIP|LuontoKutsuu_01|222.55|2.63|* todo... De quatro. *
+CLIP|LuontoKutsuu_01|225.25|5.33|* Eee... Quando chego perto, eles correm em dois pés. *
+CLIP|LuontoKutsuu_01|231.14|4.43|* Eles fogem nesse ponto, recomendo a todos que façam o mesmo. *
+CLIP|LuontoKutsuu_01|237.04|3.15|* Mas, por exemplo, um animal como... *
+CLIP|LuontoKutsuu_01|241.27|5.73|* Ha-har-ha.... Boardyboard. *
+CLIP|LuontoKutsuu_01|251.19|1.89|* Ele traz consigo... *
+CLIP|LuontoKutsuu_01|254.37|5.65|* Uh... Se você ver um então... *
+CLIP|LuontoKutsuu_01|260.39|10.35|* Ele, uh, um deles traz muitos boardyboars com ele e eles comem todos os pedaços, que *
+CLIP|LuontoKutsuu_01|270.74|2.59|* sobram de uma pessoa. *
+CLIP|LuontoKutsuu_01|278.00|1.50|* Vamos pegar um... *
+CLIP|LuontoKutsuu_01|282.06|10.28|* Apenas um da natureza, uh... páassaros *
+CLIP|LuontoKutsuu_01|293.48|1.97|* Os, uh, esses... *
+CLIP|LuontoKutsuu_01|297.30|1.95|* Esses pássaros como... *
+CLIP|LuontoKutsuu_01|302.25|5.97|* Cloud e uh... Pove. *
+CLIP|LuontoKutsuu_01|308.31|11.05|* Esses pássaros são... muito gulosos... na natureza, eu vivi... *
+CLIP|LuontoKutsuu_01|319.36|8.12|* Muito tempo, na minha vida. Contraditório com o que as pessoas dizem. *
+CLIP|LuontoKutsuu_01|329.26|1.19|* Eu não tenho... *
+CLIP|LuontoKutsuu_01|334.04|4.03|* - Umm... Jukka! *
+CLIP|LuontoKutsuu_01|338.45|1.09|* - Jukka! *
+CLIP|LuontoKutsuu_01|340.42|2.60|* Por quanto tempo eu tenho para fazer isso? *
+CLIP|LuontoKutsuu_01|344.46|2.98|* Por quanto tempo eu tenho para fazer isso? *
+CLIP|LuontoKutsuu_01|348.45|1.06|* - JUKKA! *
+CLIP|LuontoKutsuu_01|351.24|2.10|* Por quanto tempo eu tenho para fazer isso? *
+CLIP|LuontoKutsuu_01|355.28|1.11|* Estou ficando com frio! *
+CLIP|LuontoKutsuu_01|359.09|1.06|* Bem... frio! *
+CLIP|LuontoKutsuu_01|362.54|4.53|* Venha aqui você mesmo! Para fazer isso! *
+CLIP|LuontoKutsuu_01|367.57|3.53|* Estou ficando sem nomes. *
+CLIP|LuontoKutsuu_01|372.08|0.99|* - Jukka! *
+CLIP|LuontoKutsuu_01|376.01|5.33|* Aves predadoras na natureza da Lapônia são... Uma delas é... *
+CLIP|LuontoKutsuu_01|382.14|1.11|* Laddle. *
+CLIP|LuontoKutsuu_01|384.15|1.86|* Outras são... *
+CLIP|LuontoKutsuu_01|387.44|3.94|* Root... jackdaw. *
+CLIP|LuontoKutsuu_01|394.20|3.11|* E humm... Panickytit *
+CLIP|LuontoKutsuu_01|397.51|2.71|* É uma... classe. *
+CLIP|LuontoKutsuu_01|400.56|2.80|* Isso veio à mente... *
+CLIP|LuontoKutsuu_01|404.25|5.82|* E... ummm... *
+CLIP|LuontoKutsuu_01|413.24|7.20|* Então, há pássaros, um que devo mencionar é o agarrador de testículos. *
+CLIP|LuontoKutsuu_01|423.40|5.96|* Eles fazem todo tipo de... Pegadinhas... *
+CLIP|LuontoKutsuu_01|430.48|5.54|* Em outros organismos animais, na natureza. *
+CLIP|LuontoKutsuu_01|439.18|4.40|* E, no mar eu posso ver... *
+CLIP|LuontoKutsuu_01|445.52|6.76|* Putviainen com um amigo, Teukka. *
+CLIP|LuontoKutsuu_01|454.58|1.55|* - Jukka! *
+CLIP|LuontoKutsuu_01|457.49|1.05|* - Jukka! *
+CLIP|LuontoKutsuu_01|462.08|1.22|* - Jukka! *
+CLIP|LuontoKutsuu_01|465.01|1.54|* Perkele, ele já foi embora... *
+CLIP|LuontoKutsuu_01|469.24|3.82|* Não, ele está indo para lá. Deus me ajude. *
+CLIP|LuontoKutsuu_01|476.02|4.24|* Bem, vamos dar uma olhada por um tempo aqui, o que está no solo. *
+CLIP|LuontoKutsuu_01|481.40|1.73|* No solo temos... *
+CLIP|LuontoKutsuu_01|484.49|1.81|* Scumbaggery and... *
+CLIP|LuontoKutsuu_01|487.51|1.87|* S-s-snek. *
+CLIP|LuontoKutsuu_01|490.22|1.03|* E... *
+CLIP|LuontoKutsuu_01|493.16|5.11|* Vamos tenhar outro, uh, vamos ver... *
+CLIP|LuontoKutsuu_01|500.10|6.00|* Ha-ha-hall... Accounting. *
+CLIP|LuontoKutsuu_01|507.13|1.41|* Aqui... *
+CLIP|LuontoKutsuu_01|510.13|6.29|* Aves, se listarmos algumas, é... Canopy ash woodcock. *
+CLIP|LuontoKutsuu_01|518.36|5.16|* Ambas tem asas e estão voando no céu. *
+CLIP|LuontoKutsuu_01|524.27|2.97|* Às vezes perto do solo, talvez. *
+CLIP|LuontoKutsuu_01|528.27|4.12|* No vento, como você talvez consiga ouvir. *
+CLIP|LuontoKutsuu_01|534.07|1.96|* Está ventando aqui. *
+CLIP|LuontoKutsuu_01|537.02|1.53|* O que é... *
+CLIP|LuontoKutsuu_01|539.32|4.74|* O que mais existe na natureza? Há... *
+CLIP|LuontoKutsuu_01|547.56|7.45|* Rir-rir-riranglerod e Track flycatcher. *
+CLIP|LuontoKutsuu_01|556.48|5.96|* Vamos pegar... Algum tempo de novo... *
+CLIP|LuontoKutsuu_01|564.09|2.34|* A transmissão se encerra aqui. *
+CLIP|LuontoKutsuu_01|566.43|6.71|* Obrigado a todos, ouvintes do show "A Natureza Chama". O primeiro episódio foi esse aqui. *
+CLIP|LuontoKutsuu_01|573.14|3.13|* Se outro episódio sair em algum momento, então... *
+CLIP|LuontoKutsuu_01|577.44|5.10|* Chamem alguém... Alguém provavelmente virá e o fará. *
+CLIP|LuontoKutsuu_01|583.58|2.61|* Eu estou indo embora agora. *
+
+CLIP|markus_kahjo_1|2.26|4.92|* Esse barulho certamente não veio de um sino do jantar, em vez disso, agora começa *
+CLIP|markus_kahjo_1|7.18|2.13|* Hora das Histórias de Marko Kahjo. *
+CLIP|markus_kahjo_1|10.01|5.25|* Sinto muito por quem está com fome, que se confundiu com um sino do jantar. *
+CLIP|markus_kahjo_1|18.37|2.64|* Cachorro Sábio. *
+CLIP|markus_kahjo_1|21.07|4.27|* Era uma vez um cachorro que segundo seus donos era muito sábio. *
+CLIP|markus_kahjo_1|25.54|7.90|* Se você mandasse sentar, o cachorro se sentava, para deixar seus donos felizes e receber um petisco. *
+CLIP|markus_kahjo_1|34.14|4.10|* E se você pedisse uma pata, o cachorro sabia dar. *
+CLIP|markus_kahjo_1|38.40|2.73|* De novo o cão ganhava um pedaço de salsicha. *
+CLIP|markus_kahjo_1|41.34|3.18|* Ele até se deitava no chão sob comando. *
+CLIP|markus_kahjo_1|45.10|5.21|* Bem, se ele não era um cachorro inteligente, todos se perguntaram e ficaram MUITO orgulhosos. *
+CLIP|markus_kahjo_1|50.44|5.68|* Mas, dê ao cachorro um papel cheio de funções de hipérboles algébricas e diga a ele *
+CLIP|markus_kahjo_1|56.12|5.34|* para simplificar. Estou disposto a apostar que o cachorro não pode fazer isso. *
+CLIP|markus_kahjo_1|62.09|3.12|* Não. Não importa quanta salsicha estiver sendo oferecida. *
+CLIP|markus_kahjo_1|65.36|6.77|* Bem, aquele não era um cachorro supostamente inteligente, nem consegue fazer funções de hipérbole. *
+CLIP|markus_kahjo_1|72.39|4.63|* Eu também não consigo, mas não sou um cachorro. *
+CLIP|markus_kahjo_1|83.20|2.18|* Alimentação de segurança. *
+CLIP|markus_kahjo_1|85.38|5.80|* A fome é para sempre. Às vezes você não sente, mas sempre a carrega com você. *
+CLIP|markus_kahjo_1|91.18|4.51|* Como aparece de vez em quando, do nada, mesmo que você tivesse certeza de que da *
+CLIP|markus_kahjo_1|95.69|2.77|* última vez que ela foi embora, continuaria longe. *
+CLIP|markus_kahjo_1|98.51|6.79|* Mas não, você não pode se livrar da fome para sempre. Ela espera o momento oportuno para atacar! *
+CLIP|markus_kahjo_1|105.48|3.02|* E quando você fica com fome, você precisa comer. *
+CLIP|markus_kahjo_1|109.03|5.36|* Às vezes, mesmo que você não esteja com fome, você antecipa a fome futura. *
+CLIP|markus_kahjo_1|114.52|5.84|* Quando você sabe que a fome está chegando, você a move ainda mais para o futuro. *
+CLIP|markus_kahjo_1|120.45|2.70|* Isto é chamado de Alimentação de Segurança. *
+CLIP|markus_kahjo_1|123.34|5.94|* É bom comer, caso você vá fazer uma longa viagem, como um depósito. *
+CLIP|markus_kahjo_1|129.28|5.70|* Seu corpo pode então consumir para suas próprias necessidades aquela torta de carne *
+CLIP|markus_kahjo_1|134.98|1.30|* com duas salsichas. *
+CLIP|markus_kahjo_1|136.40|5.66|* Um estômago cheio é muito melhor do que um estômago vazio ou flatulento, caso você *
+CLIP|markus_kahjo_1|142.06|4.34|* seja intolerante à lactose e consuma laticínios acidentalmente. *
+CLIP|markus_kahjo_1|147.07|3.14|* A Alimentação de Segurança pode se voltar contra si mesmo. *
+CLIP|markus_kahjo_1|150.21|5.86|* Uma alimentação de segurança mal cronometrada, logo antes de uma pausa para o almoço *
+CLIP|markus_kahjo_1|156.07|1.19|* bem cronometrada, *
+CLIP|markus_kahjo_1|157.27|3.91|* pode fazer com que você não consiga comer durante o tempo alocado para a comida. *
+CLIP|markus_kahjo_1|161.44|5.95|* Isso, por sua vez, faz com que a energia armazenada seja consumida consideravelmente *
+CLIP|markus_kahjo_1|167.39|3.76|* mais cedo do que na próxima vez que você puder comer. *
+CLIP|markus_kahjo_1|171.43|5.61|* Portanto, cuidado com o horário. Você já não foi ensinado desde criança a não comer *
+CLIP|markus_kahjo_1|177.04|3.24|* doces antes do almoço para não perder o apetite? *
+CLIP|markus_kahjo_1|180.28|3.04|* Mas você aprendeu? Não! *
+CLIP|markus_kahjo_1|184.45|0.92|* Gordalhão. *
+CLIP|markus_kahjo_1|356.03|5.60|* Está claro quem vai me pagar? *
+CLIP|markus_kahjo_1|361.64|6.60|* Ei! Quem vai me pagar? Tudo bem. *
+CLIP|markus_kahjo_1|449.55|2.48|* Isso não foi nada. *
+CLIP|markus_kahjo_1|457.33|3.17|* Convidados Indesejados. *
+CLIP|markus_kahjo_1|460.50|3.50|* A sarna é um pequeno inseto desagradável. *
+CLIP|markus_kahjo_1|464.00|5.83|* Você sabe, aquelas fêmeas dessas criaturas minúsculas, praticamente microscópicas, se *
+CLIP|markus_kahjo_1|469.83|2.75|* enterram em sua pele e põem ovos dentro. *
+CLIP|markus_kahjo_1|473.12|2.19|* E nem pedem permissão. *
+CLIP|markus_kahjo_1|475.31|6.39|* Faz parte das boas maneiras avisá-lo se elas vão se alimentar na área entre os dedos, *
+CLIP|markus_kahjo_1|481.70|1.88|* pulsos, joelhos ou pênis. *
+CLIP|markus_kahjo_1|484.15|5.09|* Especialmente irritante é que elas podem viver entre seus dedos, ou no pulso, *
+CLIP|markus_kahjo_1|489.25|5.72|* ou no joelho, ou nos pelos do pênis semanas antes de notificá-lo com uma coceira *
+CLIP|markus_kahjo_1|494.97|1.43|* desagradável que ei, *
+CLIP|markus_kahjo_1|496.44|5.51|* "Eu coloquei uma dúzia de ovos em você há duas semanas e agora estamos dando uma *
+CLIP|markus_kahjo_1|501.95|2.48|* festa aqui, então, está com ciúmes?" *
+CLIP|markus_kahjo_1|505.10|5.42|* De jeito nenhum. Acho mais divertido conhecer novas pessoas. *
+CLIP|markus_kahjo_1|511.25|5.21|* E os desgraçados nem pagam impostos e fazem bebês em segredo. *
+CLIP|markus_kahjo_1|517.20|7.10|* Duvido que sejam aceitos em qualquer lugar, já que agem como ciganos e dão à luz em qualquer lugar. *
+CLIP|markus_kahjo_1|524.49|5.75|* Felizmente, a medicina moderna progrediu o suficiente para que você possa obter uma *
+CLIP|markus_kahjo_1|530.24|1.32|* pomada na farmácia. *
+CLIP|markus_kahjo_1|532.14|2.29|* "- Oba, agora vai parar a coceira! *
+CLIP|markus_kahjo_1|535.02|3.26|* Mas o que dizem as instruções? *
+CLIP|markus_kahjo_1|538.48|6.07|* A coceira pode continuar duas a três semanas após o tratamento. Efeitos colaterais, *
+CLIP|markus_kahjo_1|544.55|2.78|* vermelhidão, erupção cutânea, eczema." *
+CLIP|markus_kahjo_1|548.20|5.30|* Texto deprimente. Parece pior do que a própria sarna. *
+CLIP|markus_kahjo_1|554.02|2.55|* Por que ele não diz isso: *
+CLIP|markus_kahjo_1|557.07|7.23|* "Não há tratamento para a sarna, elas vêm, põem ovos e só morrem quando o hospedeiro morre." *
+CLIP|markus_kahjo_1|564.50|7.92|* "Se a coceira entre os dedos, no pulso, nos joelhos ou no pênis começar a se tornar insuportável," *
+CLIP|markus_kahjo_1|572.46|3.92|* "como tratamento, você pode cortar a parte mencionada." *
+CLIP|markus_kahjo_1|576.50|6.95|* "Efeitos colaterais: sangramento, dor, perda da referida parte." *
+CLIP|markus_kahjo_1|583.51|5.00|* "Se o tratamento não funcionar em três semanas, você já está morto e os vermes estão *
+CLIP|markus_kahjo_1|588.51|2.85|* comendo você de dentro para fora em seu túmulo." *
+CLIP|markus_kahjo_1|592.09|2.98|* "As fêmeas não são nada além de problemas." *
+
+CLIP|merisaa_ekavedos|0.98|4.45|* Às 5h50, um boletim meteorológico para os marítimos. *
+CLIP|merisaa_ekavedos|6.01|1.33|* Aviso de ventos fortes. *
+CLIP|merisaa_ekavedos|7.46|6.05|* Em Kvarken e na Baía de Bótnia ventos sul amanhã de 16 metros por segundo. *
+CLIP|merisaa_ekavedos|14.24|6.26|* Ventos sul e sudoeste no Mar de Bótnia de 14 metros por segundo. *
+CLIP|merisaa_ekavedos|21.14|2.07|* Previsto até amanhã à noite. *
+CLIP|merisaa_ekavedos|23.46|5.86|* Golfo da Finlândia, norte do Mar Báltico, Mar de Åland e Mar do Arquipélago, ventos *
+CLIP|merisaa_ekavedos|29.32|3.10|* sul e sudoeste de 8 a 12 metros por segundo. *
+CLIP|merisaa_ekavedos|32.58|2.55|* Boa visibilidade na maior parte do tempo. *
+CLIP|merisaa_ekavedos|36.20|5.17|* No Mar de Bótnia Sul, ventos sul e sudoeste 8 a 12 metros por segundo. *
+CLIP|merisaa_ekavedos|41.56|5.50|* A velocidade do vento aumenta durante o dia. À noite 10 a 14 metros por segundo. *
+CLIP|merisaa_ekavedos|47.16|1.42|* Boa visibilidade na maior parte do tempo. *
+CLIP|merisaa_ekavedos|49.07|2.18|* Chuva fraca durante a noite. *
+CLIP|merisaa_ekavedos|51.38|4.98|* Em Kvarken e do norte do Mar de Bótnia, aumento das velocidades do vento. Durante a *
+CLIP|merisaa_ekavedos|56.36|2.22|* madrugada 10 a 14 metros por segundo. *
+CLIP|merisaa_ekavedos|59.25|5.94|* A velocidade do vento aumenta durante o dia. À noite, 12 a 16 metros por segundo. *
+CLIP|merisaa_ekavedos|65.49|3.95|* Nevoeiro irregular, com chuva de granizo durante a noite. *
+CLIP|merisaa_ekavedos|70.00|4.40|* Saimaa, ventos sul de 2 a 6 metros por segundo. *
+CLIP|merisaa_ekavedos|74.40|3.85|* Após a parte da da manhã, de 4 a 7 metros por segundo. *
+CLIP|merisaa_ekavedos|78.43|1.11|* Nutu* esparsos * (* palavra sem tradução encontrada, foi mal...) *
+CLIP|merisaa_ekavedos|82.00|2.38|* Próximos dois dias para os marítimos. *
+CLIP|merisaa_ekavedos|85.32|5.09|* Esperado de terça a quarta-feira para o Golfo da Finlândia, norte do Mar Báltico, Mar *
+CLIP|merisaa_ekavedos|90.41|1.73|* de Åland, Mar do Arquipélago. *
+CLIP|merisaa_ekavedos|92.36|6.45|* Ventos de sul a oeste com 70% de probabilidade de ventos fortes. À noite ventos oeste *
+CLIP|merisaa_ekavedos|98.81|3.26|* e norte com menos de 14 metros por segundo. *
+CLIP|merisaa_ekavedos|102.55|5.70|* Golfo de Bótnia, durante a noite ventos de sul e oeste de menos de 14 metros por *
+CLIP|merisaa_ekavedos|108.25|6.06|* segundo. À noite, ventos de oeste e norte. Com 40% de probabilidade de ventos fortes. *
+
+CLIP|msc-suunnistuskarnevaali1|1.18|8.88|* Bem-vindo ao Festival da Orientação de Alivieska. *
+CLIP|msc-suunnistuskarnevaali1|10.06|8.34|* Hoje é Antti Kananen da Rádio Alivieska. *
+CLIP|msc-suunnistuskarnevaali1|20.55|9.51|* O Festival da Orientação está sendo realizado pela 16ª vez. *
+CLIP|msc-suunnistuskarnevaali1|30.06|18.97|* E este ano, todos os dias desta semana, vamos acompanhar este grande evento esportivo. *
+CLIP|msc-suunnistuskarnevaali1|49.03|7.13|* Nos últimos anos, o número de competidores tem diminuído. *
+CLIP|msc-suunnistuskarnevaali1|56.16|7.21|* Isso é algo comum em nosso país quando se trata de Orienteering. *
+CLIP|msc-suunnistuskarnevaali1|63.37|4.00|* No entanto, com a queda na popularidade do Orienteering, *
+CLIP|msc-suunnistuskarnevaali1|67.37|9.17|* o floorball e outros esportes têm ganhado cada vez mais popularidade. *
+CLIP|msc-suunnistuskarnevaali1|76.54|12.71|* Mas ainda assim, o Festival da Orientação continua tentando seguir a tradição deste grande esporte. *
+CLIP|msc-suunnistuskarnevaali1|89.25|12.90|* Este ano, na categoria masculina, temos mais de 400 competidores. *
+CLIP|msc-suunnistuskarnevaali1|102.15|16.18|* Há alguns fatos interessantes na lista de partida. *
+CLIP|msc-suunnistuskarnevaali1|118.33|13.70|* Reima Rehvonmäki de Hiekkanummi, do Ponsi, já partiu. Ele foi um dos primeiros. *
+CLIP|msc-suunnistuskarnevaali1|132.03|15.19|* Ele é um competidor experiente, esteve aqui por anos. *
+CLIP|msc-suunnistuskarnevaali1|147.24|7.96|* No entanto, ele ainda nunca venceu. *
+CLIP|msc-suunnistuskarnevaali1|155.20|8.25|* Seu melhor resultado foi a medalha de bronze há 8 anos... *
+CLIP|msc-suunnistuskarnevaali1|164.03|11.25|* Mas Reima está saudável e, pelo menos, é um dos candidatos a medalha. *
+CLIP|msc-suunnistuskarnevaali1|175.28|9.73|* O espírito de Tuomela, Matti Ahvenainen, está de volta conosco. *
+CLIP|msc-suunnistuskarnevaali1|185.01|18.06|* Os amigos de Myllyranta, Jari Mäennummi, esperam que seu nome seja lembrado quando o vencedor sair. *
+CLIP|msc-suunnistuskarnevaali1|203.36|11.71|* O vencedor do ano passado, Reijo Kuusimäki de Seinämäki, também está conosco este ano *
+CLIP|msc-suunnistuskarnevaali1|215.07|5.37|* e lutará novamente pelo primeiro lugar. *
+CLIP|msc-suunnistuskarnevaali1|221.46|4.92|* Ville Veikko, do cruzamento de Määttälä-Haapaniitty. *
+CLIP|msc-suunnistuskarnevaali1|229.22|4.80|v Simo Pasanen, do cruzamento de Kieloranta.
+CLIP|msc-suunnistuskarnevaali1|235.20|3.82|* Niilo Kauppinen, do cruzamento de Olkijärvi. *
+CLIP|msc-suunnistuskarnevaali1|239.34|8.80|* Um nome interessante, o vencedor do campeonato júnior deste verão. *
+CLIP|msc-suunnistuskarnevaali1|248.54|4.85|* Um promissor jovem do Orienteering. *
+CLIP|msc-suunnistuskarnevaali1|253.56|5.44|* Ensio Koivunen, do cruzamento de Savonkallio. *
+CLIP|msc-suunnistuskarnevaali1|259.13|10.95|* Você pode achar que esse cara é um "cisne negro", mas este ano ele realmente se *
+CLIP|msc-suunnistuskarnevaali1|270.08|3.05|* ajustou bem à direção. *
+CLIP|msc-suunnistuskarnevaali1|273.13|10.37|* Ilpo Vesterinen, do cruzamento de Tervalinna. Ele está participando pela quarta vez, *
+CLIP|msc-suunnistuskarnevaali1|283.50|6.54|* mas está ficando cada vez mais envolvido no carnaval. *
+CLIP|msc-suunnistuskarnevaali1|290.04|17.32|* Ilpo competirá por uma boa posição e sua carreira está subindo. *
+CLIP|msc-suunnistuskarnevaali1|309.01|11.30|* Especialmente, devemos mencionar Risto Kautto, da águia de Kauharanta. *
+CLIP|msc-suunnistuskarnevaali1|320.31|15.26|* Risto foi o único participante a competir no Festival da Orientação de Alivieska no passado. *
+CLIP|msc-suunnistuskarnevaali1|337.24|19.21|* Agora, um velho sábio, mas ele já conquistou várias vitórias aqui. A última vitória *
+CLIP|msc-suunnistuskarnevaali1|356.45|3.93|* foi há dois anos. *
+CLIP|msc-suunnistuskarnevaali1|364.22|13.05|* Estamos esperando, então o primeiro competidor já está chegando. *
+CLIP|msc-suunnistuskarnevaali1|377.27|9.11|* A partida aconteceu cerca de 30 minutos atrás. *
+CLIP|msc-suunnistuskarnevaali1|386.38|17.65|* A distância até aqui varia entre 3 e 7 km, dependendo do percurso. *
+CLIP|msc-suunnistuskarnevaali1|405.51|18.00|* O percurso da corrida é de cerca de 15 km, com o difícil e árduo caráter de Alivieska. *
+CLIP|msc-suunnistuskarnevaali1|429.28|2.23|* E... *
+CLIP|msc-suunnistuskarnevaali1|433.01|11.21|* Todos passarão por 20 pontos de controle. *
+CLIP|msc-suunnistuskarnevaali1|447.39|12.01|* O primeiro competidor já está visível. Ali está a luz da cabeça. *
+CLIP|msc-suunnistuskarnevaali1|462.00|14.00|* No entanto, eles não chegarão aqui imediatamente, porque há um pântano muito lamacento ali. *
+CLIP|msc-suunnistuskarnevaali1|476.07|15.00|* Os competidores terão que decidir se vão atravessá-lo. *
+CLIP|msc-suunnistuskarnevaali1|491.09|4.16|* Ou se vão dar a volta. *
+CLIP|msc-suunnistuskarnevaali1|496.28|19.28|* Aqui é o segundo jogo, e atravessá-lo é mais difícil e exige mais esforço do que dar a volta. *
+CLIP|msc-suunnistuskarnevaali1|516.57|8.59|* Os corajosos geralmente atravessam o pântano. *
+CLIP|msc-suunnistuskarnevaali1|525.38|10.78|* O pântano é muito úmido e não é macio. *
+CLIP|msc-suunnistuskarnevaali1|536.56|11.87|* As bolsas de pântano aparecem com frequência e é difícil de ver na escuridão. *
+CLIP|msc-suunnistuskarnevaali1|550.36|13.66|* Agora uma luz aparece e parece que alguém encontrou um ponto de controle. *
+CLIP|msc-suunnistuskarnevaali1|564.27|5.82|* Um dos competidores está apostando em atravessar o pântano. *
+CLIP|msc-suunnistuskarnevaali1|572.36|18.89|* Ah, infelizmente, o tempo de transmissão acabou. Obrigado por acompanhar o Carnaval de Orientação. *
+CLIP|msc-suunnistuskarnevaali1|591.46|7.60|* Nos encontraremos amanhã com a categoria feminina. Obrigado. *
+
+CLIP|msc-suunnistuskarnevaali2|0.31|13.95|* Os Festival da Orientação avançou agora para o segundo dia de competição, com o foco *
+CLIP|msc-suunnistuskarnevaali2|14.26|3.74|* na categoria feminina. *
+CLIP|msc-suunnistuskarnevaali2|18.00|11.00|* Esta competição feminina ocorre no mesmo terreno onde, ontem, foi realizada a categoria masculina. *
+CLIP|msc-suunnistuskarnevaali2|29.00|9.13|* As rotas possuem algumas pequenas alterações, em parte devido à menor extensão da *
+CLIP|msc-suunnistuskarnevaali2|38.13|6.87|* rota feminina. Ainda assim, o percurso é bastante semelhante. *
+CLIP|msc-suunnistuskarnevaali2|45.00|19.00|* Algumas das localizações dos pontos de controle são idênticas às da categoria masculina. *
+CLIP|msc-suunnistuskarnevaali2|64.00|16.00|* O número de participantes na categoria feminina diminuiu consideravelmente nos últimos anos. *
+CLIP|msc-suunnistuskarnevaali2|80.00|10.45|* Este ano, há 213 competidoras, significativamente menos do que no ano passado, quando *
+CLIP|msc-suunnistuskarnevaali2|90.45|4.55|* havia pouco mais de 300 competidoras. *
+CLIP|msc-suunnistuskarnevaali2|95.00|13.08|* Se compararmos aos anos de pico anteriores, quando havia mais de 700 participantes, a *
+CLIP|msc-suunnistuskarnevaali2|108.08|4.92|* diferença é ainda mais marcante. *
+CLIP|msc-suunnistuskarnevaali2|113.00|9.00|* Apesar disso, será uma competição de alto nível. *
+CLIP|msc-suunnistuskarnevaali2|122.00|8.00|* Entre as competidoras deste ano estão a vencedora do ano passado. *
+CLIP|msc-suunnistuskarnevaali2|130.00|11.10|* Riitta Helste Solakka, representando a equipe local Vieskan Turpeen, que é também *
+CLIP|msc-suunnistuskarnevaali2|141.10|5.90|* considerada uma das favoritas desta edição. *
+CLIP|msc-suunnistuskarnevaali2|147.00|10.25|* No entanto, ela terá um forte desafio de Anneli Suomela, da Kielorannan Rasti, que *
+CLIP|msc-suunnistuskarnevaali2|157.25|8.75|* subiu ao pódio nos últimos quatro anos consecutivos aqui em Alavieska. *
+CLIP|msc-suunnistuskarnevaali2|166.00|12.00|* Anneli certamente tem sede de vitória e apresentou bom desempenho durante o verão. *
+CLIP|msc-suunnistuskarnevaali2|178.00|7.00|* Anneli tem mostrado boas performances ao longo do verão. *
+CLIP|msc-suunnistuskarnevaali2|185.00|14.00|* Eija Kinnunen, da equipe Lapinsuon Lähtö, desistiu da competição no último momento. *
+CLIP|msc-suunnistuskarnevaali2|199.00|9.00|* Ela também era considerada uma das favoritas, o que torna sua ausência lamentável. *
+CLIP|msc-suunnistuskarnevaali2|208.00|4.86|* Outra participante a ser mencionada é Leena Harmaja, da equipe TIR Valinnan Rasti, *
+CLIP|msc-suunnistuskarnevaali2|212.86|2.14|* que pode ser considerada uma "zebra" *
+CLIP|msc-suunnistuskarnevaali2|215.00|9.40|* Relatos dos treinos indicam que ela está em ótima forma, embora não tenha competido *
+CLIP|msc-suunnistuskarnevaali2|224.40|2.60|* no início da temporada. *
+CLIP|msc-suunnistuskarnevaali2|227.00|18.00|* Recentemente, as competidoras já começaram a partida. *
+CLIP|msc-suunnistuskarnevaali2|245.00|8.00|* Acredito que as primeiras competidoras já estão a caminho do ponto de controle. *
+CLIP|msc-suunnistuskarnevaali2|253.00|12.35|* O local onde estou monitorando o progresso das competidoras é um pouco diferente do *
+CLIP|msc-suunnistuskarnevaali2|265.35|5.65|* que foi feito na competição masculina. *
+CLIP|msc-suunnistuskarnevaali2|271.00|11.00|* Estou agora no lado do perfil de Haapakallio, um pouco mais para o lado da encosta. *
+CLIP|msc-suunnistuskarnevaali2|282.00|9.52|* Daqui, consigo ver claramente três pontos de controle e observar a maior parte dos *
+CLIP|msc-suunnistuskarnevaali2|291.52|3.48|* competidores que se aproximam. *
+CLIP|msc-suunnistuskarnevaali2|295.00|9.00|* Na verdade, parece que o primeiro competidor está chegando agora ao ponto de controle. *
+CLIP|msc-suunnistuskarnevaali2|304.00|16.00|* Vamos ver quem é... Número 113. É Kaisa Roitto, representando Kauhaharjun Rastikotkia. *
+CLIP|msc-suunnistuskarnevaali2|320.00|6.00|* Sim, exatamente, ela é Kaisa Roitto, representando a equipe Kauhaharjun Rastikotkia. *
+CLIP|msc-suunnistuskarnevaali2|326.00|10.08|* Ela não é, de forma alguma, uma das favoritas da competição, mas parece estar em bom *
+CLIP|msc-suunnistuskarnevaali2|336.08|1.92|* ritmo no início. *
+CLIP|msc-suunnistuskarnevaali2|338.00|10.91|* Talvez tenha arriscado correndo em alta velocidade desde o início. De qualquer forma, *
+CLIP|msc-suunnistuskarnevaali2|348.91|8.09|* Kaisa parece ter encontrado o ponto de controle com facilidade. *
+CLIP|msc-suunnistuskarnevaali2|357.00|12.00|* Ela parece ter localizado o ponto de controle ao lado daquele pinheiro. *
+CLIP|msc-suunnistuskarnevaali2|369.00|5.75|* Este terreno ao redor de Haapakallio é um pouco mais desafiador em comparação a *
+CLIP|msc-suunnistuskarnevaali2|374.75|2.25|* muitos outros locais em Vieska. *
+CLIP|msc-suunnistuskarnevaali2|377.00|6.99|* É uma área bastante rochosa, com raízes espalhadas pelo chão, o que exige atenção *
+CLIP|msc-suunnistuskarnevaali2|383.99|5.01|* redobrada, especialmente durante a noite ou ao entardecer. *
+CLIP|msc-suunnistuskarnevaali2|407.00|7.18|* Os competidores mais experientes sabem disso, e alguns podem ter aprendido da maneira *
+CLIP|msc-suunnistuskarnevaali2|414.18|4.82|* difícil. Pequenos acidentes acontecem aqui todos os anos. *
+CLIP|msc-suunnistuskarnevaali2|419.00|7.27|* As condições climáticas este ano são relativamente mais fáceis, com um céu claro *
+CLIP|msc-suunnistuskarnevaali2|426.27|4.73|* proporcionando boa visibilidade, mesmo ao anoitecer. *
+CLIP|msc-suunnistuskarnevaali2|431.00|12.00|* Além disso, não há chuva ou vento, o que torna a experiência mais confortável para os competidores. *
+CLIP|msc-suunnistuskarnevaali2|461.00|12.00|* Em anos anteriores, as condições foram muito mais desafiadoras. *
+CLIP|msc-suunnistuskarnevaali2|491.00|7.33|* Os entusiastas da orientação certamente se lembram dos eventos de 1988, quando a *
+CLIP|msc-suunnistuskarnevaali2|498.33|4.67|* competição ocorreu durante uma tempestade elétrica. *
+CLIP|msc-suunnistuskarnevaali2|521.00|6.34|* Naquele ano, o clima parecia bom no início, mas a tempestade surpreendeu os *
+CLIP|msc-suunnistuskarnevaali2|527.34|5.66|* competidores, forçando-os a correr em meio a fortes chuvas e raios. *
+CLIP|msc-suunnistuskarnevaali2|551.00|5.15|* Este ano, no entanto, parece improvável que algo semelhante aconteça. Tudo indica que *
+CLIP|msc-suunnistuskarnevaali2|556.15|2.85|* teremos condições favoráveis para a competição. *
+CLIP|msc-suunnistuskarnevaali2|559.00|12.46|* E agora, vejo a próxima competidora se aproximando: número 901, Laila Nurmela. Ela *
+CLIP|msc-suunnistuskarnevaali2|571.46|11.54|* encontrou o ponto de controle, e assim encerramos nossa transmissão de hoje. *
+CLIP|msc-suunnistuskarnevaali2|589.00|2.00|* Obrigado a todos os ouvintes e entusiastas da orientação! Voltaremos amanhã para mais do Festival de Orientação de Alavieska. *
+
+CLIP|msc-toivekasetit1|0.00|4.46|* Bem-vindo novamente ao show de fitas demo. *
+CLIP|msc-toivekasetit1|4.46|5.02|* Você ainda pode nos enviar fitas cassete para tocar. *
+CLIP|msc-toivekasetit1|9.48|7.53|* Você pode deixá-las no nosso escritório de Alivieska, onde os anúncios de jornal e *
+CLIP|msc-toivekasetit1|17.01|2.48|* outros também são deixados. *
+CLIP|msc-toivekasetit1|19.49|6.91|* Você pode trazê-las para lá e, por favor, deixar um bilhete com elas, especialmente *
+CLIP|msc-toivekasetit1|26.40|3.00|* se a fita cassete não fizer sentido. *
+CLIP|msc-toivekasetit1|29.40|5.67|* Sem mais delongas, vamos colocar a primeira para tocar. *
+CLIP|msc-toivekasetit1|35.07|7.14|* Ela diz, "Canção do Revestimento de Esmalte das Armas da Fonte dos Patos" *
+CLIP|msc-toivekasetit1|112.20|8.82|* Essa foi uma música muito legal, mas eu realmente não entendi a letra, o que ela *
+CLIP|msc-toivekasetit1|121.02|2.43|* estava tentando dizer. *
+CLIP|msc-toivekasetit1|125.08|2.07|* Eu não consigo dizer. *
+CLIP|msc-toivekasetit1|128.40|6.99|* Não foi ruim. Vamos para a próxima música imediatamente. *
+CLIP|msc-toivekasetit1|136.12|8.94|* Certo, eu vou dizer aqui que gostaríamos que as músicas que vocês enviassem fossem curtas. *
+CLIP|msc-toivekasetit1|145.06|8.69|* Não queremos com seis ou sete minutos de duração, nem mesmo com cinco minutos, *
+CLIP|msc-toivekasetit1|154.17|4.13|* mas curtas com uns três minutos para que possamos tocar muitas durante o programa. *
+CLIP|msc-toivekasetit1|159.12|4.04|* Isso foi bom nesta última, que foi curta. *
+CLIP|msc-toivekasetit1|164.46|6.74|* Vamos para a próxima, esta fita está em mau estado. *
+CLIP|msc-toivekasetit1|171.44|8.84|* Aqui, o que aconteceu com esta fita? Tem tinta nela, com cores diferentes espalhadas *
+CLIP|msc-toivekasetit1|180.28|3.79|* e a etiqueta também rasgou um pouco. *
+CLIP|msc-toivekasetit1|184.07|9.69|* O papel tá com um garrancho. "Por Que As Coisas Quebram?"... Não sei se esse é o nome *
+CLIP|msc-toivekasetit1|193.76|3.30|* da música, mas vamos tocá-la. *
+CLIP|msc-toivekasetit1|248.42|6.72|* Droga, esse tipo você não deveria enviar aqui de jeito nenhum. Isso definitivamente não é música. *
+CLIP|msc-toivekasetit1|255.14|4.32|* É apenas uma confusão e batidas e apenas gritos. *
+CLIP|msc-toivekasetit1|259.46|3.99|* Ninguém saudável escuta isso. *
+CLIP|msc-toivekasetit1|263.45|9.02|* Completamente perturbador isso, quem quer que tenha feito isso, vá a um médico, há *
+CLIP|msc-toivekasetit1|272.47|2.97|* algo muito errado com você. *
+CLIP|msc-toivekasetit1|276.55|7.57|* Deus... O mundo se tornou um lugar estranho desde que as pessoas estão fazendo coisas assim. *
+CLIP|msc-toivekasetit1|284.36|2.97|* Não direi mais nada sobre isso, senão direi alguns palavrões. *
+CLIP|msc-toivekasetit1|287.33|7.09|* Vou deixar passar, mas não mandem mais esse tipo de coisa aqui, isso não valeu de nada. *
+CLIP|msc-toivekasetit1|295.25|9.77|* Yeah, talvez a próxima seja melhor. Essa aqui diz: "Salsicha da Sauna". Vamos botar pra tocar. *
+CLIP|msc-toivekasetit1|402.26|7.46|* Bem, essa foi uma música jovial, nada de ruim a dizer sobre ela. *
+CLIP|msc-toivekasetit1|410.24|7.24|* Isso foi uma música de verdade e não apenas masturbação e coisas estúpidas. *
+CLIP|msc-toivekasetit1|417.57|6.93|* Isso foi muito divertido e me deixou feliz, e eu meio que quero comer uma salsicha agora. *
+CLIP|msc-toivekasetit1|424.50|8.36|* Agora que o intervalo comercial está chegando, talvez eu vá até a loja mais próxima e *
+CLIP|msc-toivekasetit1|432.86|2.46|* compre algumas salsichas. *
+CLIP|msc-toivekasetit1|435.32|5.96|* Sim, agora faremos um intervalo comercial e continuaremos algum tempo depois. *
+
+CLIP|ossi_puskaradio1|0.38|5.18|* Boa noite a todos da rádio local de Alivieska. *
+CLIP|ossi_puskaradio1|5.56|4.45|* E hoje estamos ouvindo coisas através da Videira. *
+CLIP|ossi_puskaradio1|10.01|10.26|* Você pode ligar para nós aqui do estúdio. O número é o antigo 241152. *
+CLIP|ossi_puskaradio1|20.27|3.89|* Nós temos nosso primeiro ouvinte na linha. *
+CLIP|ossi_puskaradio1|24.16|4.05|* - Repa, aqui da Videira, quem está falando? *
+CLIP|ossi_puskaradio1|30.51|2.79|* - Sou eu de novo aqui! *
+CLIP|ossi_puskaradio1|33.30|1.09|* - Quem? *
+CLIP|ossi_puskaradio1|34.39|2.00|* - Anssi! *
+CLIP|ossi_puskaradio1|37.09|2.23|* - Anssi Ranssila! *
+CLIP|ossi_puskaradio1|39.32|4.14|* - Você deve se lembrar, estivemos em Ilottila na mesma época. *
+CLIP|ossi_puskaradio1|43.46|3.10|* - Humm... filho de Pertti? *
+CLIP|ossi_puskaradio1|46.56|3.98|* - Sim! Sim! *
+CLIP|ossi_puskaradio1|50.54|9.46|* - Sim, quero dizer. Eu liguei porque ouvi dizer no bar que você não estaria mais com a Sirpa? *
+CLIP|ossi_puskaradio1|60.00|7.78|* - Eu pensei em chamá-la para um café. Veja, minha mulher foi embora, então eu não... *
+CLIP|ossi_puskaradio1|67.78|4.36|* Ninguém tem lavado minhas roupas há dois meses. *
+CLIP|ossi_puskaradio1|72.14|5.98|* - Então eu pensei em ligar para Sirpa, se nós poderíamos sair para uma cerveja aí então, unf unf. *
+CLIP|ossi_puskaradio1|78.12|3.01|* - Então você poderia dar o número dela? *
+CLIP|ossi_puskaradio1|81.14|3.07|* - Não vou começar a vomitar minha vida pessoal no rádio. *
+CLIP|ossi_puskaradio1|84.21|2.85|* - O quê?! Me passa, me passa! *
+CLIP|ossi_puskaradio1|87.06|4.20|* - Eu não vou te dar nada. Este é um lugar completamente inapropriado para pedir isso. *
+CLIP|ossi_puskaradio1|91.26|6.18|* - Oh, buceta! Você sempre foi um idiota! Oh buceta, que cara! *
+CLIP|ossi_puskaradio1|97.44|2.76|* - Buceta! Estou indo aí matar você! *
+CLIP|ossi_puskaradio1|100.20|6.35|* - Oh, buceta! Sirpa! Me ligue se estiver ouvindo isso! Logo! *
+CLIP|ossi_puskaradio1|106.55|3.81|* - Estou indo para aí e por Satan... *
+CLIP|ossi_puskaradio1|110.36|5.64|* A todos os ouvintes, saibam que nós não queremos ligações como esta aqui. *
+CLIP|ossi_puskaradio1|116.00|7.85|* Deixe os assuntos pessoais em outro lugar, ligue para os amigos e converse no bar, *
+CLIP|ossi_puskaradio1|123.85|3.35|* mas não os traga aqui para o rádio. *
+CLIP|ossi_puskaradio1|127.57|3.83|* Bem, tudo bem. Temos outro ouvinte na linha. Quem fala? *
+CLIP|ossi_puskaradio1|131.40|6.12|* - Sim, é Markku Joroma aqui, eu queria falar sobre a prefeitura. *
+CLIP|ossi_puskaradio1|137.52|7.56|* - Não é nada de estranho, mas por Satanás tiveram que pintá-la com uma cor tão brilhante? *
+CLIP|ossi_puskaradio1|145.08|4.50|* - É decadente e vulgar. *
+CLIP|ossi_puskaradio1|149.58|5.69|* - Um trabalho de frescos, todo para boiolas ou algo do tipo. *
+CLIP|ossi_puskaradio1|155.27|3.21|* - Isso não pertence aqui em Alivieska. *
+CLIP|ossi_puskaradio1|158.48|3.80|* - Isso pode ser uma questão de gosto também, certo? *
+CLIP|ossi_puskaradio1|162.28|4.94|* - Sim, mas é um assunto diferente, já que se trata da prefeitura. *
+CLIP|ossi_puskaradio1|167.22|8.14|* - Ela representa, assim, essa nossa cidade e nossa sociedade, então não pode ser assim. *
+CLIP|ossi_puskaradio1|175.42|6.06|* - As construções próximas são da mesma cor, então isso poderia ter afetado? *
+CLIP|ossi_puskaradio1|181.48|5.60|* - Sim, sim, mas é uma questão completamente diferente se for uma casa pessoal. Pode *
+CLIP|ossi_puskaradio1|187.08|4.25|* ser pintada de qualquer cor e está saindo do próprio bolso, mas *
+CLIP|ossi_puskaradio1|191.33|5.88|* a prefeitura não pode ser vermelha assim. Tem que ser cinza. *
+CLIP|ossi_puskaradio1|197.21|2.95|* - Mas isso é tudo de mim. *
+CLIP|ossi_puskaradio1|200.43|4.79|* - Uma mensagem para os chefes da prefeitura, pelos cérebros gordurosos de Satanás, *
+CLIP|ossi_puskaradio1|205.22|1.11|* pinte ela de cinza. *
+CLIP|ossi_puskaradio1|206.33|3.71|* - Como ela costumava ser. Sim, até logo. *
+CLIP|ossi_puskaradio1|211.40|5.96|* Vamos atender a próxima chamada imediatamente, pois parece que já há alguém na linha: *
+CLIP|ossi_puskaradio1|219.32|2.74|* - É Anssi aqui! *
+CLIP|ossi_puskaradio1|222.06|6.75|* - Eu não vou ir dar um soco em você ainda, se você colocar Riitta Rakas de Jorma *
+CLIP|ossi_puskaradio1|228.81|1.77|* Pulkkonen para tocar. *
+CLIP|ossi_puskaradio1|230.58|7.45|* - Sim, e o número de telefone que você pode deixar na minha caixa de correio para amanhã. *
+CLIP|ossi_puskaradio1|238.58|4.86|* - Eu irei aí se ele não estiver lá ! *
+CLIP|ossi_puskaradio1|244.13|6.25|* Estou ficando farto de boatos da Videira por enquanto, então... Que tal eu colocar *
+CLIP|ossi_puskaradio1|250.57|7.49|* Jorma Pulkkonen e companhia para tocar como muitos pediram. *
+CLIP|ossi_puskaradio1|258.49|4.51|* E continuaremos depois disso com outra coisa. *
+
+CLIP|ossi_tietokonepelit1|0.28|5.93|* Agora que os computadores têm muito discutidos recentemente, conversei com meu filho *
+CLIP|ossi_tietokonepelit1|6.21|1.23|* sobre eles ontem. *
+CLIP|ossi_tietokonepelit1|7.44|9.00|* Meu filho está no ensino médio e fica sentado na frente da TV ou do computador o dia todo. *
+CLIP|ossi_tietokonepelit1|17.30|7.73|* Ontem eu perguntei o que ele estava jogando, ele me disse "Toomie" ou algo assim. *
+CLIP|ossi_tietokonepelit1|25.25|3.96|* Então eu olhei como era o tal jogo de moomins*. * (* criaturas criadas pelo *
+CLIP|ossi_tietokonepelit1|29.21|1.79|* ilustrador finlandês Tove Jansson) *
+CLIP|ossi_tietokonepelit1|32.45|7.58|* Não era nenhum jogo de moomins, tinha algum tipo de soldado, como se tivesse em primeira pessoa. *
+CLIP|ossi_tietokonepelit1|40.03|4.06|* Você simplesmente tanto detonava om uma arma que as entranhas voavam. *
+CLIP|ossi_tietokonepelit1|45.16|6.39|* Bem, perguntei ao meu filho se aquele era um jogo adequado para um garoto de quinze anos, *
+CLIP|ossi_tietokonepelit1|51.55|4.84|* como não parecia ser, na minha opinião. *
+CLIP|ossi_tietokonepelit1|56.39|6.15|* Meu filho disse isso: "Eu não me importo". Não é assim para nós, pais, porém. *
+CLIP|ossi_tietokonepelit1|62.54|5.29|* Você precisa ficar de olho e verificar que tipo de jogos as crianças jogam ou que *
+CLIP|ossi_tietokonepelit1|67.83|1.57|* tipo de filmes assistem. *
+CLIP|ossi_tietokonepelit1|69.40|5.52|* Bem... O menino assistiu uma ou duas vezes a um filme destinado a maiores de *
+CLIP|ossi_tietokonepelit1|74.92|5.38|* dezesseis anos e ele não se desviou com isso, não estou dizendo isso, mas, *
+CLIP|ossi_tietokonepelit1|80.30|8.69|* Não é um assunto muito sério, mas me deixou pensando como é que você pode continuar *
+CLIP|ossi_tietokonepelit1|88.99|7.02|* jogando assim o dia todo, mesmo que o tempo lá fora esteja tão bom. *
+CLIP|ossi_tietokonepelit1|96.25|5.21|* Você se plantará em sua cadeira quando ficar sentado por horas a fio, o nariz tocando *
+CLIP|ossi_tietokonepelit1|101.46|1.60|* a tela e assim por diante. *
+CLIP|ossi_tietokonepelit1|103.06|6.04|* Você não poderia brincar com os jogos quando o tempo está pior e estiver chovendo? *
+CLIP|ossi_tietokonepelit1|109.10|7.92|* E sair uma vez, chutar uma bola como eu fazia na juventude. *
+CLIP|ossi_tietokonepelit1|117.02|6.99|* Ou andar de bicicleta, ou subir em árvores, ou cortar lenha. *
+CLIP|ossi_tietokonepelit1|124.01|5.24|* E, sim, bem, sempre há aquele lance dos ciclomotores e tal. *
+CLIP|ossi_tietokonepelit1|129.25|7.12|* Você não faz muito exercício se estiver apenas ajustando seu ciclomotor ou pilotando, mas *
+CLIP|ossi_tietokonepelit1|136.37|6.89|* é muito melhor do que apenas sentar em frente a uma tela e apertar botões. *
+CLIP|ossi_tietokonepelit1|143.26|4.93|* É um esforço completamente inútil na minha opinião. *
+CLIP|ossi_tietokonepelit1|148.19|8.87|* Você aí! Se você estiver jogando algum Nintendo ou um jogo ou algo assim e está ouvindo isso agora, *
+CLIP|ossi_tietokonepelit1|157.06|7.32|* desligue o jogo. Está um bom tempo lá fora, vá lá fora e respire um pouco de ar fresco. *
+CLIP|ossi_tietokonepelit1|164.38|4.93|* Até um pirralho se torna um homem, mas não por apertar um botão. *
+CLIP|ossi_tietokonepelit1|169.31|5.57|* Você também nunca vai conseguir uma mulher se ficar aí se enrolando nesse jogo. É *
+CLIP|ossi_tietokonepelit1|174.88|1.31|* assim que funciona. *
+
+CLIP|ossi_tietokonepelit2|0.44|1.76|* Eu estive pensando sobre a última coisa... *
+CLIP|ossi_tietokonepelit2|3.26|6.04|* Eu também já joguei videogame algum dia, ou bem... *
+CLIP|ossi_tietokonepelit2|10.10|9.62|* Não muitos recentemente, mas tenho que admitir que existem bons jogos disponíveis, *
+CLIP|ossi_tietokonepelit2|19.72|4.58|* você só precisa jogá-los com moderação. *
+CLIP|ossi_tietokonepelit2|25.03|9.13|* Voltando ao passado, em 89 quando meu primo trabalhava em uma gráfica de livros no Alavuo. *
+CLIP|ossi_tietokonepelit2|34.16|6.10|* Eles precisavam de algumas pessoas para trabalhar lá. Passei o quê, três semanas lá? *
+CLIP|ossi_tietokonepelit2|40.26|7.16|* Então a gente tava lá durante o trabalho a gente brincava como eles tinham trazido essa coisa, *
+CLIP|ossi_tietokonepelit2|47.42|5.89|* alguma empresa estava empurrando a digitalização para eles ou algo assim. *
+CLIP|ossi_tietokonepelit2|53.31|5.06|* A tecnologia estava se tornando digital. *
+CLIP|ossi_tietokonepelit2|58.37|3.97|* Mas, tudo o que fizemos com o computador foi jogar Larry*. * (* Leisure Suit Larry, *
+CLIP|ossi_tietokonepelit2|62.34|0.86|* antigo jogo de PC) *
+CLIP|ossi_tietokonepelit2|63.20|7.26|* Era um bom jogo, jogava com meu primo quando tínhamos uma folga do trabalho. *
+CLIP|ossi_tietokonepelit2|70.46|2.64|* Era um jogo tão legal. *
+CLIP|ossi_tietokonepelit2|73.45|7.75|* Era um pouco, uh, como posso dizer, feito para adultos, *
+CLIP|ossi_tietokonepelit2|81.20|6.66|* quando você avança no jogo, você começa a fazer amor, mas como este é um programa *
+CLIP|ossi_tietokonepelit2|87.86|3.45|* familiar, não vou entrar em detalhes aqui. *
+CLIP|ossi_tietokonepelit2|92.16|8.16|* Tinha todo tipo de coisa também, andar de táxi, ir jogar em um cassino, coisas assim. *
+CLIP|ossi_tietokonepelit2|101.07|7.59|* Foi bom que meu primo soubesse inglês um pouco melhor do que eu, então chegamos bem *
+CLIP|ossi_tietokonepelit2|108.66|1.92|* longe no jogo, mas... *
+CLIP|ossi_tietokonepelit2|111.33|10.02|* Droga, tínhamos ainda pouco mais de uma semana de trabalho, mas aquele maldito veio e *
+CLIP|ossi_tietokonepelit2|121.35|3.07|* levou o computador embora. *
+CLIP|ossi_tietokonepelit2|125.24|7.78|* Portanto, não jogamos até o fim, mas devo dizer que Larry é um bom jogo. *
+
+CLIP|Puskaradio2|0.00|3.51|* Nós podemos tomar café, *
+CLIP|Puskaradio2|3.93|3.29|* nos sentar juntos, *
+CLIP|Puskaradio2|7.64|3.25|* comentar as notícias *
+CLIP|Puskaradio2|10.91|6.41|* e ouvir rádiooooooo! *
+CLIP|Puskaradio2|18.24|3.41|* Rádio local Alivieska 91MHz. *
+CLIP|Puskaradio2|24.14|2.02|* De bebês a avôs. Adequada para todos. *
+CLIP|Puskaradio2|29.21|6.86|* Bem vindo novamente para a Videira. Vamos falar sobre coisas novamente. *
+CLIP|Puskaradio2|36.07|10.14|* Você pode nos ligar novamente, o número é o mesmo velho: 241152. *
+CLIP|Puskaradio2|46.21|10.34|* Não se esqueça de incluir o código de área de Pohjanmaa Norte, se você quiser ligar. *
+CLIP|Puskaradio2|56.55|2.47|* - Quem é? *
+CLIP|Puskaradio2|59.02|8.19|* - Masa aqui, eu estava ouvindo sua vinheta e eles cantam tão fora do tom que meus *
+CLIP|Puskaradio2|67.21|5.05|* ouvidos estão sangrando agora, então o que é isso? *
+CLIP|Puskaradio2|72.26|6.34|* - A vinheta é cantada por veteranos de guerra de Alivieska. Então você tem algo a *
+CLIP|Puskaradio2|78.60|2.97|* dizer sobre suas capacidades de canto? *
+CLIP|Puskaradio2|81.57|7.86|* - Oh, veteranos de guerra? Esqueça, então. *
+CLIP|Puskaradio2|91.31|5.12|* Vamos atender o próximo ouvinte. Quem está aí? *
+CLIP|Puskaradio2|96.48|3.56|* - Bem, aqui é a avó de Kosola, alô. *
+CLIP|Puskaradio2|100.04|2.00|* - Alô, alô. *
+CLIP|Puskaradio2|102.04|5.08|* - Queria ligar e dizer que estou com medo. *
+CLIP|Puskaradio2|107.12|2.00|* - Do que você tem medo? *
+CLIP|Puskaradio2|109.12|1.24|* - Dos barulhos. *
+CLIP|Puskaradio2|110.36|1.16|* - Que barulhos? *
+CLIP|Puskaradio2|112.00|2.21|* - Dos barulhos que eu escuto. *
+CLIP|Puskaradio2|114.21|2.31|* - De onde esses barulhos vêm? *
+CLIP|Puskaradio2|116.52|9.67|* - Vem daqueles... jovens que estão andando com seus ciclomotores na cidade o tempo todo. *
+CLIP|Puskaradio2|126.19|2.00|* - Aha... *
+CLIP|Puskaradio2|128.19|5.83|* - Eles fazem barulhos tão altos quando dirigem e aceleram seus ciclomotores. *
+CLIP|Puskaradio2|134.02|7.99|* - Não me atrevo a ir comprar nem café no quiosque, porque tem um grupo grande de *
+CLIP|Puskaradio2|142.01|4.49|* gente lá, é selvagem, completamente selvagem. *
+CLIP|Puskaradio2|147.19|3.38|* - Você já disse alguma coisa a eles sobre isso? *
+CLIP|Puskaradio2|150.57|5.38|* - Você não poderia simplesmente proibir os ciclomotores no centro da cidade e em *
+CLIP|Puskaradio2|155.95|1.48|* outros lugares também? *
+CLIP|Puskaradio2|157.43|7.02|* - Não, você não pode proibi-los, em uma sociedade livre, se eles não estiverem *
+CLIP|Puskaradio2|164.45|2.07|* fazendo nada de errado. *
+CLIP|Puskaradio2|166.52|4.60|* - Eu me lembro de quando era jovem com Terttu. *
+CLIP|Puskaradio2|171.12|5.80|* - Quando os primeiros ciclomotores Pappatunturi foram lançados, nossa, nem olhávamos *
+CLIP|Puskaradio2|176.92|1.17|* para esses caras. *
+CLIP|Puskaradio2|178.09|6.41|* - É tal coisa que faz os jovens crescerem podres, todos eles. *
+CLIP|Puskaradio2|184.50|6.93|* - As meninas se tornam vadias e os meninos se tornam canalhas. *
+CLIP|Puskaradio2|191.43|3.76|* - Você poderia proibir completamente os ciclomotores assim... *
+CLIP|Puskaradio2|195.19|6.00|* - Duvido que isso aconteça. Não há como a lei finlandesa permitir algo assim. *
+CLIP|Puskaradio2|201.19|4.24|* - Os líderes municipais não podem simplesmente derrubar a lei assim. *
+CLIP|Puskaradio2|205.43|3.76|* - Não é assim que funciona. De jeito nenhum. *
+CLIP|Puskaradio2|209.19|3.36|* - Então você não tentou falar com eles? *
+CLIP|Puskaradio2|212.55|9.88|* - Não, é toda noite, toda noite. Muitas vezes durante o dia, provavelmente nem vão à escola. *
+CLIP|Puskaradio2|222.43|3.71|* - Um bando de completos pirralhos. É isso o que são. *
+CLIP|Puskaradio2|226.14|17.07|* - Eu gostaria de mandar um alô para Terttu, para Aili, e também... pra Kerttu, e... Raili. *
+CLIP|Puskaradio2|243.21|6.95|* - E, se Isko estiver ouvindo, um alô para Isko. *
+CLIP|Puskaradio2|250.16|6.84|* - Você provavelmente deve estar sentado em uma mesa bebendo muito café. *
+CLIP|Puskaradio2|257.00|4.31|* - E é claro, para Raimo. *
+CLIP|Puskaradio2|261.31|8.26|* - E agora que o Natal está tão próximo, eu poderia cantar uma canção de Natal aqui. *
+CLIP|Puskaradio2|270.28|23.45|(cantando desafinadamente)
+CLIP|Puskaradio2|295.14|9.17|* Acho que temos algum tipo de falha técnica aqui. A conexão foi cortada repentinamente. Triste. *
+CLIP|Puskaradio2|304.50|9.59|* Acho que isso foi o essencial, vamos atender nossa próxima chamada. - Quem está aí? *
+CLIP|Puskaradio2|314.24|4.91|* = Jorma Marppo aqui, discutindo com nosso grupo de caça aqui em um laavu*. * (* tipo *
+CLIP|Puskaradio2|319.15|1.23|* de cabana temporária) *
+CLIP|Puskaradio2|320.38|11.18|* - Ouvi dizer que caçar veados ou alces ou o que quer que seja com um lançador de *
+CLIP|Puskaradio2|331.56|4.75|* foguetes ou lança-chamas é ilegal. *
+CLIP|Puskaradio2|336.31|5.19|* - Por Satanás, eles decidiram isso em Bruxelas, agora que a Finlândia está na União Européia. *
+CLIP|Puskaradio2|342.50|4.66|* - Droga, eles não podem simplesmente nos dizer o que fazer. *
+CLIP|Puskaradio2|347.48|4.02|* - Então você ia caçar com um lança-chamas e um lançador de foguetes? *
+CLIP|Puskaradio2|351.50|7.90|* - Não, não quero dizer que eu faria algo assim, eu gosto de comer a carne, veja; *
+CLIP|Puskaradio2|359.40|6.74|* - Não adianta nada se o animal estiver carbonizado ou em mil pedacinhos mas, *
+CLIP|Puskaradio2|366.14|5.05|* ainda deveria ser permitido, caso alguém queira caçar com isso. Façam como quiser. *
+CLIP|Puskaradio2|371.19|4.38|* - Não é um pouco extremo caçar com esse tipo de equipamento? *
+CLIP|Puskaradio2|375.57|7.74|* - Eu não diria que é extremo, ou bem, é tão extremo quanto nossa cultura aqui na Finlândia. *
+CLIP|Puskaradio2|383.52|5.98|* - Ninguém em Bruxelas pode dizer o que podemos fazer aqui. *
+CLIP|Puskaradio2|389.50|7.76|* - Se nós quisermos caçar assim, é apenas como a gente quer fazer isso. *
+CLIP|Puskaradio2|397.26|5.88|* - Se algum senhor de Bruxelas quiser proibir isso, dane-se, vamos explodir Bruxelas inteira. *
+CLIP|Puskaradio2|403.14|8.90|* - Nós conversamos e decidimos que, se é assim que vai ser, vamos marchar até lá e explodir tudo. *
+CLIP|Puskaradio2|413.24|8.76|* - Não tenho mais nada a dizer. Eu disse o suficiente para eles pensarem. Até logo. *
+CLIP|Puskaradio2|424.09|3.48|* O que há para acrescentar a isso? *
+CLIP|Puskaradio2|430.12|10.02|* A Videira está aqui. A seguir, um pouco de música. Eu vou pegar um café. *
+
+CLIP|rauskin-juhannushaastattelu|0.12|5.56|* Temos aqui o próprio rapaz de Alavieska sendo entrevistado sobre sua antiga e *
+CLIP|rauskin-juhannushaastattelu|5.68|3.32|* bem-sucedida carreira de cantor, hein Rauski? *
+CLIP|rauskin-juhannushaastattelu|9.00|3.00|* Você teve um show agora há pouco. Como foi? *
+CLIP|rauskin-juhannushaastattelu|12.00|3.00|* O público foi ótimo, a banda estava incrível, e tem muitas mulheres por aqui. *
+CLIP|rauskin-juhannushaastattelu|15.00|10.00|* Então, que banda? Foi uma solução tipo playback dessa vez, né? *
+CLIP|rauskin-juhannushaastattelu|25.00|9.00|* Bom, tinha playback. Mas eu sou um homem ao vivo. Sempre fui. Desde criança, sou um cara do ao vivo. *
+CLIP|rauskin-juhannushaastattelu|34.00|9.00|* E é assim que funciona. Sabe, um artista nasce assim. Ele se apresenta desde criança. *
+CLIP|rauskin-juhannushaastattelu|43.00|7.83|* Desde pequeno, eu sou um cara de palco. Sempre me apresentei, e agora estou aqui me *
+CLIP|rauskin-juhannushaastattelu|50.83|2.17|* apresentando para você. *
+CLIP|rauskin-juhannushaastattelu|53.00|12.00|* Quantos shows hoje? É véspera de São João, né? *
+CLIP|rauskin-juhannushaastattelu|65.00|4.00|* Fiz três shows hoje. O primeiro foi em Suolioinlavalla, o segundo em Pirttikankaalla, e o último aqui no palco de Haikola. *
+CLIP|rauskin-juhannushaastattelu|69.00|10.69|* E o palco de Haikola é muito especial para mim, é da minha terra natal. Nunca pensei *
+CLIP|rauskin-juhannushaastattelu|79.69|3.31|* que isso tudo aconteceria. *
+CLIP|rauskin-juhannushaastattelu|83.00|10.00|* Mas é assim: os talentosos não precisam treinar; eles simplesmente fazem. *
+CLIP|rauskin-juhannushaastattelu|93.00|12.00|* E aqui estou eu. Agora vou beber um pouco e relaxar. *
+CLIP|rauskin-juhannushaastattelu|105.00|10.00|* Parece que seu álbum de estreia está vendendo bem, não é? *
+CLIP|rauskin-juhannushaastattelu|115.00|14.59|* Ah, não venha com essa merda. Nunca vendi nada de mim de graça. Nada de mim foi de *
+CLIP|rauskin-juhannushaastattelu|129.59|6.41|* graça. Então, não me venha com isso. *
+CLIP|rauskin-juhannushaastattelu|136.00|6.00|* Mas estávamos falando das vendas do álbum, não de outra coisa. Ainda bem que esclarecemos isso. *
+CLIP|rauskin-juhannushaastattelu|142.00|5.00|* Enfim, vamos continuar. *
+CLIP|rauskin-juhannushaastattelu|147.00|7.30|* Agora é a agência Tähti Taivas que cuida dos meus shows. O Vellu organiza tudo para *
+CLIP|rauskin-juhannushaastattelu|154.30|3.70|* mim. Ele é um cara incrível, resolve tudo. *
+CLIP|rauskin-juhannushaastattelu|158.00|9.73|* Parece que você tem um show em Nivala no próximo mês. Vai abrir para nomes grandes *
+CLIP|rauskin-juhannushaastattelu|167.73|4.27|* como E-Type, Captain Jack e DJ Bobo. *
+CLIP|rauskin-juhannushaastattelu|172.00|7.00|* Vou tocar com eles. Não sou só um aquecimento, sou músico. *
+CLIP|rauskin-juhannushaastattelu|179.00|3.00|* Ei, eles podem me aquecer. *
+CLIP|rauskin-juhannushaastattelu|182.00|1.00|* O quê? *
+CLIP|rauskin-juhannushaastattelu|183.00|1.00|* É isso aí. *
+CLIP|rauskin-juhannushaastattelu|184.00|3.00|* Veja só. *
+CLIP|rauskin-juhannushaastattelu|187.00|9.00|* E todos podem vir, principalmente as garotas jovens. Entrem de graça com top curto. *
+CLIP|rauskin-juhannushaastattelu|196.00|5.00|* Passe especial do Rauski. Apareçam lá. *
+CLIP|rauskin-juhannushaastattelu|201.00|6.00|* Qual é seu próximo objetivo? *
+CLIP|rauskin-juhannushaastattelu|207.00|4.00|* Cem faíscas. *
+CLIP|rauskin-juhannushaastattelu|211.00|5.00|* Quero dizer, como próximos lugares para shows, o que vem depois de Nivala? *
+CLIP|rauskin-juhannushaastattelu|216.00|9.00|* Cem faíscas. Pode ser algo mais profundo, sabe? Cem faíscas. *
+CLIP|rauskin-juhannushaastattelu|225.00|10.00|* Cada palavra de uma música é uma faísca. E eu tenho músicas com mais de cem palavras. *
+CLIP|rauskin-juhannushaastattelu|235.00|4.00|* Cem faíscas é quando o coração de uma mulher começa a amolecer. *
+CLIP|rauskin-juhannushaastattelu|239.00|15.00|* 98 não é suficiente. 99 também não. Cem faíscas. *
+CLIP|rauskin-juhannushaastattelu|254.00|6.00|* E depois das cem faíscas... *
+CLIP|rauskin-juhannushaastattelu|260.00|3.00|* Você é um rei, um herói. *
+CLIP|rauskin-juhannushaastattelu|263.00|4.00|* Um herói. Eu tenho o poder. *
+CLIP|rauskin-juhannushaastattelu|267.00|4.00|* Sopre a chama. O frio sumiu. *
+CLIP|rauskin-juhannushaastattelu|271.00|8.00|* E aí, o que é um número importante na vida? *
+CLIP|rauskin-juhannushaastattelu|279.00|9.00|* Qual? *
+CLIP|rauskin-juhannushaastattelu|288.00|3.00|* Adivinha um número. *
+CLIP|rauskin-juhannushaastattelu|291.00|2.00|* Cem, talvez. *
+CLIP|rauskin-juhannushaastattelu|293.00|2.00|* É um bom número. *
+CLIP|rauskin-juhannushaastattelu|295.00|3.00|* Mas você precisa colocar mais um zero. *
+CLIP|rauskin-juhannushaastattelu|298.00|2.00|* Mil. *
+CLIP|rauskin-juhannushaastattelu|300.00|2.00|* Mil. *
+CLIP|rauskin-juhannushaastattelu|302.00|1.00|* Mil mulheres. *
+CLIP|rauskin-juhannushaastattelu|303.00|2.00|* Esse é o número. *
+CLIP|rauskin-juhannushaastattelu|305.00|2.00|* E estou quase lá. *
+CLIP|rauskin-juhannushaastattelu|307.00|3.00|* É um zero atrás do outro. *
+CLIP|rauskin-juhannushaastattelu|310.00|4.00|* Você pensa que os zeros não importam. *
+CLIP|rauskin-juhannushaastattelu|314.00|2.00|* Mas o primeiro faz diferença. *
+CLIP|rauskin-juhannushaastattelu|316.00|3.00|* E é isso que importa. *
+CLIP|rauskin-juhannushaastattelu|319.00|4.00|* Tenho um novo álbum chegando. *
+CLIP|rauskin-juhannushaastattelu|323.00|4.00|* Chama-se "Cem Faíscas". *
+CLIP|rauskin-juhannushaastattelu|327.00|6.00|* Fala sobre o meu amor por vocês, mulheres. *
+CLIP|rauskin-juhannushaastattelu|333.00|3.00|* Vocês precisam ouvir. *
+CLIP|rauskin-juhannushaastattelu|336.00|3.00|* Precisamos encerrar agora. *
+CLIP|rauskin-juhannushaastattelu|340.00|4.00|* O que você quer dizer para os ouvintes da rádio local de Alavieska? *
+CLIP|rauskin-juhannushaastattelu|345.00|1.00|* Digo o seguinte: *
+CLIP|rauskin-juhannushaastattelu|347.00|1.00|* Tuiskula, dia 15. *
+CLIP|rauskin-juhannushaastattelu|349.00|3.00|* Não percam. *
+CLIP|rauskin-juhannushaastattelu|353.00|2.00|* Quer dizer, 15/07. *
+CLIP|rauskin-juhannushaastattelu|356.00|1.00|* Que mês é agora? *
+CLIP|rauskin-juhannushaastattelu|358.00|4.00|* Junho, mas o show em Tuiskula é no próximo mês, julho. *
+CLIP|rauskin-juhannushaastattelu|363.00|2.00|* Sim, 15/07. *
+CLIP|rauskin-juhannushaastattelu|366.00|2.00|* É isso mesmo. *
+CLIP|rauskin-juhannushaastattelu|372.00|3.00|* E lembrem-se de trazer o coração. *
+CLIP|rauskin-juhannushaastattelu|376.00|3.00|* Vocês estão no meu. *
+CLIP|rauskin-juhannushaastattelu|380.00|3.00|* E aceitem minha faísca. *
+CLIP|rauskin-juhannushaastattelu|383.00|3.00|* Deixem-na queimar. *
+CLIP|rauskin-juhannushaastattelu|387.00|3.00|* Porque cem faíscas... *
+CLIP|rauskin-juhannushaastattelu|391.00|2.00|* É assim que será. *
+CLIP|rauskin-juhannushaastattelu|395.00|3.00|* O que houve com o palco branco? Não cantaram nada. *
+CLIP|rauskin-juhannushaastattelu|399.00|2.00|* Esse São João foi uma porcaria. *
+CLIP|rauskin-juhannushaastattelu|402.00|1.00|* Todos uns idiotas! *
+CLIP|rauskin-juhannushaastattelu|404.00|2.00|* Sumam daqui! *

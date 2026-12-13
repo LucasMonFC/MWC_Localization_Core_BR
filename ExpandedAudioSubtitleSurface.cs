@@ -16,7 +16,7 @@ namespace MSC_Localization_Core
         private const string SubtitlePath = "GUI/Indicators/Subtitles";
         private const string SubtitleShadowName = "Shadow";
         private const float AudioRewindTolerance = 0.25f;
-        private const float MaxOverheadDistance = 7f;
+        private const float MaxSubtitleDistance = 7f;
         private const float MinimumAudibleSourceVolume = 0.01f;
         private const float OverheadCharacterSize = 0.0125f;
         private const int OverheadFontSize = 48;
@@ -32,6 +32,7 @@ namespace MSC_Localization_Core
         private sealed class OverheadTrack
         {
             public AudioSource Source;
+            public AudioClip Clip;
             public List<SubtitleSegment> Segments;
             public int NextSegmentIndex;
             public float LastAudioTime = -1f;
@@ -50,6 +51,7 @@ namespace MSC_Localization_Core
         private readonly Dictionary<string, List<SubtitleSegment>> objectSubtitles =
             new Dictionary<string, List<SubtitleSegment>>(StringComparer.OrdinalIgnoreCase);
         private readonly HashSet<string> objectPathNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        private readonly HashSet<string> dynamicSourcePaths = new HashSet<string>(StringComparer.Ordinal);
         private readonly HashSet<string> overheadClipTargets = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         private readonly HashSet<string> overheadObjectTargets = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         // Only MasterAudio owns the state of a variation. Unknown or externally
@@ -59,6 +61,7 @@ namespace MSC_Localization_Core
             public AudioSource Source;
             public SoundGroupVariation Variation;
             public int Priority;
+            public bool Dynamic;
         }
 
         private sealed class VoiceGroup
@@ -77,9 +80,12 @@ namespace MSC_Localization_Core
         private int lastListenerScanFrame = -1;
 
         private string assetsFolder;
+        private TextMeshTranslator translator;
         private TextMesh subtitleMesh;
         private TextMesh shadowMesh;
         private AudioSource currentSource;
+        private AudioClip currentClip;
+        private bool currentSourceIsDynamic;
         private List<SubtitleSegment> currentSegments;
         private int nextSegmentIndex;
         private float lastAudioTime = -1f;
@@ -101,6 +107,7 @@ namespace MSC_Localization_Core
         public void Initialize(TranslationContext ctx)
         {
             assetsFolder = ctx != null ? ctx.AssetsFolder : null;
+            translator = ctx != null ? ctx.Translator : null;
             ClearTranslations();
             warnedMissingFile = false;
             warnedMissingHud = false;
@@ -128,7 +135,8 @@ namespace MSC_Localization_Core
 
         public int MonitorTick(float deltaTime)
         {
-            if (currentSource != null && !IsSourceAudibleToPlayer(currentSource))
+            if (currentSegments != null && (currentSource == null ||
+                currentSource.clip != currentClip || !IsSourceAudibleToPlayer(currentSource)))
                 StopCurrentTrack();
 
             UpdateTracks();
@@ -180,6 +188,7 @@ namespace MSC_Localization_Core
             clipSubtitles.Clear();
             objectSubtitles.Clear();
             objectPathNames.Clear();
+            dynamicSourcePaths.Clear();
             overheadClipTargets.Clear();
             overheadObjectTargets.Clear();
             subtitleDataLoaded = false;
@@ -212,6 +221,14 @@ namespace MSC_Localization_Core
 
                 if (line.TrimStart().StartsWith("#", StringComparison.Ordinal))
                     continue;
+
+                if (line.StartsWith("DYNAMIC|", StringComparison.Ordinal))
+                {
+                    string sourcePath = line.Substring("DYNAMIC|".Length).Trim();
+                    if (sourcePath.Length > 0)
+                        dynamicSourcePaths.Add(sourcePath);
+                    continue;
+                }
 
                 if (line.StartsWith("OVERHEAD|", StringComparison.Ordinal))
                 {
@@ -315,6 +332,10 @@ namespace MSC_Localization_Core
                 Transform shadow = subtitleObject.transform.Find(SubtitleShadowName);
                 if (shadow != null)
                     shadowMesh = shadow.GetComponent<TextMesh>();
+
+                // The scene pass skips empty TextMeshes. Bind the font before the first caption.
+                translator?.ApplyFontOnly(subtitleMesh, SubtitlePath);
+                translator?.ApplyFontOnly(shadowMesh, SubtitlePath + "/" + SubtitleShadowName);
             }
 
             if (subtitleMesh == null && !warnedMissingHud)
@@ -340,9 +361,17 @@ namespace MSC_Localization_Core
             for (int i = 0; i < sources.Length; i++)
             {
                 AudioSource source = sources[i];
-                if (source == null || !TryResolveScript(source, out _)) continue;
+                if (source == null) continue;
+                bool dynamicSource = dynamicSourcePaths.Count > 0 &&
+                    dynamicSourcePaths.Contains(LocalizationUtils.GetGameObjectPath(source.gameObject));
+                if (!dynamicSource && !TryResolveScript(source, out _)) continue;
 
-                var voice = new Voice { Source = source, Priority = count++ };
+                var voice = new Voice { Source = source, Priority = count++, Dynamic = dynamicSource };
+                if (dynamicSource)
+                {
+                    directSources.Add(voice);
+                    continue;
+                }
                 var variation = source.GetComponent<SoundGroupVariation>();
                 var owner = variation != null && variation.VarAudio == source && !source.playOnAwake
                     ? variation.ParentGroup : null;
@@ -375,7 +404,8 @@ namespace MSC_Localization_Core
             {
                 Voice voice = directSources[i];
                 if (voice.Source == null) directSources.RemoveAt(i);
-                else if (IsSourcePlayingAudibly(voice.Source)) AddPlaying(voice);
+                else if (IsSourcePlayingAudibly(voice.Source) && TryResolveScript(voice.Source, out _))
+                    AddPlaying(voice);
             }
 
             float fraction = Math.Min(1f, Time.unscaledDeltaTime * 10f);
@@ -426,8 +456,14 @@ namespace MSC_Localization_Core
         private void AddPlaying(Voice voice)
         {
             int at = playing.Count;
-            while (at > 0 && playing[at - 1].Priority > voice.Priority) at--;
+            while (at > 0 && ComesBefore(voice, playing[at - 1])) at--;
             playing.Insert(at, voice);
+        }
+
+        private static bool ComesBefore(Voice candidate, Voice other)
+        {
+            return candidate.Dynamic == other.Dynamic
+                ? candidate.Priority < other.Priority : !candidate.Dynamic;
         }
 
         private void RefreshAudioListeners()
@@ -465,25 +501,19 @@ namespace MSC_Localization_Core
 
         private bool IsSourceInRange(AudioSource source)
         {
-            // Respect the AudioSource's own 3D attenuation range for other local audio.
-            if (source.spatialBlend > 0.01f)
-            {
-                float nearestDistance = GetNearestListenerDistance(source.transform.position);
-                if (float.IsPositiveInfinity(nearestDistance))
-                    return false;
-                return source.maxDistance <= 0f || nearestDistance <= source.maxDistance;
-            }
+            if (source.spatialBlend <= 0.01f) return true;
 
-            return true;
-        }
+            // Some 3D clips carry far beyond conversation distance.
+            float range = source.maxDistance;
+            if (range <= 0f || range > MaxSubtitleDistance)
+                range = MaxSubtitleDistance;
+            float rangeSquared = range * range;
+            Vector3 sourcePosition = source.transform.position;
 
-        private float GetNearestListenerDistance(Vector3 sourcePosition)
-        {
             // Multiple 3D sources can ask for a listener in the same frame.
             if (activeListeners.Count == 0 && lastListenerScanFrame != Time.frameCount)
                 RefreshAudioListeners();
 
-            float nearest = float.PositiveInfinity;
             for (int i = activeListeners.Count - 1; i >= 0; i--)
             {
                 AudioListener listener = activeListeners[i];
@@ -494,12 +524,11 @@ namespace MSC_Localization_Core
                     continue;
                 }
 
-                float distance = Vector3.Distance(sourcePosition, listener.transform.position);
-                if (distance < nearest)
-                    nearest = distance;
+                if ((sourcePosition - listener.transform.position).sqrMagnitude <= rangeSquared)
+                    return true;
             }
 
-            return nearest;
+            return false;
         }
 
         private bool IsOverheadSource(AudioSource source)
@@ -585,6 +614,8 @@ namespace MSC_Localization_Core
         {
             HideCurrentCaption();
             currentSource = null;
+            currentClip = null;
+            currentSourceIsDynamic = false;
             currentSegments = null;
             nextSegmentIndex = 0;
             lastAudioTime = -1f;
@@ -593,12 +624,13 @@ namespace MSC_Localization_Core
         private void UpdateTracks()
         {
             bool hasOverhead = overheadClipTargets.Count != 0 || overheadObjectTargets.Count != 0;
-            if (!hasOverhead && currentSource != null) return;
+            if (!hasOverhead && currentSource != null && !currentSourceIsDynamic) return;
 
             for (int i = overheadTracks.Count - 1; i >= 0; i--)
             {
                 OverheadTrack track = overheadTracks[i];
-                if (!IsSourceAudibleToPlayer(track.Source))
+                if (track.Source == null || track.Source.clip != track.Clip ||
+                    !IsSourceAudibleToPlayer(track.Source))
                 {
                     DestroyOverheadLabel(track);
                     overheadTracks.RemoveAt(i);
@@ -608,19 +640,24 @@ namespace MSC_Localization_Core
             CollectPlayingSources();
             for (int i = 0; i < playing.Count; i++)
             {
-                AudioSource source = playing[i].Source;
+                Voice voice = playing[i];
+                AudioSource source = voice.Source;
                 bool overhead = hasOverhead && IsOverheadSource(source);
-                if (overhead ? FindOverheadTrack(source) != null : currentSource != null || !IsSourceInRange(source))
+                bool hudBusy = currentSource != null && (!currentSourceIsDynamic || voice.Dynamic);
+                if (overhead ? FindOverheadTrack(source) != null : hudBusy || !IsSourceInRange(source))
                     continue;
 
                 if (!TryResolveScript(source, out var script) || script.Count == 0) continue;
                 if (overhead)
                 {
-                    overheadTracks.Add(new OverheadTrack { Source = source, Segments = script });
+                    overheadTracks.Add(new OverheadTrack { Source = source, Clip = source.clip, Segments = script });
                     continue;
                 }
 
+                StopCurrentTrack();
                 currentSource = source;
+                currentClip = source.clip;
+                currentSourceIsDynamic = voice.Dynamic;
                 currentSegments = script;
                 nextSegmentIndex = 0;
                 lastAudioTime = -1f;
@@ -686,7 +723,7 @@ namespace MSC_Localization_Core
         {
             Vector3 sourcePosition = track.Source.transform.position;
             float distance = camera == null ? float.PositiveInfinity : Vector3.Distance(camera.transform.position, sourcePosition);
-            if (distance > MaxOverheadDistance)
+            if (distance > MaxSubtitleDistance)
             {
                 if (track.Renderer != null && track.Renderer.enabled) HideOverheadLabel(track);
                 return;
