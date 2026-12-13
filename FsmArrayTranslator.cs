@@ -52,9 +52,10 @@ namespace MWC_Localization_Core
         {
             sharedTranslations = ctx.Translations;
             teletextFilePath = Path.Combine(ctx.AssetsFolder, "translate_teletext.txt");
-            LoadTeletextTranslations(teletextFilePath);
+            var lines = TranslationFileParser.ReadLines(teletextFilePath);
+            LoadTeletextLines(lines);
             // Teletext file also carries placeholder FSM patterns shared across the dictionary.
-            sharedTranslations.LoadPatternsFromFile(teletextFilePath);
+            sharedTranslations.LoadPatterns(teletextFilePath, lines);
         }
 
         public int InitialPass()
@@ -80,8 +81,13 @@ namespace MWC_Localization_Core
 
         public void LoadTeletextTranslations(string filePath)
         {
-            TranslationFileParser.ParseCategoryBasedFile(
-                filePath,
+            LoadTeletextLines(TranslationFileParser.ReadLines(filePath));
+        }
+
+        private void LoadTeletextLines(string[] lines)
+        {
+            TranslationFileParser.ParseCategoryLines(
+                lines,
                 out Dictionary<string, Dictionary<string, string>> loadedCategoryTranslations);
 
             // Flatten category sections into a single per-entry dict. Categories survive in the

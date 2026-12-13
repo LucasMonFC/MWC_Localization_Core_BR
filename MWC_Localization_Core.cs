@@ -19,7 +19,7 @@ namespace MWC_Localization_Core
         public override string ID => "MWC_Localization_Core_BR";
         public override string Name => "MWC_Localization_Core";
         public override string Author => "potatosalad775&LucasMonOficial";
-        public override string Version => "1.6.5";
+        public override string Version => "1.6.6";
         public override string Description => "Núcleo de localização multilíngue para My Winter Car";
         public override Game SupportedGames => Game.MyWinterCar;
 
@@ -218,7 +218,7 @@ namespace MWC_Localization_Core
         {
             UpdateReloadKeyDisplay();
 
-            if (!hasLoadedTranslations)
+            if (!hasLoadedTranslations || isReloading)
                 return;
 
             if (reloadKey != null && reloadKey.GetKeybindDown())
@@ -260,8 +260,7 @@ namespace MWC_Localization_Core
                 CoreConsole.Print($"[{Name}] Cena alterada para '{sceneName}' - caches limpos");
             }
 
-            // Initial translation pass for the current scene (covers hot reloads where
-            // OnMenuLoad / PostLoad already fired but the scene was reset).
+            // Run the early pass once per scene. F8 owns its own pass while reloading.
             if (sceneName == "MainMenu" && ShouldTranslateScene("MainMenu"))
             {
                 CoreConsole.Print($"[{Name}] Traduzindo Menu Principal...");
@@ -406,18 +405,19 @@ namespace MWC_Localization_Core
             foreach (string fileName in MainTranslationFiles)
             {
                 string path = Path.Combine(assets, fileName);
-                if (!File.Exists(path))
+                var lines = TranslationFileParser.ReadLines(path);
+                if (lines == null)
                 {
                     CoreConsole.Warning($"[{Name}] Arquivo de tradução não encontrado: {path}");
                     continue;
                 }
 
-                Dictionary<string, string> loaded = TranslationFileParser.ParseKeyValueFile(
-                    path,
+                Dictionary<string, string> loaded = TranslationFileParser.ParseKeyValueLines(
+                    lines,
                     normalizeKeys: true,
                     overwriteExisting: true);
                 translations.AddAll(loaded);
-                translations.LoadPatternsFromFile(path);
+                translations.LoadPatterns(path, lines);
 
                 hasLoadedTranslations = true;
                 CoreConsole.Print($"[{Name}] Carregou {loaded.Count} traduções de {fileName} ({translations.Count} no total)");
@@ -516,6 +516,8 @@ namespace MWC_Localization_Core
         private IEnumerator ReloadTranslationsRoutine()
         {
             isReloading = true;
+            int reloadLevel = Application.loadedLevel;
+            string reloadScene = Application.loadedLevelName;
             int reappliedCount = 0;
             ProgressBarMode progressMode = BeginProgress("MWC Localization Core", 7, "Recarregando traduções...");
             try
@@ -525,6 +527,8 @@ namespace MWC_Localization_Core
 
                 UpdateProgress(progressMode, 1, "Limpando caches...");
                 yield return null;
+
+                if (Application.loadedLevel != reloadLevel) yield break;
 
                 // Drop translation data
                 if (lateUpdateHandler != null) lateUpdateHandler.ClearCache();
@@ -546,21 +550,21 @@ namespace MWC_Localization_Core
                         surfaces[i].Reset();
                 }
 
+                // Keep the data replacement atomic. A scene change must never see
+                // cleared dictionaries or partially initialized surfaces.
                 UpdateProgress(progressMode, 2, "Recarregando configuração e fontes...");
-                yield return null;
 
                 // Reload config + fonts + main translation files
                 config.LoadConfig(Path.Combine(ModLoader.GetModAssetsFolder(this), "config.txt"));
                 customFonts.Clear();
                 LoadCustomFonts();
+                translator.RebuildFontNameLookup();
 
                 UpdateProgress(progressMode, 3, "Recarregando arquivos de tradução...");
-                yield return null;
                 LoadAllMainTranslationFiles();
                 LoadMagazineFormatTranslations();
 
-                UpdateProgress(progressMode, 4, "Reinicializando superficies...");
-                yield return null;
+                UpdateProgress(progressMode, 4, "Reinicializando superfícies...");
 
                 // Re-init surfaces (each loads its own translation files in Initialize)
                 if (surfaces != null)
@@ -572,41 +576,50 @@ namespace MWC_Localization_Core
                 translatedScenes.Clear();
                 lastLevel = int.MinValue;
 
-                UpdateProgress(progressMode, 5, "Reaplicando fontes...");
+                UpdateProgress(progressMode, 5, "Reaplicando traduções e fontes...");
                 yield return null;
+                if (Application.loadedLevel != reloadLevel) yield break;
 
-                // Reapply fonts to existing TextMeshes (re-translate happens via the per-scene initial pass)
                 TextMesh[] allTextMeshes = LocalizationUtils.GetAllTextMeshesIncludingInactive();
-                const int fontReapplyBatchSize = 64;
+                const int batchSize = 64;
+                bool translate = reloadScene == "MainMenu" || reloadScene == "GAME" || reloadScene == "Intro";
                 for (int i = 0; i < allTextMeshes.Length; i++)
                 {
-                    TextMesh tm = allTextMeshes[i];
-                    if (tm == null || string.IsNullOrEmpty(tm.text))
-                        continue;
-
-                    string path = LocalizationUtils.GetGameObjectPath(tm.gameObject);
-                    translator.ApplyCustomFont(tm, path);
-                    reappliedCount++;
-
-                    if (i > 0 && i % fontReapplyBatchSize == 0)
+                    if (i > 0 && i % batchSize == 0)
                     {
-                        UpdateProgress(progressMode, 5, "Reaplicando fontes... " + i + "/" + allTextMeshes.Length);
+                        UpdateProgress(progressMode, 5, "Reaplicando traduções e fontes... " + i + "/" + allTextMeshes.Length);
                         yield return null;
+                        if (Application.loadedLevel != reloadLevel) yield break;
                     }
+
+                    TextMesh tm = allTextMeshes[i];
+                    if (tm == null) continue;
+                    string path = LocalizationUtils.GetGameObjectPath(tm.gameObject);
+                    // Translated meshes already receive their mapped font. Reapply
+                    // fonts to the remaining labels too, including forced-font paths.
+                    if (!translate || !translator.TranslateAndApplyFont(tm, path))
+                    {
+                        if (string.IsNullOrEmpty(tm.text) && !LocalizationConfig.IsForcedFontPath(path))
+                            continue;
+                        translator.ApplyCustomFont(tm, path);
+                    }
+                    reappliedCount++;
                 }
 
                 UpdateProgress(progressMode, 6, "Executando passes iniciais...");
                 yield return null;
+                if (Application.loadedLevel != reloadLevel || Application.loadedLevelName != reloadScene)
+                    yield break;
 
-                // Force initial passes for the current scene if applicable
-                string sceneName = Application.loadedLevelName;
-                if (sceneName == "MainMenu" || sceneName == "GAME")
+                currentScene = reloadScene;
+                lastLevel = reloadLevel;
+                MarkSceneTranslated(reloadScene);
+                if (reloadScene == "MainMenu" || reloadScene == "GAME")
                 {
-                    currentScene = sceneName;
-                    MarkSceneTranslated(sceneName);
+                    audioRefreshPending = false;
                     RunSurfaceInitialPasses("Recarregar ");
-                    config.ApplyGameObjectAdjustments();
                 }
+                if (translate) config.ApplyGameObjectAdjustments();
 
                 // Restart LateUpdate driver with the new surface list (instance hasn't changed but its tick state has)
                 if (lateUpdateHandler != null)
@@ -623,7 +636,9 @@ namespace MWC_Localization_Core
             {
                 CloseProgress(progressMode);
                 isReloading = false;
-                if (audioRefreshPending) RefreshAudioSubtitles();
+                if (audioRefreshPending && Application.loadedLevel == reloadLevel)
+                    RefreshAudioSubtitles();
+                audioRefreshPending = false;
 
                 if (reloadHandlerObject != null)
                 {

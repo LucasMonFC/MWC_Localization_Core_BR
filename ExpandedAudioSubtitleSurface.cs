@@ -52,7 +52,25 @@ namespace MWC_Localization_Core
             new Dictionary<string, List<SubtitleSegment>>(StringComparer.OrdinalIgnoreCase);
         private readonly HashSet<string> overheadClipTargets = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         private readonly HashSet<string> overheadObjectTargets = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        private readonly List<AudioSource> relevantSources = new List<AudioSource>();
+        // Only MasterAudio owns the state of a variation. Unknown or externally
+        // played sources stay on the direct path, even when their group is idle.
+        private sealed class Voice
+        {
+            public AudioSource Source;
+            public SoundGroupVariation Variation;
+            public int Priority;
+        }
+
+        private sealed class VoiceGroup
+        {
+            public MasterAudioGroup Group;
+            public readonly List<Voice> Voices = new List<Voice>();
+            public int NextProbe;
+        }
+
+        private readonly List<VoiceGroup> groups = new List<VoiceGroup>();
+        private readonly List<Voice> directSources = new List<Voice>();
+        private readonly List<Voice> playing = new List<Voice>();
         private readonly List<AudioListener> activeListeners = new List<AudioListener>();
         private readonly List<OverheadTrack> overheadTracks = new List<OverheadTrack>();
         private readonly Func<bool> isEnabled;
@@ -78,7 +96,7 @@ namespace MWC_Localization_Core
 
         public string Name { get { return "ExpandedAudioSubtitleSurface"; } }
         public SurfaceCadence Cadence { get { return SurfaceCadence.PerFrame; } }
-        public bool IsComplete { get { return relevantSources.Count == 0; } }
+        public bool IsComplete { get { return groups.Count == 0 && directSources.Count == 0; } }
 
         public void Initialize(TranslationContext ctx)
         {
@@ -148,7 +166,7 @@ namespace MWC_Localization_Core
         public void Reset()
         {
             StopCurrentTrack();
-            relevantSources.Clear();
+            ClearSourceIndex();
             activeListeners.Clear();
             lastListenerScanFrame = -1;
             ClearOverheadTracks();
@@ -299,19 +317,110 @@ namespace MWC_Localization_Core
             }
         }
 
+        private void ClearSourceIndex()
+        {
+            groups.Clear();
+            directSources.Clear();
+            playing.Clear();
+        }
+
         private void ScanAudioSources()
         {
-            relevantSources.Clear();
+            ClearSourceIndex();
+            var byGroup = new Dictionary<MasterAudioGroup, VoiceGroup>();
             AudioSource[] sources = Resources.FindObjectsOfTypeAll<AudioSource>();
+            int count = 0;
             for (int i = 0; i < sources.Length; i++)
             {
                 AudioSource source = sources[i];
-                List<SubtitleSegment> ignored;
-                if (source != null && TryResolveScript(source, out ignored))
-                    relevantSources.Add(source);
+                if (source == null || !TryResolveScript(source, out _)) continue;
+
+                var voice = new Voice { Source = source, Priority = count++ };
+                var variation = source.GetComponent<SoundGroupVariation>();
+                var owner = variation != null && variation.VarAudio == source && !source.playOnAwake
+                    ? variation.ParentGroup : null;
+                if (owner == null || (source.isPlaying && !variation.IsPlaying))
+                {
+                    directSources.Add(voice);
+                    continue;
+                }
+
+                if (!byGroup.TryGetValue(owner, out var group))
+                {
+                    group = new VoiceGroup { Group = owner };
+                    groups.Add(group);
+                    byGroup.Add(owner, group);
+                }
+                voice.Variation = variation;
+                group.Voices.Add(voice);
             }
 
-            CoreConsole.Print("[ExpandedAudioSubtitleSurface] Fontes de áudio monitoradas: " + relevantSources.Count);
+            CoreConsole.Print("[ExpandedAudioSubtitleSurface] Fontes de áudio monitoradas: " + count);
+        }
+
+        // External scripts can call AudioSource.Play without notifying MasterAudio.
+        // Spread a compatibility sweep over ~100 ms, then promote any bypassed
+        // source to per-frame polling. Normal MasterAudio playback never waits.
+        private void CollectPlayingSources()
+        {
+            playing.Clear();
+            for (int i = directSources.Count - 1; i >= 0; i--)
+            {
+                Voice voice = directSources[i];
+                if (voice.Source == null) directSources.RemoveAt(i);
+                else if (IsSourcePlayingAudibly(voice.Source)) AddPlaying(voice);
+            }
+
+            float fraction = Math.Min(1f, Time.unscaledDeltaTime * 10f);
+            for (int i = groups.Count - 1; i >= 0; i--)
+            {
+                VoiceGroup group = groups[i];
+                var voices = group.Voices;
+                bool missing = group.Group == null;
+                bool active = !missing && group.Group.ActiveVoices > 0;
+                int probes = missing ? voices.Count : Math.Max(1, (int)Math.Ceiling(voices.Count * fraction));
+                for (int j = 0; j < probes && voices.Count > 0; j++)
+                {
+                    if (group.NextProbe >= voices.Count) group.NextProbe = 0;
+                    Voice voice = voices[group.NextProbe];
+                    if (voice.Source == null)
+                    {
+                        voices.RemoveAt(group.NextProbe);
+                        continue;
+                    }
+                    if (missing || voice.Variation == null
+                        || ((!active || !voice.Variation.IsPlaying) && voice.Source.isPlaying))
+                    {
+                        voices.RemoveAt(group.NextProbe);
+                        directSources.Add(voice);
+                        if (IsSourcePlayingAudibly(voice.Source)) AddPlaying(voice);
+                        continue;
+                    }
+                    group.NextProbe++;
+                }
+
+                if (voices.Count == 0)
+                {
+                    groups.RemoveAt(i);
+                    continue;
+                }
+                if (!active) continue;
+                for (int j = 0; j < voices.Count; j++)
+                {
+                    Voice voice = voices[j];
+                    if (voice.Variation.IsPlaying && IsSourcePlayingAudibly(voice.Source))
+                        AddPlaying(voice);
+                }
+            }
+        }
+
+        // Only audible candidates need ordering. Preserve Resources order even
+        // when several groups start or swap voices during the same frame.
+        private void AddPlaying(Voice voice)
+        {
+            int at = playing.Count;
+            while (at > 0 && playing[at - 1].Priority > voice.Priority) at--;
+            playing.Insert(at, voice);
         }
 
         private void RefreshAudioListeners()
@@ -488,17 +597,10 @@ namespace MWC_Localization_Core
                 }
             }
 
-            // Discover overhead and HUD tracks together, preserving source priority.
-            for (int i = 0; i < relevantSources.Count; i++)
+            CollectPlayingSources();
+            for (int i = 0; i < playing.Count; i++)
             {
-                AudioSource source = relevantSources[i];
-                if (source == null)
-                {
-                    relevantSources.RemoveAt(i--);
-                    continue;
-                }
-                if (!IsSourcePlayingAudibly(source)) continue;
-
+                AudioSource source = playing[i].Source;
                 bool overhead = hasOverhead && IsOverheadSource(source);
                 if (overhead ? FindOverheadTrack(source) != null : currentSource != null || !IsSourceInRange(source))
                     continue;
