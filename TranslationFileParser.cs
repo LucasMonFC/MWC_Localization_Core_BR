@@ -11,21 +11,36 @@ namespace MWC_Localization_Core
     /// </summary>
     public static class TranslationFileParser
     {
+        internal static string[] ReadLines(string filePath)
+        {
+            if (string.IsNullOrEmpty(filePath) || !File.Exists(filePath)) return null;
+            try
+            {
+                return File.ReadAllLines(filePath, Encoding.UTF8);
+            }
+            catch (Exception ex)
+            {
+                CoreConsole.Error($"[TranslationFileParser] Failed to read {filePath}: {ex.Message}");
+                return null;
+            }
+        }
+
         /// <summary>
         /// Parse KEY=VALUE translation file (simple format)
         /// Supports escaped equals (\=) and preserves intentional spacing
         /// </summary>
         public static Dictionary<string, string> ParseKeyValueFile(string filePath, bool normalizeKeys = true, bool overwriteExisting = false)
         {
-            var result = new Dictionary<string, string>();
+            return ParseKeyValueLines(ReadLines(filePath), normalizeKeys, overwriteExisting);
+        }
 
-            if (string.IsNullOrEmpty(filePath) || !File.Exists(filePath))
-                return result;
+        internal static Dictionary<string, string> ParseKeyValueLines(string[] lines, bool normalizeKeys, bool overwriteExisting)
+        {
+            var result = new Dictionary<string, string>();
+            if (lines == null) return result;
 
             try
             {
-                string[] lines = File.ReadAllLines(filePath, Encoding.UTF8);
-
                 foreach (string line in lines)
                 {
                     if (string.IsNullOrEmpty(line) || line.TrimStart().StartsWith("#"))
@@ -128,18 +143,20 @@ namespace MWC_Localization_Core
             string filePath,
             out Dictionary<string, Dictionary<string, string>> categoryTranslations)
         {
-            categoryTranslations = new Dictionary<string, Dictionary<string, string>>();
+            ParseCategoryLines(ReadLines(filePath), out categoryTranslations);
+        }
 
-            if (string.IsNullOrEmpty(filePath) || !File.Exists(filePath))
-                return;
+        internal static void ParseCategoryLines(string[] lines,
+            out Dictionary<string, Dictionary<string, string>> categoryTranslations)
+        {
+            categoryTranslations = new Dictionary<string, Dictionary<string, string>>();
+            if (lines == null) return;
 
             try
             {
                 string currentCategory = null;
                 Dictionary<string, string> currentDict = null;
                 int loadedCount = 0;
-
-                string[] lines = File.ReadAllLines(filePath, Encoding.UTF8);
 
                 List<string> keyLines = new List<string>();
                 List<string> valueLines = new List<string>();

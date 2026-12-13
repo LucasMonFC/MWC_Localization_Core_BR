@@ -152,14 +152,9 @@ namespace MWC_Localization_Core
             if (!hasLoadedTranslations)
                 return;
 
-            if (reloadKey != null && reloadKey.GetKeybindDown())
-            {
-                ReloadTranslations();
-                return;
-            }
-
+            bool reload = reloadKey != null && reloadKey.GetKeybindDown();
             int level = Application.loadedLevel;
-            if (level >= 0 && level == lastLevel) return;
+            if (!reload && level >= 0 && level == lastLevel) return;
             string sceneName = Application.loadedLevelName;
             if (string.IsNullOrEmpty(sceneName)) return;
             lastLevel = level;
@@ -190,8 +185,14 @@ namespace MWC_Localization_Core
                 CoreConsole.Print($"[{Name}] Scene changed to '{sceneName}' - cleared caches");
             }
 
-            // Initial translation pass for the current scene (covers hot reloads where
-            // OnMenuLoad / PostLoad already fired but the scene was reset).
+            // On a transition, retire the old scene's driver before F8 runs its own pass.
+            if (reload)
+            {
+                ReloadTranslations(level, sceneName);
+                return;
+            }
+
+            // Initial translation pass for the current scene.
             if (sceneName == "MainMenu" && ShouldTranslateScene("MainMenu"))
             {
                 CoreConsole.Print($"[{Name}] Translating Main Menu...");
@@ -257,18 +258,19 @@ namespace MWC_Localization_Core
             foreach (string fileName in MainTranslationFiles)
             {
                 string path = Path.Combine(assets, fileName);
-                if (!File.Exists(path))
+                var lines = TranslationFileParser.ReadLines(path);
+                if (lines == null)
                 {
                     CoreConsole.Warning($"[{Name}] Translation file not found: {path}");
                     continue;
                 }
 
-                Dictionary<string, string> loaded = TranslationFileParser.ParseKeyValueFile(
-                    path,
+                Dictionary<string, string> loaded = TranslationFileParser.ParseKeyValueLines(
+                    lines,
                     normalizeKeys: true,
                     overwriteExisting: true);
                 translations.AddAll(loaded);
-                translations.LoadPatternsFromFile(path);
+                translations.LoadPatterns(path, lines);
 
                 hasLoadedTranslations = true;
                 CoreConsole.Print($"[{Name}] Loaded {loaded.Count} translations from {fileName} ({translations.Count} total)");
@@ -355,7 +357,7 @@ namespace MWC_Localization_Core
             }
         }
 
-        void ReloadTranslations()
+        private void ReloadTranslations(int level, string sceneName)
         {
             CoreConsole.Print($"[{Name}] [F8] Reloading translations...");
 
@@ -378,6 +380,7 @@ namespace MWC_Localization_Core
             config.LoadConfig(Path.Combine(ModLoader.GetModAssetsFolder(this), "config.txt"));
             customFonts.Clear();
             LoadCustomFonts();
+            translator.RebuildFontNameLookup();
             LoadAllMainTranslationFiles();
             LoadMagazineFormatTranslations();
 
@@ -388,25 +391,32 @@ namespace MWC_Localization_Core
             translatedScenes.Clear();
             lastLevel = int.MinValue;
 
-            // Reapply fonts to existing TextMeshes (re-translate happens via the per-scene initial pass)
-            TextMesh[] allTextMeshes = LocalizationUtils.GetAllTextMeshesIncludingInactive();
+            // Leave the next scene's initial pass to Mod_Update if the scene changed.
+            if (Application.loadedLevel != level || Application.loadedLevelName != sceneName) return;
+
+            bool translate = sceneName == "MainMenu" || sceneName == "GAME" || sceneName == "Intro";
             int reappliedCount = 0;
-            foreach (TextMesh tm in allTextMeshes)
+            foreach (TextMesh tm in LocalizationUtils.GetAllTextMeshesIncludingInactive())
             {
-                if (tm == null || string.IsNullOrEmpty(tm.text))
-                    continue;
+                if (tm == null) continue;
                 string path = LocalizationUtils.GetGameObjectPath(tm.gameObject);
-                translator.ApplyCustomFont(tm, path);
+                // Translated labels already receive their mapped font and position.
+                if (!translate || !translator.TranslateAndApplyFont(tm, path))
+                {
+                    if (string.IsNullOrEmpty(tm.text) && !LocalizationConfig.IsForcedFontPath(path))
+                        continue;
+                    translator.ApplyCustomFont(tm, path);
+                }
                 reappliedCount++;
             }
 
-            // Force initial passes for the current scene if applicable
-            string sceneName = Application.loadedLevelName;
-            if (sceneName == "MainMenu" || sceneName == "GAME")
+            if (Application.loadedLevel != level || Application.loadedLevelName != sceneName) return;
+            lastLevel = level;
+            if (translate)
             {
-                currentScene = sceneName;
                 MarkSceneTranslated(sceneName);
-                RunSurfaceInitialPasses("Reload ");
+                if (sceneName != "Intro")
+                    RunSurfaceInitialPasses("Reload ");
                 config.ApplyGameObjectAdjustments();
             }
 
@@ -431,7 +441,7 @@ namespace MWC_Localization_Core
 
                 string path = LocalizationUtils.GetGameObjectPath(tm.gameObject);
 
-                if (!string.IsNullOrEmpty(tm.text) && translator.TranslateAndApplyFont(tm, path))
+                if (translator.TranslateAndApplyFont(tm, path))
                     translatedCount++;
                 else if (LocalizationConfig.IsForcedFontPath(path) && translator.ApplyFontOnly(tm, path))
                     forcedFontAppliedCount++;

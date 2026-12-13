@@ -123,100 +123,52 @@ namespace MWC_Localization_Core
             return parts.ToArray();
         }
 
-        /// <summary>
-        /// Check if this pattern matches the given text and path
-        /// </summary>
+        // Keep culture-sensitive starts and leading placeholders in every bucket.
+        internal char Initial
+        {
+            get
+            {
+                if (originalParts == null || originalParts.Length == 0 || originalParts[0].Length == 0)
+                    return '\0';
+                char c = originalParts[0][0];
+                return c >= 'A' && c <= 'Z' || c >= '0' && c <= '9' ? c : '\0';
+            }
+        }
+
         public bool Matches(string text, string path)
         {
-            // Check path matcher if defined
-            if (PathMatcher != null && !PathMatcher(path))
-                return false;
-            
-            // Check text matcher if defined
-            if (TextMatcher != null && !TextMatcher(text))
-                return false;
-            
-            // Mode-specific matching
-            switch (Mode)
-            {
-                case TranslationMode.FsmPattern:
-                case TranslationMode.FsmPatternWithTranslation:
-                    return TryExtractFsmValues(text) != null;
-
-                case TranslationMode.CustomHandler:
-                    return CustomHandler != null;
-
-                default:
-                    return false;
-            }
+            return TryMatch(text, path, out _);
         }
 
-        /// <summary>
-        /// Extract values from text and apply translation template
-        /// Returns null if extraction failed
-        /// </summary>
+        private bool TryMatch(string text, string path, out string[] values)
+        {
+            values = null;
+            if (PathMatcher != null && !PathMatcher(path)) return false;
+            if (TextMatcher != null && !TextMatcher(text)) return false;
+            if (Mode == TranslationMode.CustomHandler) return CustomHandler != null;
+            values = TryExtractFsmValues(text);
+            return values != null;
+        }
+
         public string TryTranslate(string text, string path, TranslationDictionary translations)
         {
-            if (!Matches(text, path))
-                return null;
-
-            switch (Mode)
+            if (!TryMatch(text, path, out var values)) return null;
+            if (Mode == TranslationMode.CustomHandler)
             {
-                case TranslationMode.FsmPattern:
-                    return TranslateWithFsmPattern(text);
-
-                case TranslationMode.FsmPatternWithTranslation:
-                    return TranslateWithFsmPatternAndTranslateParams(text, translations);
-                case TranslationMode.CustomHandler:
-                    if (CustomHandler != null)
-                    {
-                        var result = CustomHandler(text, path, translations);
-                        return result.Success ? result.Result : null;
-                    }
-                    break;
+                var handled = CustomHandler(text, path, translations);
+                return handled.Success ? handled.Result : null;
             }
-
-            return null;
-        }
-
-        private string TranslateWithFsmPattern(string text)
-        {
-            string[] values = TryExtractFsmValues(text);
-            if (values == null)
-                return null;
-            
-            string result = TranslatedTemplate;
-            for (int i = 0; i < values.Length; i++)
-            {
-                result = result.Replace("{" + i + "}", values[i]);
-            }
-            
-            return result;
-        }
-
-        private string TranslateWithFsmPatternAndTranslateParams(string text, TranslationDictionary translations)
-        {
-            string[] values = TryExtractFsmValues(text);
-            if (values == null)
-                return null;
 
             string result = TranslatedTemplate;
             for (int i = 0; i < values.Length; i++)
             {
-                string originalValue = values[i];
+                string value = values[i];
+                if (Mode == TranslationMode.FsmPatternWithTranslation && translations != null
+                    && translations.TryGetByNormalizedKey(LocalizationUtils.FormatUpperKey(value), out string translated))
+                    value = translated;
 
-                // Try to translate the parameter value
-                string translatedValue = originalValue;
-                string key = LocalizationUtils.FormatUpperKey(originalValue);
-
-                if (translations != null && translations.TryGetByNormalizedKey(key, out string translation))
-                {
-                    translatedValue = translation;
-                }
-
-                result = result.Replace("{" + i + "}", translatedValue);
+                result = result.Replace("{" + i + "}", value);
             }
-
             return result;
         }
 
@@ -234,7 +186,7 @@ namespace MWC_Localization_Core
             if (!input.StartsWith(firstPart))
                 return null;
 
-            List<string> values = new List<string>();
+            string[] values = new string[originalParts.Length - 1];
             string remaining = input.Substring(firstPart.Length);
 
             for (int i = 1; i < originalParts.Length; i++)
@@ -245,19 +197,19 @@ namespace MWC_Localization_Core
                 {
                     if (!remaining.EndsWith(part))
                         return null;
-                    values.Add(remaining.Substring(0, remaining.Length - part.Length));
+                    values[i - 1] = remaining.Substring(0, remaining.Length - part.Length);
                 }
                 else
                 {
                     int idx = remaining.IndexOf(part);
                     if (idx < 0)
                         return null;
-                    values.Add(remaining.Substring(0, idx));
+                    values[i - 1] = remaining.Substring(0, idx);
                     remaining = remaining.Substring(idx + part.Length);
                 }
             }
 
-            return values.ToArray();
+            return values;
         }
     }
 }

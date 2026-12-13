@@ -154,32 +154,34 @@ namespace MWC_Localization_Core
             return null;
         }
 
-        /// <summary>
-        /// Like FindGameObjectIncludingInactive but returns every GameObject whose
-        /// full hierarchy path equals <paramref name="path"/>. The game has sibling
-        /// objects sharing an identical path (e.g. TV forecast page 188 slots), and
-        /// the single-object find/cache cannot represent them. Not globally cached;
-        /// callers should cache the result.
-        /// </summary>
-        public static List<GameObject> FindAllGameObjectsIncludingInactive(string path)
+        // Build only the requested paths. Keep every sibling and the original Unity order.
+        internal static Dictionary<string, List<GameObject>> IndexGameObjectsIncludingInactive(
+            HashSet<string> paths)
         {
-            List<GameObject> result = new List<GameObject>();
-            if (string.IsNullOrEmpty(path))
-                return result;
+            var result = new Dictionary<string, List<GameObject>>(paths.Count);
+            if (paths.Count == 0) return result;
 
-            // Pre-filter by leaf name before building full paths.
-            string leafName = path.Substring(path.LastIndexOf('/') + 1);
-            Transform[] all = Resources.FindObjectsOfTypeAll<Transform>();
-            for (int i = 0; i < all.Length; i++)
+            var leaves = new HashSet<string>();
+            foreach (string path in paths)
             {
-                Transform t = all[i];
-                if (t == null || t.name != leafName)
-                    continue;
-                if (GetGameObjectPath(t.gameObject) == path)
-                    result.Add(t.gameObject);
+                leaves.Add(path.Substring(path.LastIndexOf('/') + 1));
+                result.Add(path, new List<GameObject>());
             }
 
+            foreach (Transform t in Resources.FindObjectsOfTypeAll<Transform>())
+            {
+                if (t == null || !leaves.Contains(t.name)) continue;
+                GameObject obj = t.gameObject;
+                if (result.TryGetValue(GetGameObjectPath(obj), out var matches))
+                    matches.Add(obj);
+            }
             return result;
+        }
+
+        public static List<GameObject> FindAllGameObjectsIncludingInactive(string path)
+        {
+            if (string.IsNullOrEmpty(path)) return new List<GameObject>();
+            return IndexGameObjectsIncludingInactive(new HashSet<string> { path })[path];
         }
 
         /// <summary>

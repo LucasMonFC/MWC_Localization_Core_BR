@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Text;
 
 namespace MWC_Localization_Core
 {
@@ -20,6 +19,8 @@ namespace MWC_Localization_Core
         private const int MaxRecentLookups = 128;
 
         private readonly List<TranslationPattern> patterns = new List<TranslationPattern>();
+        private readonly Dictionary<char, List<TranslationPattern>> patternsByInitial =
+            new Dictionary<char, List<TranslationPattern>>();
         private readonly HashSet<string> patternSignatures = new HashSet<string>();
 
         // Path-scoped entry sets. Entries here are visible only when the lookup's
@@ -138,6 +139,7 @@ namespace MWC_Localization_Core
         public void ResetPatterns()
         {
             patterns.Clear();
+            patternsByInitial.Clear();
             patternSignatures.Clear();
             InvalidateLookups();
         }
@@ -226,28 +228,34 @@ namespace MWC_Localization_Core
             if (string.IsNullOrEmpty(source) || patterns.Count == 0)
                 return null;
 
-            string upperText = null;
-            for (int i = 0; i < patterns.Count; i++)
+            string upperText = source.ToUpperInvariant();
+            var candidates = GetCandidates(upperText[0]);
+            for (int i = 0; i < candidates.Count; i++)
             {
-                TranslationPattern pattern = patterns[i];
-                string inputText;
-                if (pattern.Mode != TranslationMode.CustomHandler)
-                {
-                    if (upperText == null)
-                        upperText = source.ToUpperInvariant();
-                    inputText = upperText;
-                }
-                else
-                {
-                    inputText = source;
-                }
-
-                string result = pattern.TryTranslate(inputText, path, this);
+                TranslationPattern pattern = candidates[i];
+                string result = pattern.TryTranslate(
+                    pattern.Mode == TranslationMode.CustomHandler ? source : upperText, path, this);
                 if (result != null)
                     return result;
             }
 
             return null;
+        }
+
+        private List<TranslationPattern> GetCandidates(char initial)
+        {
+            // Non-ASCII starts can compare equal across different characters under Mono.
+            if (initial < ' ' || initial > '~') return patterns;
+            if (patternsByInitial.TryGetValue(initial, out var candidates)) return candidates;
+
+            candidates = new List<TranslationPattern>();
+            foreach (TranslationPattern pattern in patterns)
+            {
+                char c = pattern.Initial;
+                if (c == '\0' || c == initial) candidates.Add(pattern);
+            }
+            patternsByInitial.Add(initial, candidates);
+            return candidates;
         }
 
         /// <summary>
@@ -264,7 +272,12 @@ namespace MWC_Localization_Core
 
         public void LoadPatternsFromFile(string filePath)
         {
-            if (!File.Exists(filePath))
+            LoadPatterns(filePath, TranslationFileParser.ReadLines(filePath));
+        }
+
+        internal void LoadPatterns(string filePath, string[] lines)
+        {
+            if (lines == null)
             {
                 CoreConsole.Print("[TranslationDictionary] No pattern file found, no file patterns loaded");
                 return;
@@ -272,11 +285,11 @@ namespace MWC_Localization_Core
 
             try
             {
-                string[] lines = File.ReadAllLines(filePath, Encoding.UTF8);
                 int loadedCount = 0;
 
                 foreach (string line in lines)
                 {
+                    if (line.IndexOf('{') < 0) continue;
                     string trimmed = line.Trim();
                     if (string.IsNullOrEmpty(trimmed) || trimmed.StartsWith("#"))
                         continue;
@@ -378,6 +391,7 @@ namespace MWC_Localization_Core
 
             // Prepend file-loaded patterns so later files win when patterns overlap.
             patterns.Insert(0, pattern);
+            patternsByInitial.Clear();
             Revision++;
             return true;
         }

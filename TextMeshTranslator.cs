@@ -39,7 +39,7 @@ namespace MWC_Localization_Core
             RebuildFontNameLookup();
         }
 
-        private void RebuildFontNameLookup()
+        internal void RebuildFontNameLookup()
         {
             fontNameToFont = new Dictionary<string, Font>();
             if (customFonts == null) return;
@@ -56,8 +56,9 @@ namespace MWC_Localization_Core
         /// <returns>True if the text was translated, already localized, or handled by a specialized path.</returns>
         public bool TranslateAndApplyFont(TextMesh textMesh, string path)
         {
-            if (textMesh == null || string.IsNullOrEmpty(textMesh.text))
-                return false;
+            if (textMesh == null) return false;
+            string text = textMesh.text;
+            if (string.IsNullOrEmpty(text)) return false;
 
             // Skip excluded paths
             foreach(string excluded in ExcludedPath)
@@ -67,10 +68,10 @@ namespace MWC_Localization_Core
             }
 
             // Use standard translation before pattern matching; dictionary lookup is cheaper.
-            if (ApplyTranslation(textMesh, path))
+            if (ApplyTranslation(textMesh, path, text, false))
                 return true;
 
-            if (ApplyPatternTranslation(textMesh, path))
+            if (ApplyPatternTranslation(textMesh, path, text))
                 return true;
 
             if (LocalizationConfig.IsForcedFontPath(path))
@@ -151,9 +152,9 @@ namespace MWC_Localization_Core
         /// <summary>
         /// Handle pattern-based text translations.
         /// </summary>
-        bool ApplyPatternTranslation(TextMesh textMesh, string path)
+        bool ApplyPatternTranslation(TextMesh textMesh, string path, string text)
         {
-            string patternResult = translations.TryMatchPattern(textMesh.text, path);
+            string patternResult = translations.TryMatchPattern(text, path);
             if (patternResult != null)
             {
                 ApplyCustomFont(textMesh, path);
@@ -170,11 +171,13 @@ namespace MWC_Localization_Core
         /// <param name="forceUpdate">Apply the translation even when the current text already equals the localized value.</param>
         public bool ApplyTranslation(TextMesh textMesh, string path, bool forceUpdate = false)
         {
-            if (textMesh == null || string.IsNullOrEmpty(textMesh.text))
-                return false;
+            if (textMesh == null) return false;
+            string text = textMesh.text;
+            return !string.IsNullOrEmpty(text) && ApplyTranslation(textMesh, path, text, forceUpdate);
+        }
 
-            string currentText = textMesh.text;
-
+        private bool ApplyTranslation(TextMesh textMesh, string path, string currentText, bool forceUpdate)
+        {
             // Direct lookup (with LRU + already-normalized fast path inside the dict)
             if (!translations.TryGetExact(currentText, path, out string translation))
             {
