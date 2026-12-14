@@ -17,7 +17,7 @@ namespace MWC_Localization_Core
         private const string SubtitlePath = "GUI/Indicators/Subtitles";
         private const string SubtitleShadowName = "Shadow";
         private const float AudioRewindTolerance = 0.25f;
-        private const float MaxOverheadDistance = 7f;
+        private const float MaxSubtitleDistance = 7f;
         private const float MinimumAudibleSourceVolume = 0.01f;
         private const float OverheadCharacterSize = 0.0125f;
         private const int OverheadFontSize = 48;
@@ -458,16 +458,34 @@ namespace MWC_Localization_Core
 
         private bool IsSourceInRange(AudioSource source)
         {
-            // Respect the AudioSource's own 3D attenuation range for other local audio.
-            if (source.spatialBlend > 0.01f)
+            if (source.spatialBlend <= 0.01f) return true;
+
+            // Some 3D clips carry far beyond conversation distance.
+            float range = source.maxDistance;
+            if (range <= 0f || range > MaxSubtitleDistance)
+                range = MaxSubtitleDistance;
+            float rangeSquared = range * range;
+            Vector3 sourcePosition = source.transform.position;
+
+            // Multiple 3D sources can ask for a listener in the same frame.
+            if (activeListeners.Count == 0 && lastListenerScanFrame != Time.frameCount)
+                RefreshAudioListeners();
+
+            for (int i = activeListeners.Count - 1; i >= 0; i--)
             {
-                float nearestDistance = GetNearestListenerDistance(source.transform.position);
-                if (float.IsPositiveInfinity(nearestDistance))
-                    return false;
-                return source.maxDistance <= 0f || nearestDistance <= source.maxDistance;
+                AudioListener listener = activeListeners[i];
+                if (listener == null || !listener.isActiveAndEnabled
+                    || listener.gameObject == null || !listener.gameObject.activeInHierarchy)
+                {
+                    activeListeners.RemoveAt(i);
+                    continue;
+                }
+
+                if ((sourcePosition - listener.transform.position).sqrMagnitude <= rangeSquared)
+                    return true;
             }
 
-            return true;
+            return false;
         }
 
         private float GetNearestListenerDistance(Vector3 sourcePosition)
@@ -678,7 +696,7 @@ namespace MWC_Localization_Core
         {
             Vector3 sourcePosition = track.Source.transform.position;
             float distance = camera == null ? float.PositiveInfinity : Vector3.Distance(camera.transform.position, sourcePosition);
-            if (distance > MaxOverheadDistance)
+            if (distance > MaxSubtitleDistance)
             {
                 if (track.Renderer != null && track.Renderer.enabled) HideOverheadLabel(track);
                 return;

@@ -1694,130 +1694,130 @@ CLIP|BtU-Ep2|244.60|0|Se a Nova Zelândia for temporária mesmo, será questão 
 CLIP|BtU-Ep2|250.48|0|E o que farão? Não vão simplesmente apagá-la, né?
 
 # Expanded radio segment: parapsychology
-CLIP|PARARADIO-01|12.70|0|Programa de rádio parapsicológica.
-CLIP|PARARADIO-01|15.60|0|Um aviso antes da transmissão. No programa de hoje, faremos uma experiência pelo rádio da qual você também pode participar.
-CLIP|PARARADIO-01|31.70|0|A eficácia do rádio na comunicação é amplamente reconhecida.
-CLIP|PARARADIO-01|39.81|0|Poucos sabem que ele também é eficaz na comunicação parapsicológica.
-CLIP|PARARADIO-01|49.00|0|Este experimento, que encerra o programa, pretende testar isso.
-CLIP|PARARADIO-01|54.10|0|Nosso convidado é o ex-deputado suplente da Liga Democrática Popular,
-CLIP|PARARADIO-01|61.79|0|ativista sindical e porta-voz de outras décadas: Rauli Hannes Kulonen.
-CLIP|PARARADIO-01|69.60|0|E agora, a entrevista com Rauli Hannes Kulonen.
-CLIP|PARARADIO-01|74.20|0|Rauli Hannes Kulonen, uma pergunta direta, uma resposta direta:
-CLIP|PARARADIO-01|80.75|0|o movimento sindical finlandês é culpado por menosprezar a parapsicologia,
-CLIP|PARARADIO-01|88.52|0|apesar de sua importância histórica?
-CLIP|PARARADIO-01|92.30|0|É difícil falar disso. Quem discordaria que Tampere é a cidade mais vermelha da Finlândia?
-CLIP|PARARADIO-01|102.03|0|Lá são tão vermelhos que chega até o pescoço.
-CLIP|PARARADIO-01|106.90|0|Mas isso já acontecia há mais de vinte anos, lá nos anos 50.
-CLIP|PARARADIO-01|111.40|0|Na fábrica estatal de aviões de Tampere, dos mecânicos até a chefia,
-CLIP|PARARADIO-01|117.53|0|todos estavam envolvidos com parapsicologia.
-CLIP|PARARADIO-01|121.50|0|Como disse Niiraseväiski: dos operários aos operários.
-CLIP|PARARADIO-01|127.50|0|Na fábrica também havia greves. Às vezes o operário encarava o patrão:
-CLIP|PARARADIO-01|136.53|0|“Se o pagamento não sair logo, acabo com você e sua família.”
-CLIP|PARARADIO-01|144.40|0|Mas, quando estavam em trégua, os mesmos caras conversavam amigavelmente: “Viu a última revista Seura?
-CLIP|PARARADIO-01|151.68|0|Tinha uma matéria sobre os experimentos telepáticos de Raini.”
-CLIP|PARARADIO-01|156.10|0|A parapsicologia realmente criou pontes inesperadas entre as pessoas, até mais do que a bebida.
-CLIP|PARARADIO-01|165.00|0|A ala parapsicológica do movimento operário também teve nomes conhecidos. Por exemplo, Vesa-Matti Loiri.
-CLIP|PARARADIO-01|174.80|0|Loiri ensinava como sair do próprio corpo. E, durante o almoço,
-CLIP|PARARADIO-01|181.60|0|os velhos mecânicos do Raksala também faziam isso.
-CLIP|PARARADIO-01|187.00|0|Os chefes provavelmente não entendiam nada; achavam que os trabalhadores só descansavam os olhos por um instante.
-CLIP|PARARADIO-01|196.90|0|Acho que foi na festa dos trabalhadores de Hämeenlinna, em 1971,
-CLIP|PARARADIO-01|201.60|0|que perguntaram a Loiri o que diferenciava os sindicatos finlandeses dos outros países.
-CLIP|PARARADIO-01|208.00|0|Ele respondeu ali mesmo, no palco: “A forte presença das ciências espirituais.”
-CLIP|PARARADIO-01|217.60|0|Parte do público deve ter corado, mas aqueles velhos, marcados pelo suor e pela sujeira da vida,
-CLIP|PARARADIO-01|226.52|0|continuaram sérios.
-CLIP|PARARADIO-01|228.28|0|Você nasce trabalhador.
-CLIP|PARARADIO-01|230.40|0|Eles ficaram com a cara séria.
-CLIP|PARARADIO-01|233.00|0|Não percebi constrangimento no rosto deles. Mas por que ficariam constrangidos?
-CLIP|PARARADIO-01|238.40|0|Essas coisas não são brincadeira.
-CLIP|PARARADIO-01|240.70|0|Há cem anos, os finlandeses do interior usavam essas técnicas para sobreviver no dia a dia.
-CLIP|PARARADIO-01|248.80|0|Se o velho alferes precisasse dar água ao gado, como encontraria um poço?
-CLIP|PARARADIO-01|254.30|0|Ele pegava uma varinha bifurcada e saía à procura de água.
-CLIP|PARARADIO-01|259.50|0|Você também tem uma dessas?
-CLIP|PARARADIO-01|261.60|0|E no fim o poço era encontrado.
-CLIP|PARARADIO-01|263.90|0|Quando falei sobre as pesquisas de clarividência na União Soviética,
-CLIP|PARARADIO-01|268.40|0|a clarividência não é diferente de procurar água com uma varinha. É a mesma coisa.
-CLIP|PARARADIO-01|277.05|0|Isso não é coisa de burguês.
-CLIP|PARARADIO-01|280.00|0|Nem de gente da classe alta.
-CLIP|PARARADIO-01|281.90|0|Loiri falou sobre filosofar com um martelo; este homem nos ensina a filosofar com a foice e o martelo.
-CLIP|PARARADIO-01|295.89|0|Aí, sim, a gente se sente bem.
+CLIP|PARARADIO-01|12.70|0|* Programa de rádio parapsicológica. *
+CLIP|PARARADIO-01|15.60|0|* Um aviso antes da transmissão. No programa de hoje, faremos uma experiência pelo rádio da qual você também pode participar. *
+CLIP|PARARADIO-01|31.70|0|* A eficácia do rádio na comunicação é amplamente reconhecida. *
+CLIP|PARARADIO-01|39.81|0|* Poucos sabem que ele também é eficaz na comunicação parapsicológica. *
+CLIP|PARARADIO-01|49.00|0|* Este experimento, que encerra o programa, pretende testar isso. *
+CLIP|PARARADIO-01|54.10|0|* Nosso convidado é o ex-deputado suplente da Liga Democrática Popular, *
+CLIP|PARARADIO-01|61.79|0|* ativista sindical e porta-voz de outras décadas: Rauli Hannes Kulonen. *
+CLIP|PARARADIO-01|69.60|0|* E agora, a entrevista com Rauli Hannes Kulonen. *
+CLIP|PARARADIO-01|74.20|0|* Rauli Hannes Kulonen, uma pergunta direta, uma resposta direta: *
+CLIP|PARARADIO-01|80.75|0|* o movimento sindical finlandês é culpado por menosprezar a parapsicologia, *
+CLIP|PARARADIO-01|88.52|0|* apesar de sua importância histórica? *
+CLIP|PARARADIO-01|92.30|0|* É difícil falar disso. Quem discordaria que Tampere é a cidade mais vermelha da Finlândia? *
+CLIP|PARARADIO-01|102.03|0|* Lá são tão vermelhos que chega até o pescoço. *
+CLIP|PARARADIO-01|106.90|0|* Mas isso já acontecia há mais de vinte anos, lá nos anos 50. *
+CLIP|PARARADIO-01|111.40|0|* Na fábrica estatal de aviões de Tampere, dos mecânicos até a chefia, *
+CLIP|PARARADIO-01|117.53|0|* todos estavam envolvidos com parapsicologia. *
+CLIP|PARARADIO-01|121.50|0|* Como disse Niiraseväiski: dos operários aos operários. *
+CLIP|PARARADIO-01|127.50|0|* Na fábrica também havia greves. Às vezes o operário encarava o patrão: *
+CLIP|PARARADIO-01|136.53|0|* “Se o pagamento não sair logo, acabo com você e sua família.” *
+CLIP|PARARADIO-01|144.40|0|* Mas, quando estavam em trégua, os mesmos caras conversavam amigavelmente: “Viu a última revista Seura? *
+CLIP|PARARADIO-01|151.68|0|* Tinha uma matéria sobre os experimentos telepáticos de Raini.” *
+CLIP|PARARADIO-01|156.10|0|* A parapsicologia realmente criou pontes inesperadas entre as pessoas, até mais do que a bebida. *
+CLIP|PARARADIO-01|165.00|0|* A ala parapsicológica do movimento operário também teve nomes conhecidos. Por exemplo, Vesa-Matti Loiri. *
+CLIP|PARARADIO-01|174.80|0|* Loiri ensinava como sair do próprio corpo. E, durante o almoço, *
+CLIP|PARARADIO-01|181.60|0|* os velhos mecânicos do Raksala também faziam isso. *
+CLIP|PARARADIO-01|187.00|0|* Os chefes provavelmente não entendiam nada; achavam que os trabalhadores só descansavam os olhos por um instante. *
+CLIP|PARARADIO-01|196.90|0|* Acho que foi na festa dos trabalhadores de Hämeenlinna, em 1971, *
+CLIP|PARARADIO-01|201.60|0|* que perguntaram a Loiri o que diferenciava os sindicatos finlandeses dos outros países. *
+CLIP|PARARADIO-01|208.00|0|* Ele respondeu ali mesmo, no palco: “A forte presença das ciências espirituais.” *
+CLIP|PARARADIO-01|217.60|0|* Parte do público deve ter corado, mas aqueles velhos, marcados pelo suor e pela sujeira da vida, *
+CLIP|PARARADIO-01|226.52|0|* continuaram sérios. *
+CLIP|PARARADIO-01|228.28|0|* Você nasce trabalhador. *
+CLIP|PARARADIO-01|230.40|0|* Eles ficaram com a cara séria. *
+CLIP|PARARADIO-01|233.00|0|* Não percebi constrangimento no rosto deles. Mas por que ficariam constrangidos? *
+CLIP|PARARADIO-01|238.40|0|* Essas coisas não são brincadeira. *
+CLIP|PARARADIO-01|240.70|0|* Há cem anos, os finlandeses do interior usavam essas técnicas para sobreviver no dia a dia. *
+CLIP|PARARADIO-01|248.80|0|* Se o velho alferes precisasse dar água ao gado, como encontraria um poço? *
+CLIP|PARARADIO-01|254.30|0|* Ele pegava uma varinha bifurcada e saía à procura de água. *
+CLIP|PARARADIO-01|259.50|0|* Você também tem uma dessas? *
+CLIP|PARARADIO-01|261.60|0|* E no fim o poço era encontrado. *
+CLIP|PARARADIO-01|263.90|0|* Quando falei sobre as pesquisas de clarividência na União Soviética, *
+CLIP|PARARADIO-01|268.40|0|* a clarividência não é diferente de procurar água com uma varinha. É a mesma coisa. *
+CLIP|PARARADIO-01|277.05|0|* Isso não é coisa de burguês. *
+CLIP|PARARADIO-01|280.00|0|* Nem de gente da classe alta. *
+CLIP|PARARADIO-01|281.90|0|* Loiri falou sobre filosofar com um martelo; este homem nos ensina a filosofar com a foice e o martelo. *
+CLIP|PARARADIO-01|295.89|0|* Aí, sim, a gente se sente bem. *
 
 # Expanded radio segment: parapsychology, continued
-CLIP|PARARADIO-02|0.00|0|E a postura das classes altas não era nada mais promissora, pelo visto.
-CLIP|PARARADIO-02|30.40|0|A pesquisa institucional de parapsicologia foi levada bem longe.
-CLIP|PARARADIO-02|36.90|0|E eles começaram a zombar nervosamente dos trabalhadores, chamando-os de palhaços barbudos e comunistas.
-CLIP|PARARADIO-02|46.80|0|Ali se separava o joio do trigo: quem realmente usava a foice e o martelo
-CLIP|PARARADIO-02|54.40|0|e quem só se curvava diante das imagens onde eles apareciam.
-CLIP|PARARADIO-02|58.80|0|Por que não se discutem fenômenos parapsicológicos nos tribunais ou no Parlamento?
-CLIP|PARARADIO-02|67.40|0|Por que falar dessas coisas com naturalidade e às claras seria proibido?
-CLIP|PARARADIO-02|76.50|0|É sabido que experiências parapsicológicas são comuns entre caminhoneiros.
-CLIP|PARARADIO-02|81.80|0|Conversei com um caminhoneiro sobre isso.
-CLIP|PARARADIO-02|87.00|0|Ele disse que essas ideias desafiam a noção burguesa
-CLIP|PARARADIO-02|93.00|0|de como o tempo deveria se comportar.
-CLIP|PARARADIO-02|101.70|0|A classe dominante não quer ouvir falar de percepção extrassensorial.
-CLIP|PARARADIO-02|106.80|0|Por isso, não se pode falar dessas experiências abertamente.
-CLIP|PARARADIO-02|115.83|0|Se alguém ousa contar uma, a reação é ficar constrangido.
-CLIP|PARARADIO-02|124.40|0|Os trabalhadores e os pobres talvez não entendam bem o que acontece com o tempo,
-CLIP|PARARADIO-02|132.72|0|mas sabem como é engraçado pensar que ele obedece às regras burguesas.
-CLIP|PARARADIO-02|140.00|0|E eles não querem que ninguém os lembre de que não é assim.
-CLIP|PARARADIO-02|154.40|0|Karl Marx também falou de como os burgueses usavam relógios na luta de classes
-CLIP|PARARADIO-02|159.30|0|contra os trabalhadores do campo?
-CLIP|PARARADIO-02|164.00|0|Os relógios sempre foram uma ferramenta para a burguesia manter o poder.
-CLIP|PARARADIO-02|174.40|0|Qual é sua opinião sobre a parapsicologia na Finlândia hoje?
-CLIP|PARARADIO-02|180.45|0|Até em bancas de jornal de lojas comuns se encontra a revista Ultra.
-CLIP|PARARADIO-02|187.30|0|Eles também são trabalhadores fingindo ser outra coisa.
-CLIP|PARARADIO-02|190.30|0|Alô, aqui é o Pararadio. Em instantes, Rauli Hannes Kulonen,
-CLIP|PARARADIO-02|195.65|0|deputado suplente da Liga Democrática Popular, estará no ar.
-CLIP|PARARADIO-02|201.00|0|Antes, um lembrete: no programa de hoje você pode participar de uma experiência de comunicação extrassensorial pelo rádio.
-CLIP|PARARADIO-02|215.30|0|E agora, Rauli Hannes Kulonen ao microfone.
-CLIP|PARARADIO-02|245.70|0|Os anos 60: agitação social e o sonho de uma revolução parapsicológica da classe trabalhadora.
-CLIP|PARARADIO-02|254.67|0|As contradições de classe ainda atrapalhavam quem controlava os meios de produção.
-CLIP|PARARADIO-02|262.50|0|O que achamos hoje daqueles anos loucos na Europa?
-CLIP|PARARADIO-02|268.00|0|As classes sociais ainda veem o mundo de maneiras diferentes?
-CLIP|PARARADIO-02|275.30|0|Como disse o camarada Väiski: quando o burguês fica bêbado, começa a falar a verdade.
-CLIP|PARARADIO-02|283.70|0|Já o trabalhador, quando fica bêbado, começa a mentir.
-CLIP|PARARADIO-02|289.50|0|Observo as manhas dos burgueses desde moleque, com curiosidade quase antropológica.
-CLIP|PARARADIO-02|298.90|0|Bom dia.
+CLIP|PARARADIO-02|0.00|0|* E a postura das classes altas não era nada mais promissora, pelo visto. *
+CLIP|PARARADIO-02|30.40|0|* A pesquisa institucional de parapsicologia foi levada bem longe. *
+CLIP|PARARADIO-02|36.90|0|* E eles começaram a zombar nervosamente dos trabalhadores, chamando-os de palhaços barbudos e comunistas. *
+CLIP|PARARADIO-02|46.80|0|* Ali se separava o joio do trigo: quem realmente usava a foice e o martelo *
+CLIP|PARARADIO-02|54.40|0|* e quem só se curvava diante das imagens onde eles apareciam. *
+CLIP|PARARADIO-02|58.80|0|* Por que não se discutem fenômenos parapsicológicos nos tribunais ou no Parlamento? *
+CLIP|PARARADIO-02|67.40|0|* Por que falar dessas coisas com naturalidade e às claras seria proibido? *
+CLIP|PARARADIO-02|76.50|0|* É sabido que experiências parapsicológicas são comuns entre caminhoneiros. *
+CLIP|PARARADIO-02|81.80|0|* Conversei com um caminhoneiro sobre isso. *
+CLIP|PARARADIO-02|87.00|0|* Ele disse que essas ideias desafiam a noção burguesa *
+CLIP|PARARADIO-02|93.00|0|* de como o tempo deveria se comportar. *
+CLIP|PARARADIO-02|101.70|0|* A classe dominante não quer ouvir falar de percepção extrassensorial. *
+CLIP|PARARADIO-02|106.80|0|* Por isso, não se pode falar dessas experiências abertamente. *
+CLIP|PARARADIO-02|115.83|0|* Se alguém ousa contar uma, a reação é ficar constrangido. *
+CLIP|PARARADIO-02|124.40|0|* Os trabalhadores e os pobres talvez não entendam bem o que acontece com o tempo, *
+CLIP|PARARADIO-02|132.72|0|* mas sabem como é engraçado pensar que ele obedece às regras burguesas. *
+CLIP|PARARADIO-02|140.00|0|* E eles não querem que ninguém os lembre de que não é assim. *
+CLIP|PARARADIO-02|154.40|0|* Karl Marx também falou de como os burgueses usavam relógios na luta de classes *
+CLIP|PARARADIO-02|159.30|0|* contra os trabalhadores do campo? *
+CLIP|PARARADIO-02|164.00|0|* Os relógios sempre foram uma ferramenta para a burguesia manter o poder. *
+CLIP|PARARADIO-02|174.40|0|* Qual é sua opinião sobre a parapsicologia na Finlândia hoje? *
+CLIP|PARARADIO-02|180.45|0|* Até em bancas de jornal de lojas comuns se encontra a revista Ultra. *
+CLIP|PARARADIO-02|187.30|0|* Eles também são trabalhadores fingindo ser outra coisa. *
+CLIP|PARARADIO-02|190.30|0|* Alô, aqui é o Pararadio. Em instantes, Rauli Hannes Kulonen, *
+CLIP|PARARADIO-02|195.65|0|* deputado suplente da Liga Democrática Popular, estará no ar. *
+CLIP|PARARADIO-02|201.00|0|* Antes, um lembrete: no programa de hoje você pode participar de uma experiência de comunicação extrassensorial pelo rádio. *
+CLIP|PARARADIO-02|215.30|0|* E agora, Rauli Hannes Kulonen ao microfone. *
+CLIP|PARARADIO-02|245.70|0|* Os anos 60: agitação social e o sonho de uma revolução parapsicológica da classe trabalhadora. *
+CLIP|PARARADIO-02|254.67|0|* As contradições de classe ainda atrapalhavam quem controlava os meios de produção. *
+CLIP|PARARADIO-02|262.50|0|* O que achamos hoje daqueles anos loucos na Europa? *
+CLIP|PARARADIO-02|268.00|0|* As classes sociais ainda veem o mundo de maneiras diferentes? *
+CLIP|PARARADIO-02|275.30|0|* Como disse o camarada Väiski: quando o burguês fica bêbado, começa a falar a verdade. *
+CLIP|PARARADIO-02|283.70|0|* Já o trabalhador, quando fica bêbado, começa a mentir. *
+CLIP|PARARADIO-02|289.50|0|* Observo as manhas dos burgueses desde moleque, com curiosidade quase antropológica. *
+CLIP|PARARADIO-02|298.90|0|* Bom dia. *
 
 # Expanded radio segment: parapsychology experiment
-CLIP|PARARADIO-03|0.00|0|É uma espécie, sabe? A espécie do burguês cleptomaníaco.
-CLIP|PARARADIO-03|9.50|0|Essa espécie tem uma forma peculiar de se exercitar.
-CLIP|PARARADIO-03|15.10|0|Deve ajudar a ativar a circulação e os músculos dos braços.
-CLIP|PARARADIO-03|20.10|0|É como ficar brandindo a Bíblia.
-CLIP|PARARADIO-03|23.40|0|Eu só diria: “Ei, burguês,”
-CLIP|PARARADIO-03|28.60|0|se está com vontade de ficar sacudindo esse livro, talvez pudesse lê-lo de vez em quando.
-CLIP|PARARADIO-03|37.10|0|Quando estiver nas Canárias, deitado para bronzear igualmente as duas nádegas, aproveite para ler.
-CLIP|PARARADIO-03|47.40|0|Recomendo o segundo livro do Daniel.
-CLIP|PARARADIO-03|51.00|0|É a história de um burguês que fica passeando sentado num trono dourado.
-CLIP|PARARADIO-03|57.30|0|Como hoje em dia, o burguês dorme mal.
-CLIP|PARARADIO-03|62.10|0|Ele não consegue fazer nada com isso: está cercado de bajuladores e puxa-sacos que não dizem nada sensato.
-CLIP|PARARADIO-03|71.70|0|No fim da história, eles precisam encontrar um trabalhador que diga na cara do burguês como as coisas realmente são.
-CLIP|PARARADIO-03|80.20|0|Greves acirradas, ocupações e paralisações. Muita gente ainda se lembra dos conflitos de ontem.
-CLIP|PARARADIO-03|92.10|0|Eu disse: “Ei, burguês, já reparou que se veste igualzinho a um mafioso? Essas roupas são de chefão da máfia.”
-CLIP|PARARADIO-03|106.70|0|Naquele momento, ele percebeu que o proletariado esfarrapado estava certo.
-CLIP|PARARADIO-03|116.10|0|Claro que não admitiu nem demonstrou nada. Achava que eu não sabia,
-CLIP|PARARADIO-03|122.28|0|e não percebeu que eu conseguia ler seus pensamentos. Burguês não acredita nessas coisas.
-CLIP|PARARADIO-03|130.50|0|Saí batendo a porta e disse: “Quando a revolução chegar, de manhã sou pescador, de dia operário,
-CLIP|PARARADIO-03|143.24|0|à noite filósofo e,
-CLIP|PARARADIO-03|145.76|0|à meia-noite, tiro o burguês daqui.”
-CLIP|PARARADIO-03|150.50|0|Rauli Hannes Kulonen, sindicalista e ex-deputado suplente.
-CLIP|PARARADIO-03|156.00|0|Tem algumas palavras finais para os ouvintes do Pararadio?
-CLIP|PARARADIO-03|161.50|0|Se estiverem na região de Rovaniemi, procurem Kalevi Tuorninen, instalador de saunas.
-CLIP|PARARADIO-03|174.04|0|Os trabalhos dele falam por si: ele ainda constrói saunas e sabe exatamente como dar boas vaporadas.
-CLIP|PARARADIO-03|188.80|0|Hoje ele trabalha instalando saunas. Só não deixem as crianças chegarem muito perto do Kalevi.
-CLIP|PARARADIO-03|199.00|0|Não foi isso que eu quis dizer.
-CLIP|PARARADIO-03|201.70|0|Ele é um mecânico à moda antiga: tem a boca tão suja quanto a cara.
-CLIP|PARARADIO-03|208.20|0|Às vezes conta histórias picantes, principalmente sobre ex-primeiros-ministros.
-CLIP|PARARADIO-03|216.20|0|O Kalevi instala saunas na região de Rovaniemi com ótima qualidade e por um preço acessível.
-CLIP|PARARADIO-03|224.10|0|Também mando um abraço para a Marjukka, lá para os lados de Verijärvi.
-CLIP|PARARADIO-03|230.30|0|Isso, viu? É bem assim.
-CLIP|PARARADIO-03|233.70|0|Olha só, eu consigo, droga!
-CLIP|PARARADIO-03|236.80|0|O Pararadio termina com uma experiência para medir o potencial parapsicológico das ondas de rádio.
-CLIP|PARARADIO-03|247.50|0|Quando ouvir a próxima palavra, pense por cerca de cinco minutos se pensou nela desde que acordou hoje.
-CLIP|PARARADIO-03|262.00|0|A palavra é “kaikenat”.
-CLIP|PARARADIO-03|264.80|0|Você pensou nesse assunto ou ele apareceu no seu comportamento?
-CLIP|PARARADIO-03|272.72|0|Se sim, a comunicação extrassensorial pelas ondas de rádio funcionou.
-CLIP|PARARADIO-03|281.40|0|Acompanhem a gente na próxima edição. Pararadio: juntem-se a nós.
-CLIP|PARARADIO-03|291.47|0|A rádio local é a única, literalmente, parapsicológica.
+CLIP|PARARADIO-03|0.00|0|* É uma espécie, sabe? A espécie do burguês cleptomaníaco. *
+CLIP|PARARADIO-03|9.50|0|* Essa espécie tem uma forma peculiar de se exercitar. *
+CLIP|PARARADIO-03|15.10|0|* Deve ajudar a ativar a circulação e os músculos dos braços. *
+CLIP|PARARADIO-03|20.10|0|* É como ficar brandindo a Bíblia. *
+CLIP|PARARADIO-03|23.40|0|* Eu só diria: “Ei, burguês,” *
+CLIP|PARARADIO-03|28.60|0|* se está com vontade de ficar sacudindo esse livro, talvez pudesse lê-lo de vez em quando. *
+CLIP|PARARADIO-03|37.10|0|* Quando estiver nas Canárias, deitado para bronzear igualmente as duas nádegas, aproveite para ler. *
+CLIP|PARARADIO-03|47.40|0|* Recomendo o segundo livro do Daniel. *
+CLIP|PARARADIO-03|51.00|0|* É a história de um burguês que fica passeando sentado num trono dourado. *
+CLIP|PARARADIO-03|57.30|0|* Como hoje em dia, o burguês dorme mal. *
+CLIP|PARARADIO-03|62.10|0|* Ele não consegue fazer nada com isso: está cercado de bajuladores e puxa-sacos que não dizem nada sensato. *
+CLIP|PARARADIO-03|71.70|0|* No fim da história, eles precisam encontrar um trabalhador que diga na cara do burguês como as coisas realmente são. *
+CLIP|PARARADIO-03|80.20|0|* Greves acirradas, ocupações e paralisações. Muita gente ainda se lembra dos conflitos de ontem. *
+CLIP|PARARADIO-03|92.10|0|* Eu disse: “Ei, burguês, já reparou que se veste igualzinho a um mafioso? Essas roupas são de chefão da máfia.” *
+CLIP|PARARADIO-03|106.70|0|* Naquele momento, ele percebeu que o proletariado esfarrapado estava certo. *
+CLIP|PARARADIO-03|116.10|0|* Claro que não admitiu nem demonstrou nada. Achava que eu não sabia, *
+CLIP|PARARADIO-03|122.28|0|* e não percebeu que eu conseguia ler seus pensamentos. Burguês não acredita nessas coisas. *
+CLIP|PARARADIO-03|130.50|0|* Saí batendo a porta e disse: “Quando a revolução chegar, de manhã sou pescador, de dia operário, *
+CLIP|PARARADIO-03|143.24|0|* à noite filósofo e, *
+CLIP|PARARADIO-03|145.76|0|* à meia-noite, tiro o burguês daqui.” *
+CLIP|PARARADIO-03|150.50|0|* Rauli Hannes Kulonen, sindicalista e ex-deputado suplente. *
+CLIP|PARARADIO-03|156.00|0|* Tem algumas palavras finais para os ouvintes do Pararadio? *
+CLIP|PARARADIO-03|161.50|0|* Se estiverem na região de Rovaniemi, procurem Kalevi Tuorninen, instalador de saunas. *
+CLIP|PARARADIO-03|174.04|0|* Os trabalhos dele falam por si: ele ainda constrói saunas e sabe exatamente como dar boas vaporadas. *
+CLIP|PARARADIO-03|188.80|0|* Hoje ele trabalha instalando saunas. Só não deixem as crianças chegarem muito perto do Kalevi. *
+CLIP|PARARADIO-03|199.00|0|* Não foi isso que eu quis dizer. *
+CLIP|PARARADIO-03|201.70|0|* Ele é um mecânico à moda antiga: tem a boca tão suja quanto a cara. *
+CLIP|PARARADIO-03|208.20|0|* Às vezes conta histórias picantes, principalmente sobre ex-primeiros-ministros. *
+CLIP|PARARADIO-03|216.20|0|* O Kalevi instala saunas na região de Rovaniemi com ótima qualidade e por um preço acessível. *
+CLIP|PARARADIO-03|224.10|0|* Também mando um abraço para a Marjukka, lá para os lados de Verijärvi. *
+CLIP|PARARADIO-03|230.30|0|* Isso, viu? É bem assim. *
+CLIP|PARARADIO-03|233.70|0|* Olha só, eu consigo, droga! *
+CLIP|PARARADIO-03|236.80|0|* O Pararadio termina com uma experiência para medir o potencial parapsicológico das ondas de rádio. *
+CLIP|PARARADIO-03|247.50|0|* Quando ouvir a próxima palavra, pense por cerca de cinco minutos se pensou nela desde que acordou hoje. *
+CLIP|PARARADIO-03|262.00|0|* A palavra é “kaikenat”. *
+CLIP|PARARADIO-03|264.80|0|* Você pensou nesse assunto ou ele apareceu no seu comportamento? *
+CLIP|PARARADIO-03|272.72|0|* Se sim, a comunicação extrassensorial pelas ondas de rádio funcionou. *
+CLIP|PARARADIO-03|281.40|0|* Acompanhem a gente na próxima edição. Pararadio: juntem-se a nós. *
+CLIP|PARARADIO-03|291.47|0|* A rádio local é a única, literalmente, parapsicológica. *
 
 # Expanded angry phone call
 CLIP|angry1|0.00|0|Já encontrei gente como você antes. Toda vez aparece um palhaço desses.
@@ -2658,79 +2658,85 @@ CLIP|topless_gun|92.50|0|O carro parou e perguntou o que você estava fazendo al
 CLIP|topless_gun|95.50|0|“Provavelmente estou filmando o senhor!”
 
 # Radio advertisements and station jingles
-CLIP|ad_tuiskula|0.00|2.22|Você não pode perder essa festa!
-CLIP|ad_tuiskula|2.22|2.78|Na Tuiskula, em Nivala, dia 15 de julho.
-CLIP|ad_tuiskula|5.16|2.54|E-type, DJ Movo e Captain Jack.
-CLIP|ad_tuiskula|8.06|2.32|A atração de abertura é Rauski, filho da terra de Alavieska.
-CLIP|ad_tuiskula|10.44|4.04|Reserve seu ingresso pelo telefone 0700 523 4523.
-CLIP|ad_tuiskula|15.10|1.30|Nos vemos em Tuiskula!
-CLIP|ad_alivieskan-paikallisradion-tunnari|0.00|3.40|Tomar café juntos, sentados à mesa,
-CLIP|ad_alivieskan-paikallisradion-tunnari|3.40|3.80|pôr a conversa em dia
-CLIP|ad_alivieskan-paikallisradion-tunnari|7.20|6.70|e ouvir o rádio. Uma rádio para todos!
-CLIP|ad_alivieskan-paikallisradion-tunnari|24.33|1.84|Do bebê ao vovô, para todo mundo.
-CLIP|ad_alivieskan-ufokontaktihenkilot-ry|0.00|5.02|A Associação de Contatos com OVNIs de Alavieska finalmente foi fundada.
-CLIP|ad_alivieskan-ufokontaktihenkilot-ry|5.47|2.21|Você já foi abduzido por um OVNI?
-CLIP|ad_alivieskan-ufokontaktihenkilot-ry|7.83|2.45|Ou teve sonhos assustadores com OVNIs?
-CLIP|ad_alivieskan-ufokontaktihenkilot-ry|10.73|7.41|Seja qual for sua experiência, compartilhe-a com pessoas como você.
-CLIP|ad_alivieskan-ufokontaktihenkilot-ry|18.14|4.54|Ligue para nós pelo número 245-283.
-CLIP|ad_alivieskan-ufokontaktihenkilot-ry|24.98|4.56|Ou envie seus dados pelo correio para a associação:
-CLIP|ad_alivieskan-ufokontaktihenkilot-ry|29.54|1.78|Alivieskan Ufokontaktit ry,
-CLIP|ad_alivieskan-ufokontaktihenkilot-ry|31.58|5.12|Koivistankuja 4, 92500 Alavieska.
-CLIP|ad_amisauto1|3.47|2.10|Tudo de que você precisa para o carro. Amis-Auto KY.
-CLIP|ad_amisauto1|5.81|4.24|Perärykkimäentie, 82, 49212 Nulju.
-CLIP|ad_amisauto1|10.15|2.62|Amis-Auto: dirige para frente e para trás!
-CLIP|ad_amisauto2|1.90|2.12|Seu carro não aguenta mais ir à oficina?
-CLIP|ad_amisauto2|4.10|2.84|Sem problema: peça novos kits de carroceria com a gente.
-CLIP|ad_amisauto2|7.00|2.34|Amis-Auto: dirige para frente e para trás!
-CLIP|ad_amisauto2|9.34|2.08|Fibra de vidro de alta qualidade.
-CLIP|ad_amisauto3|1.78|2.50|Volante de rali: 349 mk.
-CLIP|ad_amisauto3|4.42|3.12|Medidor extra: 299 mk. Medidor de mistura: 549 mk.
-CLIP|ad_amisauto3|7.94|2.84|Amis-Auto: dirige para frente e para trás!
-CLIP|ad_amisauto4|8.62|1.48|Então peça já!
-CLIP|ad_amisauto4|10.54|0.86|Amis-Auto KY!
-CLIP|ad_amisauto4|11.58|1.36|Dirige para frente e para trás!
-CLIP|ad_amisauto5|2.06|3.04|Procurando peças para o carro? Temos o que você precisa!
-CLIP|ad_amisauto5|7.25|2.52|Kit de peças em oferta por apenas 6,5 mil mk.
-CLIP|ad_amisauto5|10.23|2.54|Amis-Auto: dirige para frente e para trás!
-CLIP|ad_amisauto6|5.23|2.00|Potência direto da terra do sol nascente!
-CLIP|ad_amisauto6|7.49|3.08|Carburador duplo, coletor de escape de aço e silencioso esportivo.
-CLIP|ad_amisauto6|10.63|2.38|Amis-Auto: dirige para frente e para trás!
-CLIP|ad_amisauto7|9.79|2.00|Dirige para frente e para trás!
-CLIP|ad_erkki-armas-hokkanen|0.00|1.74|Seu touro precisa ser ordenhado?
-CLIP|ad_erkki-armas-hokkanen|1.74|1.72|Sua vaca precisa de inseminação?
-CLIP|ad_erkki-armas-hokkanen|3.54|5.96|Erkki Armas Hokkanen está à sua disposição, com 40 anos de experiência.
-CLIP|ad_erkki-armas-hokkanen|9.60|4.36|Mãos firmes, noites puxadas: Erkki Armas vence qualquer dificuldade!
-CLIP|ad_folkradio_jingle|3.44|1.36|Eu ouço a Toive Radio.
-CLIP|ad_folkradio_jingle|5.22|2.40|Tocamos suas músicas favoritas
-CLIP|ad_folkradio_jingle|7.62|3.52|24 horas por dia, toda semana, o ano inteiro.
-CLIP|ad_hapytai|0.24|1.88|Coceira nas partes íntimas?
-CLIP|ad_hapytai|2.26|1.30|Está com piolhos pubianos?
-CLIP|ad_hapytai|3.72|1.22|Sem problema! Compre Pubisil,
-CLIP|ad_hapytai|4.94|2.46|o removedor de piolhos pubianos.
-CLIP|ad_hapytai|7.50|4.04|Peça já pelo telefone 0700 525 625.
-CLIP|ad_hapytai|11.80|2.16|Pubisil, contra piolhos pubianos.
-CLIP|ad_hapytai|14.42|2.74|Pubisil, Pubisil: piolhos pubianos, rua!
-CLIP|ad_kjar_jaatelo|0.08|1.78|O sorvete Beleza e Poder, famoso na TV,
-CLIP|ad_kjar_jaatelo|1.86|1.12|já chegou às lojas.
-CLIP|ad_kjar_jaatelo|3.26|1.88|Nos sabores moka com chocolate e cheesecake,
-CLIP|ad_kjar_jaatelo|5.14|1.46|ao estilo americano.
-CLIP|ad_kjar_jaatelo|7.78|3.88|Ah, que delícia! Até a Ritke vai gostar.
-CLIP|ad_ojutkangas_sairaala|2.67|1.36|Dor de cabeça e ressaca brava?
-CLIP|ad_ojutkangas_sairaala|5.19|4.72|Sem problema: Ilokaasu Ojutkangas abriu uma nova clínica em Oulu.
-CLIP|ad_ojutkangas_sairaala|9.99|2.82|Agora você não precisa mais viajar até Helsinque;
-CLIP|ad_ojutkangas_sairaala|12.81|3.54|a ajuda está na nova clínica de Oulu,
-CLIP|ad_ojutkangas_sairaala|16.35|4.90|onde nossa equipe especializada cuida até das ressacas mais fortes rapidinho.
-CLIP|ad_ojutkangas_sairaala|21.33|2.36|Venha à clínica Ojutkangas em Oulu.
-CLIP|ad_ojutkangas_sairaala|23.73|2.88|Alegria com o gás hilariante de Ojutkangas!
-CLIP|ad_radio_teimo|0.00|3.34|Alimentos e produtos para o dia a dia,
-CLIP|ad_radio_teimo|3.34|1.86|tudo na loja Teimo.
-CLIP|ad_radio_teimo|5.30|1.62|Na rua Alipiskantie.
-CLIP|ad_radio_teimo|7.22|2.70|Venham de perto ou de longe:
-CLIP|ad_radio_teimo|9.92|1.94|pastores e turistas são bem-vindos!
-CLIP|ad_suomi-mongolia_seura|0.00|1.12|Associação Finlândia-Mongólia.
-CLIP|ad_suomi-mongolia_seura|9.38|3.58|Celebre o Dia da Mongólia!
-CLIP|ad_suomi-mongolia_seura|13.14|2.82|Vamos unir nossos povos
-CLIP|ad_suomi-mongolia_seura|15.96|1.80|mais uma vez. Obrigado!
+
+# Radio advertisements present in My Winter Car
+CLIP|ad_tuiskula|0.28|1.94|* Você não pode perder essa festa! *
+CLIP|ad_tuiskula|2.22|2.78|* Na Tuiskula, em Nivala, dia 15 de julho. *
+CLIP|ad_tuiskula|5.16|2.54|* E-type, DJ Movo e Captain Jack. *
+CLIP|ad_tuiskula|8.06|2.32|* A atração de abertura é Rauski, filho da terra de Alavieska. *
+CLIP|ad_tuiskula|10.44|4.04|* Reserve seu ingresso pelo telefone 0700 523 4523. *
+CLIP|ad_tuiskula|15.10|1.30|* Nos vemos em Tuiskula! *
+CLIP|ad_alivieskan-paikallisradion-tunnari|0.00|3.40|* Tomar café juntos, sentados à mesa, *
+CLIP|ad_alivieskan-paikallisradion-tunnari|3.40|3.80|* pôr a conversa em dia *
+CLIP|ad_alivieskan-paikallisradion-tunnari|7.20|6.70|* e ouvir o rádio. Uma rádio para todos! *
+CLIP|ad_alivieskan-paikallisradion-tunnari|24.33|1.84|* Do bebê ao vovô, para todo mundo. *
+CLIP|ad_alivieskan-ufokontaktihenkilot-ry|0.00|5.02|* A Associação de Contatos com OVNIs de Alavieska finalmente foi fundada. *
+CLIP|ad_alivieskan-ufokontaktihenkilot-ry|5.47|2.21|* Você já foi abduzido por um OVNI? *
+CLIP|ad_alivieskan-ufokontaktihenkilot-ry|7.83|2.45|* Ou teve sonhos assustadores com OVNIs? *
+CLIP|ad_alivieskan-ufokontaktihenkilot-ry|10.73|7.41|* Seja qual for sua experiência, compartilhe-a com pessoas como você. *
+CLIP|ad_alivieskan-ufokontaktihenkilot-ry|18.14|4.54|* Ligue para nós pelo número 245-283. *
+CLIP|ad_alivieskan-ufokontaktihenkilot-ry|24.98|4.56|* Ou envie seus dados pelo correio para a associação: *
+CLIP|ad_alivieskan-ufokontaktihenkilot-ry|29.54|1.78|* Alivieskan Ufokontaktit ry, *
+CLIP|ad_alivieskan-ufokontaktihenkilot-ry|31.58|5.12|* Koivistankuja 4, 92500 Alavieska. *
+CLIP|ad_amisauto1|1.90|2.72|* Tudo para quem é apaixonado por carro. *
+CLIP|ad_amisauto1|4.87|5.28|* Amis-Auto KY, Perärykimäntie 82, 49212 Nuljuntavaara. *
+CLIP|ad_amisauto1|10.48|2.35|* Amis-Auto: dirigia de cabo a rabo! *
+CLIP|ad_amisauto2|2.00|2.23|* Seu carro já não chama atenção no posto? *
+CLIP|ad_amisauto2|4.31|2.71|* Encomende um kit de carroceria com a gente! *
+CLIP|ad_amisauto2|7.27|2.15|* Amis-Auto: dirigia de cabo a rabo! *
+CLIP|ad_amisauto2|9.43|2.26|* Fibra de vidro de alta qualidade! *
+CLIP|ad_amisauto3|1.69|2.87|* Volante de rali com uma pegada incrível! 849 mk! *
+CLIP|ad_amisauto3|4.58|3.73|* Medidores extras por 299 mk. Medidor de mistura por 549 mk! *
+CLIP|ad_amisauto3|8.31|2.74|* Amis-Auto: dirigia de cabo a rabo! *
+CLIP|ad_amisauto4|2.24|5.38|* Pneus Goomer Gobra 80T! Pneus de rali Europeiska! Pneus slick Sutasiko! *
+CLIP|ad_amisauto4|7.79|2.76|* Não fique aí parado. Peça agora! *
+CLIP|ad_amisauto4|10.59|2.46|* Amis-Auto: dirigia de cabo a rabo! *
+CLIP|ad_amisauto5|1.85|3.39|* O som agudo incomoda? Seus amigos riem de você? *
+CLIP|ad_amisauto5|5.83|4.50|* Subwoofers de 200 W em oferta por apenas 1.399 mk! *
+CLIP|ad_amisauto5|10.55|2.45|* Amis-Auto: dirigia de cabo a rabo! *
+CLIP|ad_amisauto6|1.88|2.22|* Na largada, seu carro fica plantado feito um pau na merda? *
+CLIP|ad_amisauto6|4.19|3.15|* A gente traz potência direto da terra do sol nascente! *
+CLIP|ad_amisauto6|7.47|3.23|* Carburadores duplos, escapamento de aço e silencioso de competição! *
+CLIP|ad_amisauto6|10.76|2.30|* Amis-Auto: dirigia de cabo a rabo! *
+CLIP|ad_amisauto7|1.81|1.95|* As garotas já nem olham pra você? *
+CLIP|ad_amisauto7|3.94|5.02|* A gente reforma os bancos com estampa de zebra, leopardo ou pelúcia! *
+CLIP|ad_amisauto7|9.37|2.45|* Amis-Auto: dirigia de cabo a rabo! *
+CLIP|ad_amisauto7|12.00|0.99|* E em breve você... *
+CLIP|ad_erkki-armas-hokkanen|0.12|1.62|* Seu touro precisa ser ordenhado? *
+CLIP|ad_erkki-armas-hokkanen|1.74|1.72|* Sua vaca precisa de inseminação? *
+CLIP|ad_erkki-armas-hokkanen|3.54|5.96|* Erkki Armas Hokkanen está à sua disposição, com 40 anos de experiência. *
+CLIP|ad_erkki-armas-hokkanen|9.60|4.36|* Mãos firmes, noites puxadas: Erkki Armas vence qualquer dificuldade! *
+CLIP|ad_folkradio_jingle|3.80|1.00|* Eu ouço a Toive Radio. *
+CLIP|ad_folkradio_jingle|5.22|2.40|* Tocamos suas músicas favoritas *
+CLIP|ad_folkradio_jingle|7.62|3.52|* 24 horas por dia, toda semana, o ano inteiro. *
+CLIP|ad_hapytai|0.60|1.52|* Coceira nas partes íntimas? *
+CLIP|ad_hapytai|2.26|1.30|* Está com piolhos pubianos? *
+CLIP|ad_hapytai|3.72|1.22|* Sem problema! Compre Pubisil, *
+CLIP|ad_hapytai|4.94|2.46|* o removedor de piolhos pubianos. *
+CLIP|ad_hapytai|7.50|4.04|* Peça já pelo telefone 0700 525 625. *
+CLIP|ad_hapytai|11.80|2.16|* Pubisil, contra piolhos pubianos. *
+CLIP|ad_hapytai|14.42|2.74|* Pubisil, Pubisil: piolhos pubianos, rua! *
+CLIP|ad_kjar_jaatelo|0.44|1.42|* O sorvete Beleza e Poder, famoso na TV, *
+CLIP|ad_kjar_jaatelo|1.86|1.12|* já chegou às lojas. *
+CLIP|ad_kjar_jaatelo|3.26|1.88|* Nos sabores moka com chocolate e cheesecake, *
+CLIP|ad_kjar_jaatelo|5.14|1.46|* ao estilo americano. *
+CLIP|ad_kjar_jaatelo|7.78|3.88|* Ah, que delícia! Até a Ritke vai gostar. *
+CLIP|ad_ojutkangas_sairaala|3.03|1.00|* Dor de cabeça e ressaca brava? *
+CLIP|ad_ojutkangas_sairaala|5.19|4.72|* Sem problema: Ilokaasu Ojutkangas abriu uma nova clínica em Oulu. *
+CLIP|ad_ojutkangas_sairaala|9.99|2.82|* Agora você não precisa mais viajar até Helsinque; *
+CLIP|ad_ojutkangas_sairaala|12.81|3.54|* a ajuda está na nova clínica de Oulu, *
+CLIP|ad_ojutkangas_sairaala|16.35|4.90|* onde nossa equipe especializada cuida até das ressacas mais fortes rapidinho. *
+CLIP|ad_ojutkangas_sairaala|21.33|2.36|* Venha à clínica Ojutkangas em Oulu. *
+CLIP|ad_ojutkangas_sairaala|23.73|2.88|* Alegria com o gás hilariante de Ojutkangas! *
+CLIP|ad_radio_teimo|0.34|3.00|* Alimentos e produtos para o dia a dia, *
+CLIP|ad_radio_teimo|3.34|1.86|* tudo na loja Teimo. *
+CLIP|ad_radio_teimo|5.30|1.62|* Na rua Alipiskantie. *
+CLIP|ad_radio_teimo|7.22|2.70|* Venham de perto ou de longe: *
+CLIP|ad_radio_teimo|9.92|1.94|* pastores e turistas são bem-vindos! *
+CLIP|ad_suomi-mongolia_seura|0.00|1.12|* Associação Finlândia-Mongólia. *
+CLIP|ad_suomi-mongolia_seura|9.38|3.58|* Celebre o Dia da Mongólia! *
+CLIP|ad_suomi-mongolia_seura|13.14|2.82|* Vamos unir nossos povos *
+CLIP|ad_suomi-mongolia_seura|15.96|1.80|* mais uma vez. Obrigado! *
 
 # Fleetari phone calls
 CLIP|call_fleetari01|0.24|1.70|Aqui é o Fleetari. Oi!
