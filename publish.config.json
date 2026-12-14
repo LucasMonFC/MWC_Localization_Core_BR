@@ -1,0 +1,22 @@
+{
+  "gameDomain": "mysummercar",
+  "modId": "3939",
+  "archivePreviousVersion": false,
+  "changelogFile": "CHANGELOG.md",
+  "packages": [
+    {
+      "key": "BrazilianPortuguese",
+      "nexusName": "MSC Localization Core BR",
+      "description": "Brazilian Portuguese translation for My Summer Car.",
+      "category": "main",
+      "zipName": "MSC_Localization_Core_BR-{version}.zip",
+      "content": [
+        "MSC_Localization_Core.dll",
+        "Assets/MSC_Localization_Core_BR"
+      ],
+      "exclude": [
+        "Assets/MSC_Localization_Core_BR/texture"
+      ]
+    }
+  ]
+}
