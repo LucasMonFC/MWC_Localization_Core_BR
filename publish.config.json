@@ -1,0 +1,22 @@
+{
+  "gameDomain": "mywintercar",
+  "modId": "213",
+  "archivePreviousVersion": false,
+  "changelogFile": "CHANGELOG.md",
+  "packages": [
+    {
+      "key": "BrazilianPortuguese",
+      "nexusName": "MWC_Localization_Core_BR",
+      "description": "Brazilian Portuguese translation for My Winter Car.",
+      "category": "main",
+      "zipName": "MWC_Localization_Core_BR-{version}.zip",
+      "content": [
+        "MWC_Localization_Core.dll",
+        "Assets/MWC_Localization_Core_BR"
+      ],
+      "exclude": [
+        "Assets/MWC_Localization_Core_BR/texture"
+      ]
+    }
+  ]
+}

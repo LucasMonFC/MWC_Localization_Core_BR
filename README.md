@@ -327,3 +327,21 @@ Press **F8** in-game to reload all configuration and translation files instantly
 ```
 
 `dotnet build` is **not** supported — the project is a legacy .NET Framework 3.5 csproj. `build.ps1` uses Visual Studio 2022's `MSBuild.exe` and auto-detects your My Winter Car install via the Steam registry + `libraryfolders.vdf`. Full details: [Setting up development environment](https://github.com/potatosalad775/MWC_Localization_Core/wiki/Setting-up-development-environment).
+
+### Publishing the Brazilian Portuguese pack
+
+`publish.ps1` builds the plugin and packages the DLL together with `Assets/MWC_Localization_Core_BR` for the [Brazilian Portuguese NexusMods page](https://www.nexusmods.com/mywintercar/mods/213). The `texture` subfolder is excluded from the ZIP. It uploads a new version of the existing active file; the first file must already be on the page.
+
+For a local packaging check that does not contact NexusMods:
+
+```powershell
+.\publish.ps1 -PackageOnly
+```
+
+The zip is written to the ignored `publish/` folder. To publish, create a [NexusMods API key](https://www.nexusmods.com/settings/api-keys), copy `.env.example` to `.env`, and fill in `NEXUSMODS_API_KEY`. The `.env` file is ignored by Git. Add a section for the release version from `MWC_Localization_Core.cs` to `CHANGELOG.md`, then review the target and package with:
+
+```powershell
+.\publish.ps1 -DryRun
+```
+
+When the preview is correct, run `.\publish.ps1`; the script asks for confirmation before uploading. `publish.config.json` controls the mod ID, package contents and output zip name. `-SkipBuild`, `-Only <key>`, `-Force`, and `-ArchivePreviousVersion` are available for maintainer recovery and release options; see `Get-Help .\publish.ps1 -Full`.
