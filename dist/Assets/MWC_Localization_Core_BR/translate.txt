@@ -716,6 +716,7 @@ HERÄÄ SUOMI = ACORDA, FINLÂNDIA
 KULUTUSKANAVA = CANAL DE CONSUMO
 euraavaksi = A SEGUIR
 SOITA NYT! = LIGUE AGORA!
+NIILO-NALLE POLITIIKASSA = NIILO-TANNELLE NA POLÍTICA
 
 //Computer POS
 CONNECTION ESTABLISHED: WAITING = CONEXÃO ESTABELECIDA: AGUARDANDO
@@ -1297,17 +1298,17 @@ TOTAL AUCTION PURCHASES = TOTAL DAS COMPRAS DO LEILÃO
 Hydrocopter keys = CHAVES DO HIDROCÓPTERO
 
 // Auction items
-Fridgerator = Frigobar
-Tool cart = Carrinho de ferramentas
-Wrecked Satsuma = Satsuma sucata
-Wrecked Maryada = Maryada sucata
-Wrecked Lamore = Lamore sucata
-Car audio system = Sistema de som automotivo
-Tractor engine = Motor de trator
-Truck engine = Motor de caminhão
-Trailer = Reboque
-Hydrocopter = Hidrocóptero
-Floor jack = Macaco de chão
+Fridgerator = FRIGOBAR
+Tool cart = CARRINHO DE FERRAMENTAS
+Wrecked Satsuma = SATSUMA SUCATA
+Wrecked Maryada = MARYADA SUCATA
+Wrecked Lamore = LAMORE SUCATA
+Car audio system = SISTEMA DE SOM AUTOMOTIVO
+Tractor engine = MOTOR DE TRATOR
+Truck engine = MOTOR DE CAMINHÃO
+Trailer = REBOQUE
+Hydrocopter = HIDROCÓPTERO
+Floor jack = MACACO DE CHÃO
 
 // Garage rental
 Tallivuokra = Aluguel da garagem
