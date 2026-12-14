@@ -1,13 +1,13 @@
 {
   "gameDomain": "mywintercar",
   "modId": "213",
-  "archivePreviousVersion": false,
+  "archivePreviousVersion": true,
   "changelogFile": "CHANGELOG.md",
   "packages": [
     {
       "key": "BrazilianPortuguese",
       "nexusName": "MWC_Localization_Core_BR",
-      "description": "Brazilian Portuguese translation for My Winter Car.",
+      "description": "Tradução em português brasileiro para My Winter Car.",
       "category": "main",
       "zipName": "MWC_Localization_Core_BR-{version}.zip",
       "content": [
