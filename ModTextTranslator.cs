@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
+using Harmony;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -27,6 +28,7 @@ namespace MSC_Localization_Core
         private const string ModsShopAssemblyName = "ModsShop";
         private const string ModsShopCartComponentName = "ModsShop.ShoppingCartUI";
         private const string DeliveryJobsAssemblyName = "DeliveryJobs";
+        private const string GoKartAssemblyName = "GoKart";
         private const string DeliveryJobsJobMapComponentName = "DeliveryJobs.JobMap";
         private const string DeliveryJobsPackageComponentName = "DeliveryJobs.DeliveryPackage";
         private const string DeliveryJobsDestinationSignComponentName = "DeliveryJobs.DestinationSign";
@@ -86,6 +88,7 @@ namespace MSC_Localization_Core
         private bool mscModApiShopAssemblyLoaded;
         private bool modsShopAssemblyLoaded;
         private bool deliveryJobsAssemblyLoaded;
+        private bool goKartHooksChecked;
         private bool powerDrillAssemblyLoaded;
         private Component powerDrillCatalogue;
         private bool powerDrillTranslationApplied;
@@ -107,6 +110,20 @@ namespace MSC_Localization_Core
         private bool hasSupportedModAssemblyLoaded;
         private readonly Dictionary<int, float> deliveryJobsPackageInfoBaseCharacterSizes = new Dictionary<int, float>();
 
+        private readonly TextureReplacementSurface textureSurface;
+        private static ModTextTranslator goKartTranslator;
+        private static MethodInfo goKartSetText;
+        private static FieldInfo goKartSignRoot;
+        private static bool goKartPrintHooked;
+        private static readonly Dictionary<object, string> goKartSigns = new Dictionary<object, string>();
+
+        public ModTextTranslator() { }
+
+        internal ModTextTranslator(TextureReplacementSurface textureSurface)
+        {
+            this.textureSurface = textureSurface;
+        }
+
         public string Name { get { return "ModTextTranslator"; } }
         public SurfaceCadence Cadence { get { return SurfaceCadence.Slow; } }
         public bool IsComplete
@@ -127,10 +144,106 @@ namespace MSC_Localization_Core
             textMeshTranslator = ctx.Translator;
             Reset();
             RefreshActiveModState(Application.loadedLevelName);
+            InstallGoKartHooks();
+            if (Application.loadedLevelName == "GAME")
+                RefreshGoKartSigns();
+        }
+
+        private void InstallGoKartHooks()
+        {
+            goKartTranslator = this;
+            if (goKartHooksChecked)
+                return;
+
+            Type sign = FindLoadedType(GoKartAssemblyName, "GoKartDevelopment.KartRaceSign");
+            if (sign == null)
+                return;
+            goKartHooksChecked = true;
+
+            const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
+            try
+            {
+                if (goKartSetText != null && goKartPrintHooked)
+                    return;
+
+                var harmony = HarmonyInstance.Create("MSC_Localization_Core_BR.GoKart");
+                if (goKartSetText == null)
+                {
+                    var draw = sign.GetMethod("SetText", flags, null, new[] { typeof(string) }, null);
+                    goKartSignRoot = sign.GetField("Root", flags);
+                    if (draw != null && goKartSignRoot != null)
+                    {
+                        harmony.Patch(draw, new HarmonyMethod(typeof(ModTextTranslator).GetMethod(
+                            nameof(TranslateGoKartSign), BindingFlags.Static | BindingFlags.NonPublic)), null, null);
+                        goKartSetText = draw;
+                    }
+                }
+                if (!goKartPrintHooked)
+                {
+                    var shop = sign.Assembly.GetType("GoKartDevelopment.KartShopLayout");
+                    var print = shop?.GetMethod("PrintedMaterial", flags, null, new[] { typeof(string), typeof(string) }, null);
+                    if (print != null && print.ReturnType == typeof(Material))
+                    {
+                        harmony.Patch(print, null, new HarmonyMethod(typeof(ModTextTranslator).GetMethod(
+                            nameof(ApplyGoKartArtwork), BindingFlags.Static | BindingFlags.NonPublic)), null);
+                        goKartPrintHooked = true;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                CoreConsole.Warning("[ModTextTranslator] Falha ao configurar as placas do GoKart: " + ex.Message);
+            }
+        }
+
+        private static void RefreshGoKartSigns()
+        {
+            if (goKartSetText == null)
+                return;
+
+            // F8 must redraw signs that the shop normally writes just once.
+            foreach (var sign in new List<object>(goKartSigns.Keys))
+            {
+                if ((goKartSignRoot.GetValue(sign) as GameObject) == null)
+                {
+                    goKartSigns.Remove(sign);
+                    continue;
+                }
+
+                try
+                {
+                    goKartSetText.Invoke(sign, new object[] { goKartSigns[sign] });
+                }
+                catch (Exception ex)
+                {
+                    CoreConsole.Warning("[ModTextTranslator] Falha ao redesenhar placa do GoKart: " + ex.GetBaseException().Message);
+                }
+            }
+        }
+
+        // GoKart rasterizes these lines into a texture, bypassing the HUD and TextMesh.
+        private static void TranslateGoKartSign(object __instance, ref string value)
+        {
+            if (string.IsNullOrEmpty(value))
+                return;
+            goKartSigns[__instance] = value;
+            string[] rows = value.Split('\n');
+            for (int i = 0; i < rows.Length; i++)
+                if (goKartTranslator.translations.TryTranslate(rows[i], null, out string translated))
+                    rows[i] = translated;
+            value = string.Join("\n", rows);
+        }
+
+        // The shop can create these materials after the regular texture pass.
+        private static void ApplyGoKartArtwork(Material __result)
+        {
+            goKartTranslator.textureSurface?.ApplyModMainTexture(__result);
         }
 
         public int InitialPass()
         {
+            if (Application.loadedLevelName == "GAME")
+                InstallGoKartHooks();
             return TryAttach(true);
         }
 
@@ -141,6 +254,9 @@ namespace MSC_Localization_Core
 
         public void Reset()
         {
+            if (Application.loadedLevelName != "GAME")
+                goKartSigns.Clear();
+
             attachedTextMeshComponents.Clear();
             activeTextMeshTargetCount = 0;
             dirtTrackAssemblyLoaded = false;

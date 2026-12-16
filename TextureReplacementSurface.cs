@@ -460,6 +460,14 @@ namespace MSC_Localization_Core
             return applied;
         }
 
+        internal void ApplyModMainTexture(Material material)
+        {
+            // The regular material pass finds anything created before the ZIPs load.
+            if (loadedSceneName == GameSceneName && material != null && ShouldLoadTextureMods()
+                && (isEnabled == null || isEnabled()))
+                ApplyMaterialProperty(material, "_MainTex");
+        }
+
         private int ApplyMaterialProperty(Material material, string propertyName)
         {
             try
