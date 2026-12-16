@@ -148,6 +148,12 @@ Oil filter - Brand new = FILTRO DE ÓLEO - NOVO
 
 //Part Inspector
 Valve lash - {0} mm = FOLGA DA VÁLVULA - {0} mm
+Intake valve lash - {0} mm = FOLGA DA VÁLVULA DE ADMISSÃO - {0} mm
+Exhaust valve lash - {0} mm = FOLGA DA VÁLVULA DE ESCAPE - {0} mm
+Wheel angle: {0} degrees = ÂNGULO DA RODA: {0}°
+Idle screw - {0}% tightness = PARAFUSO DA MARCHA LENTA - {0}% APERTADO
+Suspension bump - {0}% = COMPRESSÃO DA SUSPENSÃO - {0}%
+Suspension rebound - {0}% = RETORNO DA SUSPENSÃO - {0}%
 
 Brake Lines (Power Brakes) = LINHAS DE FREIO (FREIOS HIDRÁULICOS)
 Brake Lines (Standard Brakes) = LINHAS DE FREIO (FREIOS PADRÃO)
@@ -155,6 +161,8 @@ Brake Master Cylinder (Power Brakes) - {0} = CILINDRO MESTRE DE FREIO (FREIOS HI
 Brake Master Cylinder (Standard Brakes) - {0} = CILINDRO MESTRE DE FREIO (FREIOS PADRÃO) - {0}
 
 Size {0} = TAMANHO {0}
+Need screwdriver = USE UMA CHAVE DE FENDA
+Need wrench = USE UMA CHAVE DE BOCA
 
 Wrench Too Small = CHAVE PEQUENA DEMAIS
 Wrench Way Too Small = CHAVE INGLESA MUITO PEQUENA
@@ -170,6 +178,7 @@ Bumper ({0}) = PARA-CHOQUE ({0})
 Instrument Panel (Clock) = PAINEL DE INSTRUMENTOS (RELÓGIO)
 Instrument Panel (Tachometer) = PAINEL DE INSTRUMENTOS (TACÔMETRO)
 Instrument Panel (Standard) = PAINEL DE INSTRUMENTOS (PADRÃO)
+Instrument Panel (Racing) = PAINEL DE INSTRUMENTOS (CORRIDA)
 
 Exhaust Pipe Front (Standard) = TUBO DE ESCAPE DIANTEIRO (PADRÃO)
 Exhaust Pipe Front (GT) = TUBO DE ESCAPE DIANTEIRO (GT)
@@ -196,6 +205,7 @@ ground coffee - {0} = CAFÉ MOÍDO - {0}
 grill charcoal - {0} = CARVÃO PARA CHURRASCO - {0}
 brake fluid - {0} = FLUIDO DE FREIO - {0}
 automatic transmission fluid - {0} = FLUIDO DA TRANSMISSÃO AUTOMÁTICA - {0}
+two stroke fuel - {0} = COMBUSTÍVEL DOIS TEMPOS - {0}
 coolant - {0} = LÍQUIDO DE ARREFECIMENTO - {0}
 motor oil - {0} = ÓLEO DO MOTOR - {0}
 spray can - {0} = LATA DE SPRAY - {0}
@@ -203,6 +213,7 @@ mosquito spray - {0} = SPRAY ANTIMOSQUITO - {0}
 Fire Extinguisher - {0} = EXTINTOR DE INCÊNDIO - {0}
 spark plug - {0} = VELA DE IGNIÇÃO - {0}
 Fan belt - {0} = CORREIA DO VENTILADOR - {0}
+Alternator belt - {0} = CORREIA DO ALTERNADOR - {0}
 car light bulb - {0} = LÂMPADA DO CARRO - {0}
 
 Oil filter - {0}% dirty = FILTRO DE ÓLEO - {0}% SUJO
@@ -225,6 +236,42 @@ In terrible condition = ESTADO TERRÍVEL
 
 {0} - Intact = {0} - INTACTO
 {0} - Broken = {0} - QUEBRADO
+{0} - {1}% condition = {0} - {1}% DE CONDIÇÃO
+{0} - {1}% full = {0} - {1}% CHEIO
+{0} (Ratio {1}) - {2} = {0} (RELAÇÃO {1}) - {2}
+{0} (Ratio {1}) - {2}% condition = {0} (RELAÇÃO {1}) - {2}% DE CONDIÇÃO
+{0} ({1}% fresh) = {0} ({1}% DE FRESCOR)
+Alternator belt - {0}% Worn = CORREIA DO ALTERNADOR - {0}% DESGASTADA
+
+Moldy sausages = SALSICHAS MOFADAS
+Stale sausages = SALSICHAS PASSADAS
+Fine sausages = SALSICHAS ACEITÁVEIS
+Good sausages = SALSICHAS EM BOM ESTADO
+Fresh sausages = SALSICHAS FRESCAS
+Moldy pizza = PIZZA MOFADA
+Stale pizza = PIZZA PASSADA
+Fine pizza = PIZZA ACEITÁVEL
+Good pizza = PIZZA EM BOM ESTADO
+Fresh pizza = PIZZA FRESCA
+Moldy macaron box = MACARRÃO MOFADO
+Stale macaron box = MACARRÃO PASSADO
+Fine macaron box = MACARRÃO ACEITÁVEL
+Good macaron box = MACARRÃO EM BOM ESTADO
+Fresh macaron box = MACARRÃO FRESCO
+Moldy milk = LEITE MOFADO
+Stale milk = LEITE PASSADO
+Fine milk = LEITE ACEITÁVEL
+Good milk = LEITE EM BOM ESTADO
+Moldy moose meat = CARNE DE ALCE MOFADA
+Stale moose meat = CARNE DE ALCE PASSADA
+Fine moose meat = CARNE DE ALCE ACEITÁVEL
+Good moose meat = CARNE DE ALCE EM BOM ESTADO
+Fresh moose meat = CARNE DE ALCE FRESCA
+Moldy grilled moose meat = CARNE DE ALCE GRELHADA MOFADA
+Stale grilled moose meat = CARNE DE ALCE GRELHADA PASSADA
+Fine grilled moose meat = CARNE DE ALCE GRELHADA ACEITÁVEL
+Good grilled moose meat = CARNE DE ALCE GRELHADA EM BOM ESTADO
+Fresh grilled moose meat = CARNE DE ALCE GRELHADA FRESCA
 
 //BetterATM
 English = INGLÊS
