@@ -3,19 +3,24 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Text;
+using HutongGames.PlayMaker;
 using UnityEngine;
+using AudioPlay = HutongGames.PlayMaker.Actions.AudioPlay;
 
 namespace MWC_Localization_Core
 {
     /// <summary>
     /// Plays Portuguese transcript segments in sync with selected game audio clips.
-    /// Segment data lives in expanded_subtitles.txt; only AudioSources whose
-    /// clip or GameObject name occurs in that file are monitored after the one-time scan.
+    /// Monitors broadcast channels and AudioSources with a clip or GameObject
+    /// named in expanded_subtitles.txt.
     /// </summary>
     public sealed class ExpandedAudioSubtitleSurface : ITranslationSurface
     {
         private const string SubtitlePath = "GUI/Indicators/Subtitles";
         private const string SubtitleShadowName = "Shadow";
+        private const string TelevisionProgramsPath = "Systems/TV/TVPrograms";
+        private const string TelevisionSourceName = "AudioSourceTV";
+        private const float TelevisionIdleInterval = 0.25f;
         private const float AudioRewindTolerance = 0.25f;
         private const float MaxSubtitleDistance = 7f;
         private const float MinimumAudibleSourceVolume = 0.01f;
@@ -59,6 +64,7 @@ namespace MWC_Localization_Core
             public AudioSource Source;
             public SoundGroupVariation Variation;
             public int Priority;
+            public bool ChangesClip;
         }
 
         private sealed class VoiceGroup
@@ -79,7 +85,19 @@ namespace MWC_Localization_Core
         private string assetsFolder;
         private TextMesh subtitleMesh;
         private TextMesh shadowMesh;
+        private AudioSource televisionSource;
+        private FsmGameObject currentTelevision;
+        private TelevisionPlayback televisionSchedule;
+        private TelevisionPlayback televisionAds;
+        private float nextTelevisionProbe;
+        private AudioClip lastTelevisionClip;
+        private List<SubtitleSegment> televisionSegments;
+        private float televisionClipLength;
+        private float televisionWindowStart;
+        private float televisionWindowEnd;
+        private string televisionCaption;
         private AudioSource currentSource;
+        private AudioClip currentBroadcastClip;
         private List<SubtitleSegment> currentSegments;
         private int nextSegmentIndex;
         private float lastAudioTime = -1f;
@@ -96,7 +114,7 @@ namespace MWC_Localization_Core
 
         public string Name { get { return "ExpandedAudioSubtitleSurface"; } }
         public SurfaceCadence Cadence { get { return SurfaceCadence.PerFrame; } }
-        public bool IsComplete { get { return groups.Count == 0 && directSources.Count == 0; } }
+        public bool IsComplete { get { return groups.Count == 0 && directSources.Count == 0 && televisionSource == null; } }
 
         public void Initialize(TranslationContext ctx)
         {
@@ -128,13 +146,23 @@ namespace MWC_Localization_Core
 
         public int MonitorTick(float deltaTime)
         {
-            if (currentSource != null && !IsSourceAudibleToPlayer(currentSource))
+            if (currentSource != null && currentSource != televisionSource && (!IsSourceAudibleToPlayer(currentSource)
+                || (currentBroadcastClip != null && currentSource.clip != currentBroadcastClip)))
                 StopCurrentTrack();
 
+            UpdateTelevisionTrack();
             UpdateTracks();
 
             if (currentSource == null || currentSegments == null || currentSegments.Count == 0)
                 return 0;
+
+            // TV one-shots have their own clock. Never advance them with the
+            // AudioSource's main channel (which can stay at zero throughout).
+            if (currentSource == televisionSource)
+            {
+                WriteHudText(currentCaption);
+                return 0;
+            }
 
             float audioTime = currentSource.time;
             if (lastAudioTime >= 0f && audioTime < lastAudioTime - AudioRewindTolerance)
@@ -322,6 +350,15 @@ namespace MWC_Localization_Core
             groups.Clear();
             directSources.Clear();
             playing.Clear();
+            televisionSource = null;
+            currentTelevision = null;
+            televisionSchedule = null;
+            televisionAds = null;
+            nextTelevisionProbe = 0f;
+            lastTelevisionClip = null;
+            televisionSegments = null;
+            televisionCaption = null;
+            televisionClipLength = televisionWindowStart = televisionWindowEnd = 0f;
         }
 
         private void ScanAudioSources()
@@ -333,9 +370,23 @@ namespace MWC_Localization_Core
             for (int i = 0; i < sources.Length; i++)
             {
                 AudioSource source = sources[i];
-                if (source == null || !TryResolveScript(source, out _)) continue;
+                if (source == null) continue;
+                if (clipSubtitles.Count != 0 && source.gameObject.name == TelevisionSourceName)
+                {
+                    televisionSource = source;
+                    count++;
+                    continue;
+                }
+                bool changesClip = clipSubtitles.Count != 0 && IsBroadcastSource(source);
+                if (!changesClip && !TryResolveScript(source, out _)) continue;
 
-                var voice = new Voice { Source = source, Priority = count++ };
+                var voice = new Voice { Source = source, Priority = count++, ChangesClip = changesClip };
+                if (changesClip)
+                {
+                    directSources.Add(voice);
+                    continue;
+                }
+
                 var variation = source.GetComponent<SoundGroupVariation>();
                 var owner = variation != null && variation.VarAudio == source && !source.playOnAwake
                     ? variation.ParentGroup : null;
@@ -355,7 +406,34 @@ namespace MWC_Localization_Core
                 group.Voices.Add(voice);
             }
 
+            if (televisionSource != null)
+            {
+                GameObject programs = LocalizationUtils.FindGameObjectIncludingInactive(TelevisionProgramsPath);
+                if (programs != null)
+                {
+                    foreach (PlayMakerFSM fsm in programs.GetComponents<PlayMakerFSM>())
+                    {
+                        switch (fsm.FsmName)
+                        {
+                            case "Functions": currentTelevision = fsm.FsmVariables?.FindFsmGameObject("CurrentTV"); break;
+                            case "Schedule": televisionSchedule = new TelevisionPlayback(fsm); break;
+                            case "ADs": televisionAds = new TelevisionPlayback(fsm); break;
+                        }
+                    }
+                }
+                if (televisionSchedule == null || televisionAds == null)
+                    CoreConsole.Print("[ExpandedAudioSubtitleSurface] TV: programação ou anúncios do PlayMaker não encontrados");
+            }
+
             CoreConsole.Print("[ExpandedAudioSubtitleSurface] Fontes de áudio monitoradas: " + count);
+        }
+
+        // The radio FSMs assign clips after the initial scan and move the
+        // channels to the active radio, so match the scene's source names.
+        private static bool IsBroadcastSource(AudioSource source)
+        {
+            string name = source.gameObject.name;
+            return name == "Channel1" || name == "Folk";
         }
 
         // External scripts can call AudioSource.Play without notifying MasterAudio.
@@ -447,13 +525,14 @@ namespace MWC_Localization_Core
 
         private static bool IsSourcePlayingAudibly(AudioSource source)
         {
-            if (source == null || !source.isActiveAndEnabled || !source.isPlaying)
-                return false;
+            return source != null && source.isPlaying && IsSourceUnmuted(source);
+        }
 
-            GameObject owner = source.gameObject;
-            return owner != null && owner.activeInHierarchy && !source.mute
-                && !(source.volume < MinimumAudibleSourceVolume || AudioListener.pause
-                    || AudioListener.volume < MinimumAudibleSourceVolume);
+        private static bool IsSourceUnmuted(AudioSource source)
+        {
+            return source.isActiveAndEnabled && !source.mute
+                && source.volume >= MinimumAudibleSourceVolume && !AudioListener.pause
+                && AudioListener.volume >= MinimumAudibleSourceVolume;
         }
 
         private bool IsSourceInRange(AudioSource source)
@@ -595,9 +674,163 @@ namespace MWC_Localization_Core
         {
             ClearCurrentCaption();
             currentSource = null;
+            currentBroadcastClip = null;
             currentSegments = null;
             nextSegmentIndex = 0;
             lastAudioTime = -1f;
+        }
+
+        // Schedule and ADs each have one AudioPlay per playback state. Cache the
+        // action, including a miss, but read its live clip variable and clock.
+        private sealed class TelevisionPlayback
+        {
+            private readonly PlayMakerFSM fsm;
+            private FsmState state;
+            private AudioPlay play;
+
+            public TelevisionPlayback(PlayMakerFSM fsm)
+            {
+                this.fsm = fsm;
+            }
+
+            public AudioClip GetOneShot(out float time)
+            {
+                time = 0f;
+                if (fsm == null || !fsm.isActiveAndEnabled) return null;
+                FsmState active = fsm.Fsm?.ActiveState;
+                if (active == null) return null;
+                if (active != state)
+                {
+                    state = active;
+                    play = null;
+                    foreach (var action in state.Actions)
+                    {
+                        if (action is AudioPlay audioPlay)
+                        {
+                            play = audioPlay;
+                            break;
+                        }
+                    }
+                }
+                if (play == null || !play.Enabled) return null;
+                // PlayOneShot starts on state entry, even if the TV is off.
+                time = state.StateTime;
+                return play.oneShotClip?.Value as AudioClip;
+            }
+        }
+
+        private void UpdateTelevisionTrack()
+        {
+            if (nextTelevisionProbe > 0f && Time.unscaledTime < nextTelevisionProbe) return;
+            AudioSource source = televisionSource;
+            if (source == null) return;
+
+            if (!IsSourceUnmuted(source))
+            {
+                nextTelevisionProbe = Time.unscaledTime + TelevisionIdleInterval;
+                if (currentSource == source) StopCurrentTrack();
+                return;
+            }
+            nextTelevisionProbe = 0f;
+            GameObject television = currentTelevision?.Value;
+            bool inRange = television != null
+                ? television.activeInHierarchy && GetNearestListenerDistance(television.transform.position) <= MaxSubtitleDistance
+                : IsSourceInRange(source);
+            if (!inRange)
+            {
+                if (currentSource == source) StopCurrentTrack();
+                return;
+            }
+
+            float time = 0f;
+            AudioClip clip = televisionAds?.GetOneShot(out time);
+            if (clip == null) clip = televisionSchedule?.GetOneShot(out time);
+            bool oneShot = clip != null;
+            if (!oneShot && source.isPlaying)
+            {
+                clip = source.clip;
+                time = source.time;
+            }
+            if (clip != lastTelevisionClip)
+            {
+                lastTelevisionClip = clip;
+                televisionSegments = null;
+                televisionWindowEnd = 0f;
+                televisionCaption = null;
+                if (clip != null)
+                {
+                    televisionClipLength = clip.length;
+                    string name = clip.name;
+                    clipSubtitles.TryGetValue(name, out televisionSegments);
+                    CoreConsole.Print($"[ExpandedAudioSubtitleSurface] TV: {name}, {(oneShot ? "PlayOneShot" : "Play")}, {time:F1}s, {televisionSegments?.Count ?? 0} trechos");
+                }
+            }
+            if (clip == null || televisionSegments == null || time >= televisionClipLength)
+            {
+                if (currentSource == source) StopCurrentTrack();
+                return;
+            }
+
+            if (time < televisionWindowStart || time >= televisionWindowEnd)
+                ResolveTelevisionCaption(time);
+            else if (currentSource == source)
+                return;
+            if (televisionCaption == null)
+            {
+                if (currentSource == source) StopCurrentTrack();
+                return;
+            }
+
+            // Let audible TV cues take priority over a broadcast already on the HUD.
+            // Leave nearby character dialogue on the HUD until its track ends.
+            if (currentSource != null && currentBroadcastClip == null)
+                return;
+
+            if (currentSource != source || currentBroadcastClip != clip)
+            {
+                StopCurrentTrack();
+                currentSource = source;
+                currentBroadcastClip = clip;
+                currentSegments = televisionSegments;
+            }
+            currentCaption = televisionCaption;
+        }
+
+        // Cache silent gaps too. Seeking or restarting the same clip can cross
+        // either boundary, so locate the cue by its actual playback time.
+        private void ResolveTelevisionCaption(float time)
+        {
+            var segments = televisionSegments;
+            int low = 0;
+            int high = segments.Count;
+            while (low < high)
+            {
+                int mid = low + (high - low) / 2;
+                if (segments[mid].Timestamp <= time) low = mid + 1;
+                else high = mid;
+            }
+
+            televisionWindowEnd = low < segments.Count ? segments[low].Timestamp : televisionClipLength;
+            if (low == 0)
+            {
+                televisionWindowStart = 0f;
+                televisionCaption = null;
+                return;
+            }
+
+            SubtitleSegment segment = segments[low - 1];
+            televisionWindowStart = segment.Timestamp;
+            televisionCaption = segment.Text;
+            if (segment.Duration <= 0f) return;
+
+            float end = segment.Timestamp + segment.Duration;
+            if (time >= end)
+            {
+                televisionWindowStart = end;
+                televisionCaption = null;
+            }
+            else if (end < televisionWindowEnd)
+                televisionWindowEnd = end;
         }
 
         private void UpdateTracks()
@@ -618,7 +851,8 @@ namespace MWC_Localization_Core
             CollectPlayingSources();
             for (int i = 0; i < playing.Count; i++)
             {
-                AudioSource source = playing[i].Source;
+                Voice voice = playing[i];
+                AudioSource source = voice.Source;
                 bool overhead = hasOverhead && IsOverheadSource(source);
                 if (overhead ? FindOverheadTrack(source) != null : currentSource != null || !IsSourceInRange(source))
                     continue;
@@ -631,6 +865,7 @@ namespace MWC_Localization_Core
                 }
 
                 currentSource = source;
+                currentBroadcastClip = voice.ChangesClip ? source.clip : null;
                 currentSegments = script;
                 nextSegmentIndex = 0;
                 lastAudioTime = -1f;
