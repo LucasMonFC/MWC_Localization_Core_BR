@@ -268,7 +268,7 @@ Matching covers game materials, camera overlays, UI sprites, GUI textures and Pl
 
 Special cases:
 - `drivers_lincence` is only applied in the Main Menu; every other texture is only applied in-game.
-- **Minigame titles**: Wild Vest and Fishgame share the name `title`. Keep the original dimensions so each image reaches the right game. A numeric suffix from the exporter (e.g. `title #123.png`) is optional.
+- **Wild Vest and Fishgame** both use a texture named `title`. Keep the original dimensions so the mod can tell them apart. Wild Vest uses 320 × 240 and Fishgame uses 255 × 50. For one game, use `title.png`. For both, name the second image `title #2.png`. The number can change between exports. The mod skips mismatched sizes. Wild Vest also uses `help 1.png` for its instructions.
 - **Rally registration card**: the card's textures are swapped at runtime, so renderers under `RallyRegistration` look up `<texture name>card` instead (e.g. `rally_registercard.png`). `rally_registercard` is also applied to any material named `cover 1`.
 
 Players can turn this off with **Enable texture replacement** in the mod settings. The change takes effect on F8 or the next scene load; F8 restores the original textures.
