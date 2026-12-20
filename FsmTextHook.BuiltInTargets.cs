@@ -210,13 +210,13 @@ namespace MWC_Localization_Core
             AddTargetRule(byKey, "JOBS/HouseShit3/LOD/ShitNPC/Man/skeleton/pelvis/RotationPivot/spine_middle/spine_upper/collar_left/shoulder_left/arm_left/hand_left/finger_left/PayMoney", "", "", -1, "TAKE MONEY");
             AddTargetRule(byKey, "JOBS/HouseShit4/LOD/ShitNPC/Man/skeleton/pelvis/RotationPivot/spine_middle/spine_upper/collar_left/shoulder_left/arm_left/hand_left/finger_left/PayMoney", "", "", -1, "TAKE MONEY");
             AddTargetRule(byKey, "JOBS/HouseShit5/LOD/ShitNPC/Man/skeleton/pelvis/RotationPivot/spine_middle/spine_upper/collar_left/shoulder_left/arm_left/hand_left/finger_left/PayMoney", "", "", -1, "TAKE MONEY");
-            AddTargetRule(byKey, "JOBS/HouseWood1/LOD/WoodPos/NPCWood/WoodCaller1/skeleton/pelvis/spine_middle/spine_upper/collar_right/shoulder_right/arm_right/hand_right/PayMoney", "", "", -1, "TAKE MONEY");
+            AddTargetRule(byKey, "JOBS/HouseWood1/LOD/CarPos/NPCWood/WoodCaller1/skeleton/pelvis/spine_middle/spine_upper/collar_right/shoulder_right/arm_right/hand_right/PayMoney", "", "", -1, "TAKE MONEY");
             AddTargetRule(byKey, "JOBS/HouseWood2/LOD/NPCWood/WoodCaller2/skeleton/pelvis/spine_middle/spine_upper/collar_right/shoulder_right/arm_right/hand_right/PayMoney", "", "", -1, "TAKE MONEY");
             AddTargetRule(byKey, "JOBS/HouseWood3/LOD/NPCWood/WoodCaller3/skeleton/pelvis/spine_middle/spine_upper/collar_right/shoulder_right/arm_right/hand_right/PayMoney", "", "", -1, "TAKE MONEY");
             AddTargetRule(byKey, "JOBS/HouseWood4/LOD/NPCWood/WoodCaller4/skeleton/pelvis/spine_middle/spine_upper/collar_right/shoulder_right/arm_right/hand_right/PayMoney", "", "", -1, "TAKE MONEY");
             AddTargetRule(byKey, "JOBS/TAXIJOB/Customer1/TaxiWalker/Char/skeleton/pelvis/spine_middle/spine_upper/collar_right/shoulder_right/arm_right/hand_right/PayMoney", "", "", -1, "TAKE MONEY");
             AddTargetRule(byKey, "JOBS/JOKKEJOB/PivotJokkeWalker/Jokke/Char/skeleton/pelvis/spine_middle/spine_upper/collar_right/shoulder_right/arm_right/hand_right/PayMoney", "", "", -1, "TAKE MONEY");
-            AddTargetRule(byKey, "JOBS/KILJUGUY/HikerPivot/Hitchhiker/Char/skeleton/pelvis/spine_middle/spine_upper/collar_right/shoulder_right/arm_right/hand_right/PayMoney", "", "", -1, "TAKE MONEY");
+            AddTargetRule(byKey, "JOBS/UNCLE/Uncle/UncleWalker/Char/skeleton/pelvis/spine_middle/spine_upper/collar_right/shoulder_right/arm_right/hand_right/PayMoney", "", "", -1, "TAKE MONEY");
             AddTargetRule(byKey, "JOBS/JOKKEHOME/HouseDrunkNew/KiljuBuyer/Char/skeleton/pelvis/spine_middle/spine_upper/collar_left/shoulder_left/arm_left/hand_left/PayMoney", "", "", -1, "TAKE MONEY");
             AddTargetRule(byKey, "PERAPORTTI/Building/LOD100/ATM/Automat/MoneyTrigger", "", "", -1, "TAKE MONEY");
 
@@ -347,12 +347,6 @@ namespace MWC_Localization_Core
             AddTargetRule(byKey, "COMPUTER/SYSTEM/Kaappis-Wildvest/Mekaanikka", "", "State 2", 0, "Win! Press enter");
             AddTargetRule(byKey, "COMPUTER/SYSTEM/Kaappis-Wildvest/Mekaanikka", "", "Lose", 0, "YOU LOSE");
             AddTargetRule(byKey, "COMPUTER/SYSTEM/Kaappis-Wildvest/Mekaanikka", "", "Lose", 0, "Traumatized! Game over!");
-
-            // COMPUTER: RAMI Simppa&Jokke adventure text
-            AddTargetRule(byKey, "COMPUTER/SYSTEM/RAMI-Simppa&Jokke/Seikailu-Tekstit/Text-Lersman-Antenna", "", "", -1, "Antenna");
-            AddTargetRule(byKey, "COMPUTER/SYSTEM/RAMI-Simppa&Jokke/ItemsHeld/Item09-WineBottle", "", "", -1, "Wine bottle");
-            AddTargetRule(byKey, "COMPUTER/SYSTEM/RAMI-Simppa&Jokke/ItemsHeld/Item09-WineBottle", "", "", -1, "Sacramental wine");
-            AddTargetRule(byKey, "COMPUTER/SYSTEM/RAMI-Simppa&Jokke/Seikailu-Tekstit/Text-Lersman-Oven", "", "", -1, "Oven");
 
             // Sheets: Service Payment line items (Fleetari breakdown source)
             AddTargetRule(byKey, "REPAIRSHOP/Jobs/RimPolish", "Work", "Polish", 2, "Vanteiden kiilotus / Rim polish");

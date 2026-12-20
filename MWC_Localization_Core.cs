@@ -19,7 +19,7 @@ namespace MWC_Localization_Core
         public override string ID => "MWC_Localization_Core_BR";
         public override string Name => "MWC_Localization_Core";
         public override string Author => "potatosalad775&LucasMonOficial";
-        public override string Version => "1.6.9";
+        public override string Version => "1.7.0";
         public override string Description => "Núcleo de localização multilíngue para My Winter Car";
         public override Game SupportedGames => Game.MyWinterCar;
 
@@ -122,7 +122,8 @@ namespace MWC_Localization_Core
 
         private void RefreshAudioSubtitles()
         {
-            if (audioSubtitles == null) return;
+            // PostLoad reads the current setting before it starts the scheduler.
+            if (audioSubtitles == null || lateUpdateHandler == null) return;
             if (isReloading)
             {
                 audioRefreshPending = true;
@@ -130,8 +131,7 @@ namespace MWC_Localization_Core
             }
             audioRefreshPending = false;
             audioSubtitles.InitialPass();
-            if (lateUpdateHandler != null)
-                lateUpdateHandler.RefreshSurface(audioSubtitles);
+            lateUpdateHandler.RefreshSurface(audioSubtitles);
         }
 
         private void Mod_OnMenuLoad()
@@ -275,7 +275,7 @@ namespace MWC_Localization_Core
                 TranslateScene();
                 MarkSceneTranslated("GAME");
                 // The classifieds cover is composed during loading from the scene materials.
-                RunSurfaceInitialPasses("Initial ");
+                RunSurfaceInitialPasses("Initial ", deferAudio: true);
                 config.ApplyGameObjectAdjustments();
             }
             else if (sceneName == "Intro" && ShouldTranslateScene("Intro"))
@@ -384,12 +384,14 @@ namespace MWC_Localization_Core
         private bool ShouldTranslateScene(string scene) { return !translatedScenes.Contains(scene); }
         private void MarkSceneTranslated(string scene) { translatedScenes.Add(scene); }
 
-        private void RunSurfaceInitialPasses(string logPrefix)
+        private void RunSurfaceInitialPasses(string logPrefix, bool deferAudio = false)
         {
             if (surfaces == null) return;
             bool game = Application.loadedLevelName == "GAME";
             for (int i = 0; i < surfaces.Count; i++)
             {
+                // Only PostLoad can start audio monitoring. Keep the early magazine pass.
+                if (deferAudio && surfaces[i] == audioSubtitles) continue;
                 // These proxy trees exist only in GAME. Avoid inactive-object scans in the menu.
                 if (!game && (surfaces[i] is ArrayListProxyHandler || surfaces[i] is HashTableProxyHandler
                     || surfaces[i] is FsmArrayTranslator)) continue;
@@ -530,25 +532,21 @@ namespace MWC_Localization_Core
 
                 if (Application.loadedLevel != reloadLevel) yield break;
 
-                // Drop translation data
                 if (lateUpdateHandler != null) lateUpdateHandler.ClearCache();
                 translations.Clear();
                 translations.ResetPatterns();
                 if (surfaces != null)
                 {
-                    for (int i = 0; i < surfaces.Count; i++)
-                        surfaces[i].ClearTranslations();
+                    // Restore positions and PlayMaker references before releasing the assets.
+                    foreach (var surface in surfaces)
+                    {
+                        surface.Reset();
+                        surface.ClearTranslations();
+                    }
                 }
-
-                // Clear global + service caches; let surfaces reset their own runtime state.
                 LocalizationUtils.ClearCaches();
                 translator.ClearRuntimeCaches();
                 config.ClearTextAdjustmentCaches();
-                if (surfaces != null)
-                {
-                    for (int i = 0; i < surfaces.Count; i++)
-                        surfaces[i].Reset();
-                }
 
                 // Keep the data replacement atomic. A scene change must never see
                 // cleared dictionaries or partially initialized surfaces.
@@ -595,14 +593,8 @@ namespace MWC_Localization_Core
                     TextMesh tm = allTextMeshes[i];
                     if (tm == null) continue;
                     string path = LocalizationUtils.GetGameObjectPath(tm.gameObject);
-                    // Translated meshes already receive their mapped font. Reapply
-                    // fonts to the remaining labels too, including forced-font paths.
-                    if (!translate || !translator.TranslateAndApplyFont(tm, path))
-                    {
-                        if (string.IsNullOrEmpty(tm.text) && !LocalizationConfig.IsForcedFontPath(path))
-                            continue;
-                        translator.ApplyCustomFont(tm, path);
-                    }
+                    if (!translator.ApplySceneText(tm, path, translate, reapplyFonts: true, out _))
+                        continue;
                     reappliedCount++;
                 }
 
@@ -662,11 +654,10 @@ namespace MWC_Localization_Core
 
                 string path = LocalizationUtils.GetGameObjectPath(tm.gameObject);
 
-                // Successful translation already applied the mapped font and adjustments.
-                if (translator.TranslateAndApplyFont(tm, path))
-                    translatedCount++;
-                else if (LocalizationConfig.IsForcedFontPath(path) && translator.ApplyFontOnly(tm, path))
-                    forcedFontAppliedCount++;
+                if (!translator.ApplySceneText(tm, path, translate: true, reapplyFonts: false, out bool fontOnly))
+                    continue;
+                if (fontOnly) forcedFontAppliedCount++;
+                else translatedCount++;
             }
 
             CoreConsole.Print($"[{Name}] Tradução da cena concluída: {translatedCount}/{allTextMeshes.Length} objetos TextMesh traduzidos, passe de fonte forçada: {forcedFontAppliedCount}");

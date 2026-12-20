@@ -11,11 +11,11 @@ namespace MWC_Localization_Core
     {
         /// <summary>InitialPass only; MonitorTick is never called.</summary>
         OncePerScene,
-        /// <summary>Every LateUpdate frame. For HUD-style monitors that mirror text per frame.</summary>
+        /// <summary>Every LateUpdate frame. Used for active subtitles and deferred texture work.</summary>
         PerFrame,
-        /// <summary>FSM_SOURCE_POLL_INTERVAL. For small dynamic FSM sources that the game rebuilds per screen open.</summary>
+        /// <summary>FSM_SOURCE_POLL_INTERVAL. Retry unresolved mod integrations.</summary>
         Fast,
-        /// <summary>CHAT_MONITOR_INTERVAL (~1s). For dynamic-but-cheap monitors like TV chat with per-slot caching.</summary>
+        /// <summary>CHAT_MONITOR_INTERVAL (~1s). Reserved for compatibility.</summary>
         Medium,
         /// <summary>ARRAY_MONITOR_INTERVAL, staggered across surfaces. For ArrayList/HashTable proxies that lazy-load.</summary>
         Slow,

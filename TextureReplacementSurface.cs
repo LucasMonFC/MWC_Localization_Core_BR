@@ -19,7 +19,7 @@ namespace MWC_Localization_Core
         private const string GameSceneName = "GAME";
         private const string TextureFolderName = "texture";
         private const string DriversLicenceTextureName = "drivers_lincence";
-        private const string WildVestTitleTextureName = "title";
+        private const string SharedTitleTextureName = "title";
         private const string PokerMachinePath = "PERAPORTTI/Building/LOD100/VideoPoker/GameLogic/Rami-Pokeri";
         private const string RallyRegistrationObjectPath = "RallyRegistration";
         private const string RallyRegistrationFsmName = "Setup";
@@ -134,7 +134,6 @@ namespace MWC_Localization_Core
             textureFolder = ctx != null && !string.IsNullOrEmpty(ctx.AssetsFolder)
                 ? Path.Combine(ctx.AssetsFolder, TextureFolderName)
                 : null;
-            ResetRuntimeState();
         }
 
         public int InitialPass()
@@ -177,7 +176,8 @@ namespace MWC_Localization_Core
             applied += ApplyImageSprites();
             if (loadedSceneName == GameSceneName && sceneTextureKeys.Any(name => name.StartsWith("Pokeri-", StringComparison.OrdinalIgnoreCase)))
                 InstallPokerTextureHooks();
-            applied += InstallRallyRefreshHook(loadedSceneName);
+            if (sceneTextureKeys.Contains(RallyCoverReplacementTextureName))
+                applied += InstallRallyRefreshHook(loadedSceneName);
 
             pendingModTextureApply = false;
             hasApplied = true;
@@ -231,11 +231,9 @@ namespace MWC_Localization_Core
         {
             RestoreOriginalImageSprites();
             RestoreOriginalTextures();
-            RestorePlayMakerTextureReferences();
             DestroyReplacementSprites();
             DestroyReplacementTextures();
             replacementTextures.Clear();
-            ResetRuntimeState();
         }
 
         internal void CaptureTextureTargetsBeforeMods()
@@ -948,25 +946,28 @@ namespace MWC_Localization_Core
 
             // Multiple exported textures share the runtime name "title". Ignore the
             // exporter's numeric suffix and use dimensions to select the replacement.
-            if (string.IsNullOrEmpty(suffix) && TryGetWildVestTitle(source, out replacement, out matchedName))
-                return true;
+            string sourceName = source.name;
+            if (string.IsNullOrEmpty(suffix) && IsTitle(sourceName))
+                return TryGetTitleBySize(source, out replacement, out matchedName);
 
-            return TryGetReplacementTexture(source.name, suffix, out replacement, out matchedName);
+            return TryGetReplacementTexture(sourceName, suffix, out replacement, out matchedName);
         }
 
-        private bool TryGetWildVestTitle(Texture source, out Texture2D replacement, out string matchedName)
+        private static bool IsTitle(string name)
+        {
+            return string.Equals(GetTextureExportBaseName(name), SharedTitleTextureName, StringComparison.OrdinalIgnoreCase);
+        }
+
+        // Fishgame and Wild Vest share the same asset name. A size mismatch
+        // must end the lookup, even when the pack contains a plain title.png.
+        private bool TryGetTitleBySize(Texture source, out Texture2D replacement, out string matchedName)
         {
             replacement = null;
             matchedName = null;
-            if (source == null || !string.Equals(GetTextureExportBaseName(source.name), WildVestTitleTextureName,
-                StringComparison.OrdinalIgnoreCase))
-                return false;
-
             foreach (KeyValuePair<string, Texture2D> entry in replacementTextures)
             {
                 Texture2D candidate = entry.Value;
-                if (!string.Equals(GetTextureExportBaseName(entry.Key), WildVestTitleTextureName,
-                        StringComparison.OrdinalIgnoreCase)
+                if (!IsTitle(entry.Key)
                     || candidate == null
                     || candidate.width != source.width
                     || candidate.height != source.height)
@@ -983,6 +984,7 @@ namespace MWC_Localization_Core
         private static string GetTextureExportBaseName(string textureName)
         {
             string normalized = NormalizeTextureName(textureName);
+            if (string.IsNullOrEmpty(normalized)) return normalized;
             int suffixStart = normalized.LastIndexOf(" #", StringComparison.Ordinal);
             if (suffixStart <= 0 || suffixStart + 2 >= normalized.Length)
                 return normalized;
@@ -1030,16 +1032,13 @@ namespace MWC_Localization_Core
                 return false;
 
             Texture2D sourceTexture = sprite.texture;
-            if (!IsGameTexture(sourceTexture)) return false;
-            if (TryGetWildVestTitle(sourceTexture, out replacement, out matchedName))
-            {
-                return true;
-            }
+            if (sourceTexture == null || !IsGameTexture(sourceTexture)) return false;
+            string spriteName = sprite.name;
+            if (IsTitle(sourceTexture.name) || IsTitle(spriteName))
+                return TryGetTitleBySize(sourceTexture, out replacement, out matchedName);
 
-            if (TryGetReplacementTexture(sprite.name, out replacement, out matchedName))
-                return true;
-
-            return TryGetReplacementTexture(sourceTexture, null, out replacement, out matchedName);
+            return TryGetReplacementTexture(spriteName, out replacement, out matchedName)
+                || TryGetReplacementTexture(sourceTexture.name, out replacement, out matchedName);
         }
 
         private Sprite GetReplacementSprite(Sprite sourceSprite, Texture2D replacementTexture)
@@ -1250,7 +1249,7 @@ namespace MWC_Localization_Core
 
         private void LogTextureSummary()
         {
-            if (sceneTextureKeys.Count == 0)
+            if (sceneTextureKeys.Count == 0 || !CoreConsole.DebugEnabled)
                 return;
 
             int matched = sceneTextureKeys.Count(matchedTextureNames.Contains);

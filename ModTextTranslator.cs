@@ -35,6 +35,11 @@ namespace MWC_Localization_Core
         private static FieldInfo rivettPhoneProductsField;
         private static FieldInfo rivettTerminalScreenField;
         private static int i386OutputContext;
+        // I386 can draw the same output several times per frame. Keep each layout independent.
+        private const int MaxOutputEntries = 64;
+        private static readonly Dictionary<string, string> billsOutput = new Dictionary<string, string>(StringComparer.Ordinal);
+        private static readonly Dictionary<string, string> classifiedsOutput = new Dictionary<string, string>(StringComparer.Ordinal);
+        private static int outputRevision;
         private static PropertyInfo rivettProductLabelProperty;
         private static PropertyInfo rivettProductGroupProperty;
         private static MethodInfo rivettGroupNameMethod;
@@ -67,21 +72,30 @@ namespace MWC_Localization_Core
         public void Initialize(TranslationContext ctx)
         {
             activeTranslations = ctx != null ? ctx.Translations : null;
+            ClearOutputCache();
             RebuildRivettPhoneSearchIndex();
         }
 
         public int InitialPass()
         {
-            return TryInstallMagazineApiHooks() + TryInstallKarhuHooks() + TryInstallRusckoHooks()
-                + TryInstallRivettHooks() + TryInstallBillsOnlineHooks() + TryInstallClassifiedsOnlineHooks();
+            if (IsComplete) return 0;
+
+            Assembly[] assemblies = AppDomain.CurrentDomain.GetAssemblies();
+            return TryInstallMagazineApiHooks(assemblies) + TryInstallKarhuHooks(assemblies)
+                + TryInstallRusckoHooks(assemblies) + TryInstallRivettHooks(assemblies)
+                + TryInstallBillsOnlineHooks(assemblies) + TryInstallClassifiedsOnlineHooks(assemblies);
         }
 
         public int MonitorTick(float deltaTime)
         {
-            return TryInstallMagazineApiHooks() + TryInstallKarhuHooks() + TryInstallRusckoHooks()
-                + TryInstallRivettHooks()
-                + TryInstallBillsOnlineHooks() + TryInstallClassifiedsOnlineHooks()
-                + TranslateCurrentRusckoText(rusckoControllerInstance);
+            return InitialPass() + TranslateCurrentRusckoText(rusckoControllerInstance);
+        }
+
+        private static void ClearOutputCache()
+        {
+            billsOutput.Clear();
+            classifiedsOutput.Clear();
+            outputRevision = activeTranslations != null ? activeTranslations.Revision : 0;
         }
 
         public void Reset()
@@ -91,23 +105,22 @@ namespace MWC_Localization_Core
             rivettPhoneWindowDrawing = false;
             rivettTerminalCatalogBuilding = false;
             i386OutputContext = 0;
+            ClearOutputCache();
             ClearRivettPhoneSearchCache();
         }
 
         public void ClearTranslations()
         {
             activeTranslations = null;
-            rusckoControllerInstance = null;
             rivettPhoneTranslatedSearchNames.Clear();
-            ClearRivettPhoneSearchCache();
         }
 
-        private static int TryInstallMagazineApiHooks()
+        private static int TryInstallMagazineApiHooks(Assembly[] assemblies)
         {
             if (magazineApiResolved)
                 return 0;
 
-            Assembly apiAssembly = FindLoadedAssembly(MagazineApiAssemblyName);
+            Assembly apiAssembly = FindLoadedAssembly(assemblies, MagazineApiAssemblyName);
             if (apiAssembly == null)
                 return ResolveMissingMod(
                     ref magazineApiResolved,
@@ -145,12 +158,12 @@ namespace MWC_Localization_Core
             }
         }
 
-        private static int TryInstallKarhuHooks()
+        private static int TryInstallKarhuHooks(Assembly[] assemblies)
         {
             if (karhuResolved)
                 return 0;
 
-            Type subtitlesType = FindLoadedType(KarhuSubtitlesTypeName);
+            Type subtitlesType = FindLoadedType(assemblies, KarhuSubtitlesTypeName);
             if (subtitlesType == null)
                 return ResolveMissingMod(
                     ref karhuResolved,
@@ -177,12 +190,12 @@ namespace MWC_Localization_Core
             }
         }
 
-        private static int TryInstallRusckoHooks()
+        private static int TryInstallRusckoHooks(Assembly[] assemblies)
         {
             if (rusckoResolved)
                 return 0;
 
-            Type controllerType = FindLoadedType(RusckoControllerTypeName);
+            Type controllerType = FindLoadedType(assemblies, RusckoControllerTypeName);
             if (controllerType == null)
                 return ResolveMissingMod(
                     ref rusckoResolved,
@@ -227,12 +240,12 @@ namespace MWC_Localization_Core
             }
         }
 
-        private static int TryInstallRivettHooks()
+        private static int TryInstallRivettHooks(Assembly[] assemblies)
         {
             if (rivettResolved)
                 return 0;
 
-            Type terminalType = FindLoadedType(RivettTerminalTypeName);
+            Type terminalType = FindLoadedType(assemblies, RivettTerminalTypeName);
             if (terminalType == null)
                 return ResolveMissingMod(
                     ref rivettResolved,
@@ -269,7 +282,7 @@ namespace MWC_Localization_Core
                 InstallRivettPhoneWindowHooks(terminalType.Assembly);
                 InstallRivettComputerSearchHooks(terminalType.Assembly);
 
-                Type computerApiType = FindLoadedType(RivettComputerApiTypeName);
+                Type computerApiType = FindLoadedType(assemblies, RivettComputerApiTypeName);
                 MethodInfo notice = computerApiType != null ? computerApiType.GetMethod("Notice", instanceFlags) : null;
                 if (notice != null)
                     harmony.Patch(notice, prefix: new HarmonyMethod(translateRow));
@@ -284,12 +297,12 @@ namespace MWC_Localization_Core
             }
         }
 
-        private static int TryInstallBillsOnlineHooks()
+        private static int TryInstallBillsOnlineHooks(Assembly[] assemblies)
         {
             if (billsOnlineResolved)
                 return 0;
 
-            Type billsType = FindLoadedType(BillsOnlineTypeName);
+            Type billsType = FindLoadedType(assemblies, BillsOnlineTypeName);
             if (billsType == null)
                 return ResolveMissingMod(ref billsOnlineResolved,
                     "BillsOnline não está carregado; sem tradução do painel de contas do computador nesta sessão.");
@@ -303,7 +316,7 @@ namespace MWC_Localization_Core
                 if (update == null || begin == null || end == null)
                     return LogOnlineModHookFailure(ref billsOnlineResolved, "Métodos de exibição do BillsOnline não encontrados.");
 
-                EnsureI386OutputHooks();
+                EnsureI386OutputHooks(assemblies);
                 EnsureHarmony().Patch(update, prefix: new HarmonyMethod(begin), postfix: new HarmonyMethod(end));
                 billsOnlineResolved = true;
                 CoreConsole.Print("[ModTextTranslator] Hook instalado para BillsOnline");
@@ -315,12 +328,12 @@ namespace MWC_Localization_Core
             }
         }
 
-        private static int TryInstallClassifiedsOnlineHooks()
+        private static int TryInstallClassifiedsOnlineHooks(Assembly[] assemblies)
         {
             if (classifiedsOnlineResolved)
                 return 0;
 
-            Type catalogueType = FindLoadedType(ClassifiedsOnlineTypeName);
+            Type catalogueType = FindLoadedType(assemblies, ClassifiedsOnlineTypeName);
             if (catalogueType == null)
                 return ResolveMissingMod(ref classifiedsOnlineResolved,
                     "ClassifiedsOnlineCatalogue não está carregado; sem tradução do catálogo de classificados nesta sessão.");
@@ -334,7 +347,7 @@ namespace MWC_Localization_Core
                 if (update == null || begin == null || end == null)
                     return LogOnlineModHookFailure(ref classifiedsOnlineResolved, "Métodos de exibição do ClassifiedsOnlineCatalogue não encontrados.");
 
-                EnsureI386OutputHooks();
+                EnsureI386OutputHooks(assemblies);
                 EnsureHarmony().Patch(update, prefix: new HarmonyMethod(begin), postfix: new HarmonyMethod(end));
                 classifiedsOnlineResolved = true;
                 CoreConsole.Print("[ModTextTranslator] Hook instalado para ClassifiedsOnlineCatalogue");
@@ -347,12 +360,12 @@ namespace MWC_Localization_Core
             }
         }
 
-        private static void EnsureI386OutputHooks()
+        private static void EnsureI386OutputHooks(Assembly[] assemblies)
         {
             if (i386OutputHooksInstalled)
                 return;
 
-            Type i386Type = FindLoadedType(I386TypeName);
+            Type i386Type = FindLoadedType(assemblies, I386TypeName);
             if (i386Type == null)
                 throw new MissingMemberException("I386API.I386 não está carregado.");
 
@@ -401,7 +414,17 @@ namespace MWC_Localization_Core
             if (i386OutputContext == 0 || string.IsNullOrEmpty(__0) || translations == null)
                 return;
 
-            string[] lines = __0.Split('\n');
+            if (outputRevision != translations.Revision) ClearOutputCache();
+            var cache = i386OutputContext == 1 ? billsOutput : classifiedsOutput;
+            string original = __0;
+            if (cache.TryGetValue(original, out string previous))
+            {
+                __0 = previous;
+                return;
+            }
+
+            bool changed = false;
+            string[] lines = original.Split('\n');
             for (int i = 0; i < lines.Length; i++)
             {
                 if (lines[i].Length == 0)
@@ -417,6 +440,7 @@ namespace MWC_Localization_Core
                 string translated = TranslateOnlineComputerLine(body, translations, i386OutputContext);
                 if (translated != body)
                 {
+                    changed = true;
                     string prefix = lines[i].Substring(0, leading);
                     if (i386OutputContext == 2)
                         prefix = RecenterClassifiedsLine(prefix, body, translated);
@@ -426,7 +450,9 @@ namespace MWC_Localization_Core
                 }
             }
 
-            __0 = string.Join("\n", lines);
+            if (changed) __0 = string.Join("\n", lines);
+            if (cache.Count >= MaxOutputEntries) cache.Clear();
+            cache[original] = __0;
         }
 
         private static string TranslateOnlineComputerLine(string source, TranslationDictionary translations, int context)
@@ -769,9 +795,8 @@ namespace MWC_Localization_Core
             harmony.Patch(labelGetter, postfix: new HarmonyMethod(includeTranslation));
         }
 
-        private static Type FindLoadedType(string typeName)
+        private static Type FindLoadedType(Assembly[] assemblies, string typeName)
         {
-            Assembly[] assemblies = AppDomain.CurrentDomain.GetAssemblies();
             for (int i = 0; i < assemblies.Length; i++)
             {
                 Assembly assembly = assemblies[i];
@@ -1601,9 +1626,8 @@ namespace MWC_Localization_Core
             }
         }
 
-        private static Assembly FindLoadedAssembly(string assemblyName)
+        private static Assembly FindLoadedAssembly(Assembly[] assemblies, string assemblyName)
         {
-            Assembly[] assemblies = AppDomain.CurrentDomain.GetAssemblies();
             for (int i = 0; i < assemblies.Length; i++)
             {
                 Assembly assembly = assemblies[i];

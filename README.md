@@ -264,9 +264,9 @@ X,Y,Z[,FontSize,LineSpacing,WidthScale]
 - Use `WidthScale < 1.0` to make text narrower (good for condensed layouts)
 - Combine with FontSize to control both height and width independently
 
-### Drift-tracked paths
+### Testing position adjustments
 
-A few sheets (e.g. `Sheets/Magazine/Products`) can have their transform rewritten by the game while the screen is open, which would normally let the position offset drift. These paths are listed in a small in-code whitelist (`TextAdjustment.DriftTrackedPathPatterns`). Once a matching TextMesh is adjusted by the normal translation pass, only that touched TextMesh is re-pinned during LateUpdate. Adding a path to the whitelist is a code change, not a config change — open an issue if you find another sheet that flickers.
+The mod records each adjusted object's original position. For text it also saves the original font size, line spacing and scale. Press **F8** after editing a rule to restore those values and apply the new offsets once. If a sheet moves after you open it, include its object path and the steps to reproduce the movement in your issue.
 
 ## Creating Custom Fonts (Optional)
 

@@ -42,10 +42,6 @@ namespace MWC_Localization_Core
         private readonly List<FsmTarget> targets = new List<FsmTarget>();
         private TranslationDictionary translations;
         private readonly Dictionary<string, string> translationCache = new Dictionary<string, string>();
-        private readonly Dictionary<string, List<PlayMakerFSM>> indexedFsmCache = new Dictionary<string, List<PlayMakerFSM>>();
-        private readonly Dictionary<string, List<PlayMakerFSM>> fsmListCache = new Dictionary<string, List<PlayMakerFSM>>();
-        private readonly Dictionary<string, List<PlayMakerArrayListProxy>> arrayListProxyCache = new Dictionary<string, List<PlayMakerArrayListProxy>>();
-        private readonly Dictionary<string, List<TextMesh>> textMeshCache = new Dictionary<string, List<TextMesh>>();
         private readonly HashSet<string> resolvedTargets = new HashSet<string>();
         private readonly HashSet<string> warnedTargets = new HashSet<string>();
         private readonly HashSet<int> initializedFsmIds = new HashSet<int>();
@@ -87,7 +83,6 @@ namespace MWC_Localization_Core
         {
             this.translations = ctx.Translations;
             BuildTargets();
-            ResetRuntimeState();
         }
 
         public void ResetRuntimeState()
@@ -120,7 +115,6 @@ namespace MWC_Localization_Core
         private void BuildTargets()
         {
             targets.Clear();
-            translationCache.Clear();
 
             Dictionary<string, FsmTarget> byKey = new Dictionary<string, FsmTarget>();
             AddBuiltInTargets(byKey);
@@ -175,110 +169,127 @@ namespace MWC_Localization_Core
             });
         }
 
+        // Retain Unity objects only for this pass. PostLoad must see newly created
+        // objects, including ones that were missing during the early GAME pass.
+        private sealed class SceneIndex
+        {
+            private readonly Dictionary<string, List<GameObject>> objects;
+            private readonly Dictionary<GameObject, PlayMakerArrayListProxy[]> proxies =
+                new Dictionary<GameObject, PlayMakerArrayListProxy[]>();
+
+            public SceneIndex(HashSet<string> paths)
+            {
+                objects = LocalizationUtils.IndexGameObjectsIncludingInactive(paths);
+            }
+
+            public List<GameObject> All(string path) => objects[path];
+
+            public GameObject Nearest(string path, out bool exact)
+            {
+                exact = true;
+                while (true)
+                {
+                    GameObject first = null;
+                    foreach (var go in objects[path])
+                    {
+                        if (go == null) continue;
+                        if (go.activeInHierarchy) return go;
+                        if (first == null) first = go;
+                    }
+                    if (first != null) return first;
+                    exact = false;
+                    int slash = path.LastIndexOf('/');
+                    if (slash < 0) return null;
+                    path = path.Substring(0, slash);
+                }
+            }
+
+            public PlayMakerArrayListProxy[] ProxiesUnder(GameObject root)
+            {
+                if (!proxies.TryGetValue(root, out var found))
+                {
+                    found = root.GetComponentsInChildren<PlayMakerArrayListProxy>(true);
+                    proxies.Add(root, found);
+                }
+                return found;
+            }
+        }
+
         private bool ApplySceneTargets(string currentScene)
         {
-            // One temporary index per pass. Missing/late targets get a fresh lookup at PostLoad.
             var paths = new HashSet<string>();
             foreach (FsmTarget target in targets)
             {
-                if (target != null && !target.WholeFsm && !resolvedTargets.Contains(target.Key)
-                    && IsTargetForScene(target, currentScene))
-                    paths.Add(target.ObjectPath);
-            }
-            var objectsByPath = LocalizationUtils.IndexGameObjectsIncludingInactive(paths);
-
-            bool changed = false;
-            for (int i = 0; i < targets.Count; i++)
-            {
-                FsmTarget target = targets[i];
-                if (target == null || resolvedTargets.Contains(target.Key) || !IsTargetForScene(target, currentScene))
+                if (resolvedTargets.Contains(target.Key) || !IsTargetForScene(target, currentScene))
                     continue;
 
-                bool resolved;
-                changed |= TryApplyTarget(target, target.WholeFsm ? null : objectsByPath[target.ObjectPath], out resolved);
-                if (resolved)
-                    MarkTargetResolved(target);
+                // Include ancestors for prefix matches and inactive fallback roots.
+                string path = target.ObjectPath;
+                while (paths.Add(path))
+                {
+                    int slash = path.LastIndexOf('/');
+                    if (slash < 0) break;
+                    path = path.Substring(0, slash);
+                }
             }
+            if (paths.Count == 0) return false;
 
+            var index = new SceneIndex(paths);
+            bool changed = false;
+            foreach (FsmTarget target in targets)
+            {
+                if (resolvedTargets.Contains(target.Key) || !IsTargetForScene(target, currentScene))
+                    continue;
+
+                try
+                {
+                    changed |= ApplyTarget(target, index, out bool resolved);
+                    if (resolved) resolvedTargets.Add(target.Key);
+                }
+                catch (System.Exception ex)
+                {
+                    if (warnedTargets.Add(target.Key))
+                        CoreConsole.Warning("[FsmTextHook] Alvo FSM falhou uma vez '" + target.Key + "': " + ex.Message);
+                }
+                finally
+                {
+                    // Rules are local to a single target. Reuse the dictionary storage.
+                    translationCache.Clear();
+                }
+            }
             return changed;
         }
 
-        private bool TryApplyTarget(FsmTarget target, List<GameObject> objects, out bool resolved)
+        private bool ApplyTarget(FsmTarget target, SceneIndex index, out bool resolved)
         {
             resolved = false;
-            if (target == null)
-                return false;
-
-            try
-            {
-                return ApplyTarget(target, objects, out resolved);
-            }
-            catch (System.Exception ex)
-            {
-                if (!warnedTargets.Contains(target.Key))
-                {
-                    warnedTargets.Add(target.Key);
-                    CoreConsole.Warning("[FsmTextHook] Alvo FSM falhou uma vez '" + target.Key + "': " + ex.Message);
-                }
-
-                return false;
-            }
-        }
-
-        private bool ApplyTarget(FsmTarget target, List<GameObject> objects, out bool resolved)
-        {
-            resolved = false;
+            bool changed = false;
             if (target.WholeFsm)
             {
-                bool scheduleHandled;
-                bool scheduleResolved;
-                bool scheduleChanged = TryTranslateTvScheduleTarget(target, out scheduleHandled, out scheduleResolved);
-                if (scheduleHandled)
-                {
-                    resolved = scheduleResolved;
-                    return scheduleChanged;
-                }
-
-                bool handled;
-                bool indexedResolved;
-                bool indexedChanged = TryTranslateIndexedLineTarget(target, out handled, out indexedResolved);
-                if (handled)
-                {
-                    resolved = indexedResolved;
-                    return indexedChanged;
-                }
-
-                List<PlayMakerFSM> fsms = GetFsmsForWholeTarget(target);
-                bool changed = false;
-                changed |= TranslateArrayListProxiesForTarget(target);
-                for (int i = 0; i < fsms.Count; i++)
-                {
-                    changed |= TranslateWholeFsm(fsms[i], target);
-                }
-
-                changed |= TranslateTextMeshesForTarget(target);
-
-                resolved = fsms.Count > 0 || HasCachedArrayListProxies(target) || HasCachedTextMeshes(target);
+                GameObject root = index.Nearest(target.ObjectPath, out bool exact);
+                if (root == null) return false;
+                var fsms = GetFsmsForWholeTarget(target, root, exact);
+                resolved = fsms.Count > 0;
+                changed |= TranslateArrayListProxiesForTarget(target, root, index, ref resolved);
+                foreach (var fsm in fsms)
+                    changed |= TranslateWholeFsm(fsm, target);
+                changed |= TranslateTextMeshesForTarget(target, root, ref resolved);
                 return changed;
             }
 
-            List<PlayMakerFSM> indexedFsms = GetFsmsForIndexedTarget(target, objects);
-            bool indexedTargetChanged = false;
-            for (int i = 0; i < indexedFsms.Count; i++)
+            foreach (var fsm in GetFsmsForIndexedTarget(target, index))
             {
-                PlayMakerFSM fsm = indexedFsms[i];
                 if (!IsFsmReady(fsm) || fsm.FsmStates == null)
                     continue;
 
-                HutongGames.PlayMaker.FsmState state = FindState(fsm, target.StateName);
+                var state = FindState(fsm, target.StateName);
                 if (state == null || state.Actions == null || target.ActionIndex < 0 || target.ActionIndex >= state.Actions.Length)
                     continue;
 
                 resolved = true;
-                indexedTargetChanged |= TranslateAction(state.Actions[target.ActionIndex], target);
+                changed |= TranslateAction(state.Actions[target.ActionIndex], target);
             }
-
-            return indexedTargetChanged;
+            return changed;
         }
 
         private bool TranslateWholeFsm(PlayMakerFSM fsm, FsmTarget target)
@@ -321,23 +332,18 @@ namespace MWC_Localization_Core
             return changed;
         }
 
-        private bool TranslateTextMeshesForTarget(FsmTarget target)
+        private bool TranslateTextMeshesForTarget(FsmTarget target, GameObject root, ref bool resolved)
         {
-            List<TextMesh> textMeshes = GetTextMeshesForTarget(target);
             bool changed = false;
-            for (int i = 0; i < textMeshes.Count; i++)
+            foreach (var mesh in root.GetComponentsInChildren<TextMesh>(true))
             {
-                TextMesh textMesh = textMeshes[i];
-                if (textMesh == null || string.IsNullOrEmpty(textMesh.text))
+                if (mesh == null || !IsObjectPathMatch(LocalizationUtils.GetGameObjectPath(mesh.gameObject), target.ObjectPath))
                     continue;
-
-                if (!TranslateString(textMesh.text, target, out string translatedText))
-                    continue;
-
-                textMesh.text = translatedText;
+                resolved = true;
+                if (!TranslateString(mesh.text, target, out string translated)) continue;
+                mesh.text = translated;
                 changed = true;
             }
-
             return changed;
         }
 
@@ -348,177 +354,9 @@ namespace MWC_Localization_Core
 
             bool changed = false;
             changed |= TranslateBuildString(action, target);
-            changed |= TranslateSetPropertyStringParameter(action, target);
             changed |= TranslateArrayListGetProxy(action, target);
             changed |= TranslateActionDirectStringFields(action, target);
             changed |= TranslateActionFsmStringFields(action, target);
-            return changed;
-        }
-
-        private bool TryTranslateIndexedLineTarget(FsmTarget target, out bool handled, out bool resolved)
-        {
-            handled = false;
-            resolved = false;
-            if (target == null || !target.WholeFsm || !TextMatchesExact(GetLastPathSegment(target.ObjectPath), "Line"))
-                return false;
-
-            handled = true;
-            List<PlayMakerFSM> fsms = GetFsmsForWholeTarget(target);
-            if (fsms.Count == 0)
-                return false;
-
-            bool changed = false;
-            for (int i = 0; i < fsms.Count; i++)
-            {
-                changed |= SyncIndexedLineFromArrayList(fsms[i], target);
-            }
-
-            resolved = true;
-            return changed;
-        }
-
-        private bool SyncIndexedLineFromArrayList(PlayMakerFSM fsm, FsmTarget target)
-        {
-            if (!IsFsmReady(fsm) || fsm.FsmStates == null)
-                return false;
-
-            HutongGames.PlayMaker.FsmState state = FindState(fsm, "State 1");
-            if (state == null || state.Actions == null || state.Actions.Length == 0)
-                return false;
-
-            object action = state.Actions[0];
-            if (action == null || action.GetType().Name != "ArrayListGet")
-                return false;
-
-            int index = GetArrayListGetIndex(action);
-            PlayMakerArrayListProxy proxy = GetArrayListGetProxy(action);
-            if (proxy == null || proxy._arrayList == null)
-                return false;
-
-            if (index < 0 || index >= proxy._arrayList.Count || proxy._arrayList[index] == null)
-                return SetIndexedLineValue(fsm, string.Empty);
-
-            string sourceLine = proxy._arrayList[index].ToString();
-            if (string.IsNullOrEmpty(sourceLine))
-                return SetIndexedLineValue(fsm, string.Empty);
-
-            string displayLine;
-            if (!TranslateString(sourceLine, target, out displayLine))
-                displayLine = sourceLine;
-
-            bool changed = false;
-            if (proxy._arrayList[index] as string != displayLine)
-            {
-                proxy._arrayList[index] = displayLine;
-                changed = true;
-            }
-
-            changed |= SetIndexedLineValue(fsm, displayLine);
-            return changed;
-        }
-
-        private bool SetIndexedLineValue(PlayMakerFSM fsm, string value)
-        {
-            if (fsm == null || fsm.gameObject == null)
-                return false;
-
-            string safeValue = value ?? string.Empty;
-            bool changed = false;
-            HutongGames.PlayMaker.FsmString text = fsm.FsmVariables != null ? fsm.FsmVariables.GetFsmString("Text") : null;
-            changed |= FsmUtils.SetFsmStringValue(text, safeValue);
-
-            HutongGames.PlayMaker.FsmState state = FindState(fsm, "State 1");
-            if (state != null && state.Actions != null)
-            {
-                if (state.Actions.Length > 0)
-                    changed |= FsmUtils.SetNestedStringValue(state.Actions[0], safeValue, "result", "namedVar");
-
-                if (state.Actions.Length > 1)
-                    changed |= FsmUtils.SetNestedStringValue(state.Actions[1], safeValue, "targetProperty", "StringParameter");
-            }
-
-            TextMesh textMesh = fsm.GetComponent<TextMesh>();
-            if (textMesh != null && textMesh.text != safeValue)
-            {
-                textMesh.text = safeValue;
-                changed = true;
-            }
-
-            return changed;
-        }
-
-        private bool TryTranslateTvScheduleTarget(FsmTarget target, out bool handled, out bool resolved)
-        {
-            handled = false;
-            resolved = false;
-            if (target == null || !target.WholeFsm || target.ObjectPath.IndexOf("TVGraphics/GFXTanaan", System.StringComparison.OrdinalIgnoreCase) < 0)
-                return false;
-
-            handled = true;
-            string scheduleRootPath = TextMatchesExact(GetLastPathSegment(target.ObjectPath), "Text")
-                ? GetParentPath(target.ObjectPath)
-                : target.ObjectPath;
-
-            GameObject root = LocalizationUtils.FindGameObjectIncludingInactive(scheduleRootPath)
-                ?? LocalizationUtils.FindGameObjectIncludingInactive(target.ObjectPath)
-                ?? FindNearestGameObjectForPath(target.ObjectPath);
-            if (root == null)
-                return false;
-
-            bool changed = false;
-            PlayMakerFSM[] fsms = root.GetComponentsInChildren<PlayMakerFSM>(true);
-            for (int i = 0; i < fsms.Length; i++)
-            {
-                PlayMakerFSM fsm = fsms[i];
-                if (fsm == null || fsm.gameObject == null)
-                    continue;
-
-                string path = LocalizationUtils.GetGameObjectPath(fsm.gameObject);
-                if (!IsObjectPathMatch(path, target.ObjectPath) && !IsObjectPathMatch(path, scheduleRootPath))
-                    continue;
-
-                if (!string.IsNullOrEmpty(target.FsmName) && FsmUtils.GetFsmName(fsm) != target.FsmName)
-                    continue;
-
-                changed |= TranslateWholeFsm(fsm, target);
-            }
-
-            PlayMakerArrayListProxy[] proxies = root.GetComponentsInChildren<PlayMakerArrayListProxy>(true);
-            for (int i = 0; i < proxies.Length; i++)
-            {
-                PlayMakerArrayListProxy proxy = proxies[i];
-                if (proxy == null || proxy.gameObject == null)
-                    continue;
-
-                string path = LocalizationUtils.GetGameObjectPath(proxy.gameObject);
-                if (!IsObjectPathMatch(path, scheduleRootPath))
-                    continue;
-
-                if (!TextMatchesExact(proxy.referenceName, "Days"))
-                    continue;
-
-                changed |= TranslateArrayListProxy(proxy, target);
-            }
-
-            TextMesh[] textMeshes = root.GetComponentsInChildren<TextMesh>(true);
-            for (int i = 0; i < textMeshes.Length; i++)
-            {
-                TextMesh textMesh = textMeshes[i];
-                if (textMesh == null || textMesh.gameObject == null)
-                    continue;
-
-                string path = LocalizationUtils.GetGameObjectPath(textMesh.gameObject);
-                if (!IsObjectPathMatch(path, target.ObjectPath) && !IsObjectPathMatch(path, scheduleRootPath))
-                    continue;
-
-                if (!TranslateString(textMesh.text, target, out string translatedText))
-                    continue;
-
-                textMesh.text = translatedText;
-                changed = true;
-            }
-
-            resolved = true;
             return changed;
         }
 
@@ -532,7 +370,7 @@ namespace MWC_Localization_Core
                 return false;
 
             bool changed = false;
-            object stringPartsValue = stringPartsField != null ? stringPartsField.GetValue(action) : null;
+            object stringPartsValue = stringPartsField.GetValue(action);
 
             HutongGames.PlayMaker.FsmString[] parts = stringPartsValue as HutongGames.PlayMaker.FsmString[];
             if (parts != null)
@@ -571,31 +409,6 @@ namespace MWC_Localization_Core
 
             PlayMakerArrayListProxy proxy = GetArrayListGetProxy(action);
             return TranslateArrayListProxy(proxy, target);
-        }
-
-        private bool TranslateSetPropertyStringParameter(object action, FsmTarget target)
-        {
-            if (action == null || action.GetType().Name != "SetProperty")
-                return false;
-
-            FieldInfo targetPropertyField = FsmUtils.GetField(action.GetType(), "targetProperty");
-            if (targetPropertyField == null)
-                return false;
-
-            object targetProperty = targetPropertyField.GetValue(action);
-            if (targetProperty == null)
-                return false;
-
-            FieldInfo stringParameterField = FsmUtils.GetField(targetProperty.GetType(), "StringParameter");
-            if (stringParameterField == null)
-                return false;
-
-            string value = stringParameterField.GetValue(targetProperty) as string;
-            if (!TranslateString(value, target, out string translated))
-                return false;
-
-            stringParameterField.SetValue(targetProperty, translated);
-            return true;
         }
 
         private bool TranslateActionDirectStringFields(object action, FsmTarget target)
@@ -725,110 +538,33 @@ namespace MWC_Localization_Core
             return changed;
         }
 
-        private bool TranslateArrayListProxiesForTarget(FsmTarget target)
+        private bool TranslateArrayListProxiesForTarget(FsmTarget target, GameObject root, SceneIndex index, ref bool resolved)
         {
-            List<PlayMakerArrayListProxy> proxies = GetArrayListProxiesForTarget(target);
-            if (proxies.Count == 0)
-                return false;
-
-            bool changed = false;
-            for (int i = 0; i < proxies.Count; i++)
-            {
-                PlayMakerArrayListProxy proxy = proxies[i];
-                changed |= TranslateArrayListProxy(proxy, target);
-            }
-
-            return changed;
-        }
-
-        private List<PlayMakerArrayListProxy> GetArrayListProxiesForTarget(FsmTarget target)
-        {
-            List<PlayMakerArrayListProxy> cached;
-            if (arrayListProxyCache.TryGetValue(target.Key, out cached) && AreArrayListProxiesValid(cached))
-                return cached;
-
-            List<PlayMakerArrayListProxy> result = new List<PlayMakerArrayListProxy>();
             string expectedReference = GetLastPathSegment(target.ObjectPath);
-            GameObject currentObject = LocalizationUtils.FindGameObjectIncludingInactive(target.ObjectPath) ?? FindNearestGameObjectForPath(target.ObjectPath);
-            Transform current = currentObject != null ? currentObject.transform : null;
-            int depth = 0;
-            while (current != null && depth < 6)
+            Transform current = root.transform;
+            for (int depth = 0; current != null && depth < 6; depth++, current = current.parent)
             {
-                AddMatchingArrayListProxies(current.gameObject, target, expectedReference, result);
-                if (result.Count > 0)
-                    break;
+                bool found = false;
+                bool changed = false;
+                foreach (var proxy in index.ProxiesUnder(current.gameObject))
+                {
+                    if (proxy == null || proxy.gameObject == null) continue;
+                    if (!TextMatchesExact(proxy.referenceName, expectedReference)
+                        && !IsObjectPathMatch(LocalizationUtils.GetGameObjectPath(proxy.gameObject), target.ObjectPath))
+                        continue;
 
-                current = current.parent;
-                depth++;
+                    found = true;
+                    changed |= TranslateArrayListProxy(proxy, target);
+                }
+
+                // Only the nearest matching set belongs to this target.
+                if (found)
+                {
+                    resolved = true;
+                    return changed;
+                }
             }
-
-            if (result.Count > 0)
-                arrayListProxyCache[target.Key] = result;
-
-            return result;
-        }
-
-        private void AddMatchingArrayListProxies(GameObject root, FsmTarget target, string expectedReference, List<PlayMakerArrayListProxy> result)
-        {
-            if (root == null)
-                return;
-
-            PlayMakerArrayListProxy[] proxies = root.GetComponentsInChildren<PlayMakerArrayListProxy>(true);
-            if (proxies == null || proxies.Length == 0)
-                return;
-
-            for (int i = 0; i < proxies.Length; i++)
-            {
-                PlayMakerArrayListProxy proxy = proxies[i];
-                if (proxy == null || proxy.gameObject == null || result.Contains(proxy))
-                    continue;
-
-                string proxyPath = LocalizationUtils.GetGameObjectPath(proxy.gameObject);
-                if (IsObjectPathMatch(proxyPath, target.ObjectPath) || TextMatchesExact(proxy.referenceName, expectedReference))
-                    result.Add(proxy);
-            }
-        }
-
-        private static bool AreArrayListProxiesValid(List<PlayMakerArrayListProxy> proxies)
-        {
-            if (proxies == null || proxies.Count == 0)
-                return false;
-
-            for (int i = 0; i < proxies.Count; i++)
-            {
-                if (proxies[i] == null || proxies[i].gameObject == null)
-                    return false;
-            }
-
-            return true;
-        }
-
-        private static bool AreFsmsValid(List<PlayMakerFSM> fsms)
-        {
-            if (fsms == null || fsms.Count == 0)
-                return false;
-
-            for (int i = 0; i < fsms.Count; i++)
-            {
-                if (fsms[i] == null || fsms[i].gameObject == null)
-                    return false;
-            }
-
-            return true;
-        }
-
-        private static bool AreTextMeshesValid(List<TextMesh> textMeshes)
-        {
-            if (textMeshes == null || textMeshes.Count == 0)
-                return false;
-
-            for (int i = 0; i < textMeshes.Count; i++)
-            {
-                if (textMeshes[i] == null || textMeshes[i].gameObject == null)
-                    return false;
-            }
-
-            return true;
+            return false;
         }
 
         private bool TranslateArrayListProxy(PlayMakerArrayListProxy proxy, FsmTarget target)
@@ -886,60 +622,6 @@ namespace MWC_Localization_Core
             return changed;
         }
 
-        private bool HasCachedArrayListProxies(FsmTarget target)
-        {
-            List<PlayMakerArrayListProxy> proxies;
-            return target != null
-                && arrayListProxyCache.TryGetValue(target.Key, out proxies)
-                && AreArrayListProxiesValid(proxies);
-        }
-
-        private List<TextMesh> GetTextMeshesForTarget(FsmTarget target)
-        {
-            List<TextMesh> cached;
-            if (textMeshCache.TryGetValue(target.Key, out cached) && AreTextMeshesValid(cached))
-                return cached;
-
-            List<TextMesh> result = new List<TextMesh>();
-            GameObject root = LocalizationUtils.FindGameObjectIncludingInactive(target.ObjectPath) ?? FindNearestGameObjectForPath(target.ObjectPath);
-            if (root != null)
-            {
-                TextMesh[] textMeshes = root.GetComponentsInChildren<TextMesh>(true);
-                for (int i = 0; i < textMeshes.Length; i++)
-                {
-                    TextMesh textMesh = textMeshes[i];
-                    if (textMesh == null || textMesh.gameObject == null)
-                        continue;
-
-                    if (!IsObjectPathMatch(LocalizationUtils.GetGameObjectPath(textMesh.gameObject), target.ObjectPath))
-                        continue;
-
-                    result.Add(textMesh);
-                }
-            }
-
-            if (result.Count > 0)
-                textMeshCache[target.Key] = result;
-
-            return result;
-        }
-
-        private bool HasCachedTextMeshes(FsmTarget target)
-        {
-            List<TextMesh> cached;
-            return target != null
-                && textMeshCache.TryGetValue(target.Key, out cached)
-                && AreTextMeshesValid(cached);
-        }
-
-        private void MarkTargetResolved(FsmTarget target)
-        {
-            if (target == null || resolvedTargets.Contains(target.Key))
-                return;
-
-            resolvedTargets.Add(target.Key);
-        }
-
         private static bool IsTargetForScene(FsmTarget target, string currentScene)
         {
             if (target == null)
@@ -974,16 +656,14 @@ namespace MWC_Localization_Core
             if (string.IsNullOrEmpty(value) || target == null || target.Rules.Count == 0)
                 return false;
 
-            string cacheKey = target.Key + "\n" + value;
-            if (translationCache.TryGetValue(cacheKey, out translated))
+            if (translationCache.TryGetValue(value, out translated))
                 return translated != value;
 
             string result = ApplyRules(value, target.Rules);
-            translationCache[cacheKey] = result;
-
-            // Cache our output too, so a later poll won't apply the rules again.
+            translationCache[value] = result;
+            // An action and its proxy can both expose the same translated string.
             if (result != value)
-                translationCache[target.Key + "\n" + result] = result;
+                translationCache[result] = result;
 
             translated = result;
             return result != value;
@@ -1097,113 +777,48 @@ namespace MWC_Localization_Core
 
         // Indexed targets can match several GameObjects sharing one hierarchy path
         // (e.g. TV forecast page 188 slots), so resolve every matching FSM, not one.
-        private List<PlayMakerFSM> GetFsmsForIndexedTarget(FsmTarget target, List<GameObject> objects)
+        private static List<PlayMakerFSM> GetFsmsForIndexedTarget(FsmTarget target, SceneIndex index)
         {
-            List<PlayMakerFSM> cached;
-            if (indexedFsmCache.TryGetValue(target.Key, out cached) && AreFsmsValid(cached))
-                return cached;
-
-            List<PlayMakerFSM> result = new List<PlayMakerFSM>();
-            for (int i = 0; i < objects.Count; i++)
+            var result = new List<PlayMakerFSM>();
+            foreach (var obj in index.All(target.ObjectPath))
             {
-                PlayMakerFSM fsm = FindMatchingFsmOnObject(objects[i], target.FsmName, target.StateName);
-                if (fsm != null && !result.Contains(fsm))
-                    result.Add(fsm);
+                var fsm = FindMatchingFsmOnObject(obj, target.FsmName, target.StateName);
+                if (fsm != null && !result.Contains(fsm)) result.Add(fsm);
             }
 
             if (result.Count == 0)
             {
-                PlayMakerFSM fallback = FindMatchingFsmByPrefix(target);
-                if (fallback != null)
-                    result.Add(fallback);
-            }
-
-            if (result.Count > 0)
-                indexedFsmCache[target.Key] = result;
-
-            return result;
-        }
-
-        private List<PlayMakerFSM> GetFsmsForWholeTarget(FsmTarget target)
-        {
-            List<PlayMakerFSM> cached;
-            if (fsmListCache.TryGetValue(target.Key, out cached) && cached != null && cached.Count > 0)
-                return cached;
-
-            List<PlayMakerFSM> result = new List<PlayMakerFSM>();
-            GameObject exactObject = LocalizationUtils.FindGameObjectIncludingInactive(target.ObjectPath);
-            if (exactObject != null)
-            {
-                AddMatchingFsms(exactObject.GetComponents<PlayMakerFSM>(), target, result);
-            }
-
-            if (result.Count == 0)
-            {
-                GameObject root = FindNearestGameObjectForPath(target.ObjectPath);
+                GameObject root = index.Nearest(target.ObjectPath, out _);
                 if (root != null)
-                {
-                    PlayMakerFSM[] fsms = root.GetComponentsInChildren<PlayMakerFSM>(true);
-                    for (int i = 0; i < fsms.Length; i++)
-                    {
-                        PlayMakerFSM fsm = fsms[i];
-                        if (fsm == null || !IsObjectPathMatch(LocalizationUtils.GetGameObjectPath(fsm.gameObject), target.ObjectPath))
-                            continue;
-
-                        AddMatchingFsm(fsm, target, result);
-                    }
-                }
+                    AddMatchingDescendants(root, target, result, firstOnly: true);
             }
-
-            if (result.Count > 0)
-                fsmListCache[target.Key] = result;
-
             return result;
         }
 
-        private PlayMakerFSM FindMatchingFsmByPrefix(FsmTarget target)
+        private static List<PlayMakerFSM> GetFsmsForWholeTarget(FsmTarget target, GameObject root, bool exact)
         {
-            GameObject root = FindNearestGameObjectForPath(target.ObjectPath);
-            if (root == null)
-                return null;
-
-            PlayMakerFSM[] fsms = root.GetComponentsInChildren<PlayMakerFSM>(true);
-            for (int i = 0; i < fsms.Length; i++)
+            var result = new List<PlayMakerFSM>();
+            if (exact)
             {
-                PlayMakerFSM fsm = fsms[i];
+                foreach (var fsm in root.GetComponents<PlayMakerFSM>())
+                    if (FsmMatches(fsm, target.FsmName, target.StateName))
+                        result.Add(fsm);
+            }
+            if (result.Count == 0)
+                AddMatchingDescendants(root, target, result, firstOnly: false);
+            return result;
+        }
+
+        private static void AddMatchingDescendants(GameObject root, FsmTarget target, List<PlayMakerFSM> result, bool firstOnly)
+        {
+            foreach (var fsm in root.GetComponentsInChildren<PlayMakerFSM>(true))
+            {
                 if (fsm == null || !IsObjectPathMatch(LocalizationUtils.GetGameObjectPath(fsm.gameObject), target.ObjectPath))
                     continue;
-
-                if (FsmMatches(fsm, target.FsmName, target.StateName))
-                    return fsm;
-            }
-
-            return null;
-        }
-
-        private static void AddMatchingFsms(PlayMakerFSM[] fsms, FsmTarget target, List<PlayMakerFSM> result)
-        {
-            if (fsms == null)
-                return;
-
-            for (int i = 0; i < fsms.Length; i++)
-            {
-                AddMatchingFsm(fsms[i], target, result);
-            }
-        }
-
-        private static void AddMatchingFsm(PlayMakerFSM fsm, FsmTarget target, List<PlayMakerFSM> result)
-        {
-            if (fsm == null)
-                return;
-
-            if (!string.IsNullOrEmpty(target.FsmName) && FsmUtils.GetFsmName(fsm) != target.FsmName)
-                return;
-
-            if (!string.IsNullOrEmpty(target.StateName) && FindState(fsm, target.StateName) == null)
-                return;
-
-            if (!result.Contains(fsm))
+                if (!FsmMatches(fsm, target.FsmName, target.StateName)) continue;
                 result.Add(fsm);
+                if (firstOnly) break;
+            }
         }
 
         private static PlayMakerFSM FindMatchingFsmOnObject(GameObject gameObject, string fsmName, string stateName)
@@ -1251,23 +866,6 @@ namespace MWC_Localization_Core
             return null;
         }
 
-        private GameObject FindNearestGameObjectForPath(string path)
-        {
-            if (string.IsNullOrEmpty(path))
-                return null;
-
-            string[] parts = path.Split('/');
-            for (int length = parts.Length; length >= 1; length--)
-            {
-                string candidate = string.Join("/", parts, 0, length);
-                GameObject found = LocalizationUtils.FindGameObjectIncludingInactive(candidate);
-                if (found != null)
-                    return found;
-            }
-
-            return null;
-        }
-
         private static bool IsObjectPathMatch(string actualPath, string rulePath)
         {
             if (actualPath == rulePath)
@@ -1281,19 +879,6 @@ namespace MWC_Localization_Core
 
             char next = actualPath[rulePath.Length];
             return next == '/' || char.IsDigit(next);
-        }
-
-        private static int GetArrayListGetIndex(object action)
-        {
-            if (action == null)
-                return -1;
-
-            FieldInfo atIndexField = FsmUtils.GetField(action.GetType(), "atIndex");
-            if (atIndexField == null)
-                return -1;
-
-            HutongGames.PlayMaker.FsmInt atIndex = atIndexField.GetValue(action) as HutongGames.PlayMaker.FsmInt;
-            return atIndex == null ? -1 : atIndex.Value;
         }
 
         private static PlayMakerArrayListProxy GetArrayListGetProxy(object action)
@@ -1389,15 +974,6 @@ namespace MWC_Localization_Core
                 : path;
         }
 
-        private static string GetParentPath(string path)
-        {
-            if (string.IsNullOrEmpty(path))
-                return string.Empty;
-
-            int slashIndex = path.LastIndexOf('/');
-            return slashIndex > 0 ? path.Substring(0, slashIndex) : path;
-        }
-
         private static bool TextMatchesExact(string value, string expected)
         {
             return string.Equals(value, expected, System.StringComparison.OrdinalIgnoreCase);
@@ -1411,10 +987,6 @@ namespace MWC_Localization_Core
         private void ClearRuntimeCaches()
         {
             translationCache.Clear();
-            indexedFsmCache.Clear();
-            fsmListCache.Clear();
-            arrayListProxyCache.Clear();
-            textMeshCache.Clear();
             resolvedTargets.Clear();
             warnedTargets.Clear();
             initializedFsmIds.Clear();

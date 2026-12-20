@@ -63,12 +63,12 @@ Each surface declares a `SurfaceCadence` so the scheduler knows how often to tic
 
 | Cadence | Interval | Used by |
 |---|---|---|
-| `PerFrame` | every LateUpdate | `GuiTextMonitor` — HUD primary→shadow mirroring needs to keep up with per-frame text changes |
-| `Fast` | `FSM_SOURCE_POLL_INTERVAL` (0.2s) | `FsmTextHook` — small dynamic FSM sources the game rebuilds per screen open |
-| `Slow` | `ARRAY_MONITOR_INTERVAL` (2s), staggered | `FsmArrayTranslator`, `ArrayListProxyHandler`, `HashTableProxyHandler` |
-| `OncePerScene` | never (only InitialPass) | reserved; no current surfaces |
+| `PerFrame` | every LateUpdate | Active expanded subtitles and the short delay for optional mod textures |
+| `Fast` | `FSM_SOURCE_POLL_INTERVAL` (5 s) | Unresolved integrations in `ModTextTranslator` |
+| `Slow` | `ARRAY_MONITOR_INTERVAL` (4 s), staggered | `FsmGuiTranslator`, `FsmArrayTranslator`, `ArrayListProxyHandler`, `HashTableProxyHandler` |
+| `OncePerScene` | initial passes only | `FsmTextHook` and texture replacement when mod textures are disabled |
 
-`LateUpdateHandler.Initialize` offsets the first tick time of consecutive `Slow` surfaces by `ARRAY_MONITOR_STEP_INTERVAL` (0.5s) so they don't all fire on the same frame.
+Consecutive `Slow` surfaces start `ARRAY_MONITOR_STEP_INTERVAL` (1 s) apart. Completed surfaces retire. A pending HUD layout request can wake the scheduler for one frame.
 
 ### Translation pipeline
 
@@ -88,36 +88,36 @@ Each row below is one `ITranslationSurface` implementation. The "Component" colu
 
 | Surface | What it patches | Cadence |
 |---|---|---|
-| [GuiTextMonitor.cs](GuiTextMonitor.cs) | HUD primary→shadow paired meshes (Interaction, PartName, Subtitles) and HUD value meshes (Day/Money/Thirst/etc.) | PerFrame |
+| [FsmGuiTranslator.cs](FsmGuiTranslator.cs) | Injects translation actions into HUD states. Part name layout runs once after pending subtitle changes. | Slow until resolved |
 | [FsmArrayTranslator.cs](FsmArrayTranslator.cs) | Teletext news pages + TV chat: at scene init, splices a custom `FsmStateAction` into every PlayMaker state right after each `SplitTextToArrayList` action; the injected action translates the just-populated `_arrayList` in place before any reader sees it. Lookup chain is `translate_teletext.txt` first, then the global `TranslationDictionary` as fallback. Also translates already-populated proxies (chat's `All` pool) in the same pass. Retires once every tracked path has been processed. | Slow |
 | [ArrayListProxyHandler.cs](ArrayListProxyHandler.cs) | `PlayMakerArrayListProxy._arrayList` for hardcoded paths (HUD days, magazine keyword pools, tire pics). Also applies fonts to TextMeshes under known parent paths. | Slow |
 | [HashTableProxyHandler.cs](HashTableProxyHandler.cs) | `PlayMakerHashTableProxy` (`KeywordsFI`/`KeywordsEN`): live hashtable + snapshot + `preFillStringList` via reflection | Slow |
-| [FsmTextHook.cs](FsmTextHook.cs) + [FsmTextHook.BuiltInTargets.cs](FsmTextHook.BuiltInTargets.cs) | FSM action fields, `FsmString` variables, `BuildString` parts, `SetProperty` `StringParameter`. Each target is `(objectPath, fsmName, stateName, actionIndex)` or `WholeFsm`. | Fast |
+| [FsmTextHook.cs](FsmTextHook.cs) + [FsmTextHook.BuiltInTargets.cs](FsmTextHook.BuiltInTargets.cs) | FSM action fields, `FsmString` variables, `BuildString` parts, `SetProperty` `StringParameter`. Each target is `(objectPath, fsmName, stateName, actionIndex)` or `WholeFsm`. | OncePerScene |
 
 `TextMeshTranslator` ([TextMeshTranslator.cs](TextMeshTranslator.cs)) is a **service**, not a surface. Surfaces and the main-class scene scan call it to translate one TextMesh + apply the mapped font + adjustment. Its caches are reset alongside the surfaces on scene change.
 
-`Mod_OnMenuLoad` / `Mod_PostLoad` run a one-shot pass over every `TextMesh` (`LocalizationUtils.GetAllTextMeshesIncludingInactive`) plus the surface `InitialPass` for hardcoded array/hashtable/FSM targets.
+The early GAME pass covers the classifieds before the game composes its cover. Audio indexing waits for `Mod_PostLoad`, which starts the scheduler. F8 and enabling expanded subtitles also refresh audio sources in GAME.
 
 ### Hot reload (F8)
 
-`ReloadTranslations()` in [MWC_Localization_Core.cs](MWC_Localization_Core.cs) is the canonical "reset everything" path. The full sequence:
+[ReloadTranslationsRoutine](MWC_Localization_Core.cs) handles the full reload.
 
-1. `translations.Clear()` + `translations.ResetPatterns()` + `foreach surface.ClearTranslations()`
-2. `LocalizationUtils.ClearCaches()` + `translator.ClearRuntimeCaches()` + `config.ClearTextAdjustmentCaches()` + `foreach surface.Reset()`
+1. Stop scheduled work, clear the dictionary and patterns, then call `Reset()` and `ClearTranslations()` on each surface in that order.
+2. Clear scene and translation caches and restore original text adjustments.
 3. Reload config + fonts + main translation files + magazine format shim
-4. `foreach surface.Initialize(ctx)` — each surface re-loads its own translation file
-5. Reset scene flags, reapply fonts to all TextMeshes, run `InitialPass` for the current scene
+4. Reinitialize each surface with the updated translation context.
+5. Translate and reapply fonts in one scene scan, then run the current scene’s initial passes if the scene is still loaded.
 6. Restart the `LateUpdateHandler` scheduler
 
 When adding new state to a surface, ensure both `Reset()` (runtime caches) and `ClearTranslations()` (owned translation data, if any) cover it.
 
 ### Caching invariants
 
-- `LocalizationUtils` caches `GameObject` paths (up to 10k entries), `GameObject.Find` lookups, and a Resources-based FSM index for inactive objects.
-- `TextMeshTranslator` caches per-instance applied font and font-bundle texture to skip redundant assignment each frame.
+- `LocalizationUtils` caches up to 10,000 object paths and successful `GameObject.Find` results.
+- `TextMeshTranslator` caches the font atlas per renderer. Check the shared material before requesting a private instance.
 - `TranslationDictionary` keeps a bounded (128-entry) raw-source → translation recent-lookups cache absorbing the per-frame repeated lookups that HUD monitors generate. Cleared on `Clear()` / `ResetPatterns()` / `AddAll()` and bulk-cleared when it fills (not strict LRU).
-- `FsmTextHook` caches resolved `PlayMakerFSM`s, ArrayList proxies, TextMeshes per target plus a per-target translation cache keyed on `(targetKey, sourceString)`.
-- **Scene change** uses `LocalizationUtils.PruneCaches()`, which drops only entries pointing at destroyed Unity objects (the FSM index is fully rebuilt). Stable HUD paths survive the scene transition cold-start free.
+- `FsmTextHook` builds one temporary path index per pass, reuses proxy lists by root and clears translations between targets. Only resolved target keys are skipped in the next pass.
+- **Scene change** uses `LocalizationUtils.PruneCaches()` to drop destroyed objects. Surface resets clear runtime state.
 - **F8 reload** uses `LocalizationUtils.ClearCaches()` for a full wipe.
 - If you add a new long-lived cache, wire it into the corresponding surface's `Reset()` or, for global utilities, into `ClearCaches`/`PruneCaches` in `LocalizationUtils`.
 - Exception: `fontBundle` is intentionally `static` because MSCLoader can reconstruct the `Mod` instance during a session — reloading the AssetBundle leaks Unity assets.
@@ -136,7 +136,7 @@ When adding new state to a surface, ensure both `Reset()` (runtime caches) and `
 - Path-scoped translation files: entries registered via `TranslationDictionary.AddScoped(scopeId, pathPrefixes, entries)` are only visible to lookups whose `path` starts with one of `pathPrefixes` (ordinal `StartsWith`); off-scope lookups skip them entirely. Used today for `translate_magazine.txt`, which is restricted to `CARPARTS/PARTSYSTEM/PostSystem/` and `Sheets/YellowPagesMagazine/` (see `MagazineScopePathPrefixes` in [MWC_Localization_Core.cs](MWC_Localization_Core.cs)) so short tokens like `h.` don't leak into unrelated text. Lookup order when in scope: scoped dict → global dict.
 - Adding a new translation surface = new class implementing `ITranslationSurface`, then append to the `surfaces` list in `Mod_OnMenuLoad`. No edits to `LateUpdateHandler` or `ReloadTranslations` needed.
 - New PlayMaker FSM hooks go in [FsmTextHook.BuiltInTargets.cs](FsmTextHook.BuiltInTargets.cs) via `AddTargetRule(...)`. Each rule lists a single source string; rules with the same `(objectPath, fsmName, stateName, actionIndex)` are grouped automatically and sorted longest-source-first to handle overlapping matches.
-- FSM reflection: use the `FsmUtils` helpers in [LocalizationUtils.cs](LocalizationUtils.cs) (`GetFields`, `GetField`, `SetFsmStringValue`, `SetNestedStringValue`). The FieldInfo cache there matters — uncached reflection during scene scans is visibly expensive.
+- FSM reflection: use the `FsmUtils` helpers in [LocalizationUtils.cs](LocalizationUtils.cs) (`GetFields`, `GetField`, `GetStringPartsField`). The FieldInfo cache there matters — uncached reflection during scene scans is visibly expensive.
 - Console: use `CoreConsole.Print/Warning/Error` ([CoreConsole.cs](CoreConsole.cs)), not `ModConsole` directly, so the in-game debug toggles work.
 
 ## Output layout
