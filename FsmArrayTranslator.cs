@@ -71,7 +71,6 @@ namespace MWC_Localization_Core
         public void ClearTranslations()
         {
             teletextTranslations.Clear();
-            Reset();
         }
 
         public void Reset()

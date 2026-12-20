@@ -363,18 +363,16 @@ namespace MWC_Localization_Core
 
             if (lateUpdateHandler != null) lateUpdateHandler.ClearCache();
 
-            // Drop translation data
             translations.Clear();
             translations.ResetPatterns();
-            for (int i = 0; i < surfaces.Count; i++)
-                surfaces[i].ClearTranslations();
-
-            // Clear global + service caches; let surfaces reset their own runtime state.
+            foreach (var surface in surfaces)
+            {
+                surface.Reset();
+                surface.ClearTranslations();
+            }
             LocalizationUtils.ClearCaches();
             translator.ClearRuntimeCaches();
             config.ClearTextAdjustmentCaches();
-            for (int i = 0; i < surfaces.Count; i++)
-                surfaces[i].Reset();
 
             // Reload config + fonts + main translation files
             config.LoadConfig(Path.Combine(ModLoader.GetModAssetsFolder(this), "config.txt"));
@@ -400,13 +398,8 @@ namespace MWC_Localization_Core
             {
                 if (tm == null) continue;
                 string path = LocalizationUtils.GetGameObjectPath(tm.gameObject);
-                // Translated labels already receive their mapped font and position.
-                if (!translate || !translator.TranslateAndApplyFont(tm, path))
-                {
-                    if (string.IsNullOrEmpty(tm.text) && !LocalizationConfig.IsForcedFontPath(path))
-                        continue;
-                    translator.ApplyCustomFont(tm, path);
-                }
+                if (!translator.ApplySceneText(tm, path, translate, reapplyFonts: true, out _))
+                    continue;
                 reappliedCount++;
             }
 
@@ -441,10 +434,12 @@ namespace MWC_Localization_Core
 
                 string path = LocalizationUtils.GetGameObjectPath(tm.gameObject);
 
-                if (translator.TranslateAndApplyFont(tm, path))
-                    translatedCount++;
-                else if (LocalizationConfig.IsForcedFontPath(path) && translator.ApplyFontOnly(tm, path))
+                if (!translator.ApplySceneText(tm, path, translate: true, reapplyFonts: false, out bool fontOnly))
+                    continue;
+                if (fontOnly)
                     forcedFontAppliedCount++;
+                else
+                    translatedCount++;
             }
 
             CoreConsole.Print($"[{Name}] Scene translation complete: {translatedCount}/{allTextMeshes.Length} TextMesh objects translated, forced font pass: {forcedFontAppliedCount}");

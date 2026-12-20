@@ -111,9 +111,7 @@ namespace MWC_Localization_Core
 
         public void ClearTranslations()
         {
-            // No owned translation data; just drop runtime state so the next pass
-            // re-walks and re-confirms the splice is in place.
-            Reset();
+            // All translation data belongs to the shared dictionary.
         }
 
         private int ProcessAllTargets()

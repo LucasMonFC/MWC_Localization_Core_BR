@@ -183,6 +183,15 @@ namespace MWC_Localization_Core
             // optional segments (for example, reputation stars between "mk" and a
             // newline). Omitting an empty segment shifts all later placeholders.
             string firstPart = originalParts[0];
+            // A leading placeholder is a candidate for every initial. Reject a
+            // mismatched suffix before allocating a capture array for each miss.
+            if (originalParts.Length == 2 && firstPart.Length == 0)
+            {
+                string suffix = originalParts[1];
+                if (!input.EndsWith(suffix)) return null;
+                return new[] { input.Substring(0, input.Length - suffix.Length) };
+            }
+
             if (!input.StartsWith(firstPart))
                 return null;
 

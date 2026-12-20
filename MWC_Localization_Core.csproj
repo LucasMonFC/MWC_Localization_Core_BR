@@ -11,7 +11,8 @@
     <AssemblyName>MWC_Localization_Core</AssemblyName>
     <TargetFrameworkVersion>v3.5</TargetFrameworkVersion>
     <FileAlignment>512</FileAlignment>
-    <TargetFrameworkProfile>Unity Full v3.5</TargetFrameworkProfile>
+    <!-- The optional Unity profile is absent from standard .NET 3.5 developer packs. -->
+    <TargetFrameworkProfile Condition="Exists('$(MSBuildProgramFiles32)\Reference Assemblies\Microsoft\Framework\.NETFramework\v3.5\Profile\Unity Full v3.5\RedistList\FrameworkList.xml')">Unity Full v3.5</TargetFrameworkProfile>
     <LangVersion>13</LangVersion>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
@@ -32,18 +33,8 @@
     <WarningLevel>4</WarningLevel>
   </PropertyGroup>
   <ItemGroup>
-    <Reference Include="Assembly-UnityScript">
-      <HintPath>$(GameDir)\Assembly-UnityScript.dll</HintPath>
-    </Reference>
-    <Reference Include="MSCLoader.Preloader">
-      <HintPath>$(GameDir)\MSCLoader.Preloader.dll</HintPath>
-    </Reference>
     <Reference Include="System" />
     <Reference Include="System.Core" />
-    <Reference Include="System.Xml.Linq" />
-    <Reference Include="System.Data.DataSetExtensions" />
-    <Reference Include="System.Data" />
-    <Reference Include="System.Xml" />
     <Reference Include="UnityEngine">
       <HintPath>$(GameDir)\UnityEngine.dll</HintPath>
       <Private>False</Private>

@@ -286,58 +286,6 @@ namespace MWC_Localization_Core
             return fields;
         }
 
-        public static bool SetFsmStringValue(HutongGames.PlayMaker.FsmString target, string value)
-        {
-            if (target == null)
-                return false;
-
-            string safeValue = value ?? string.Empty;
-            if (target.Value == safeValue)
-                return false;
-
-            target.Value = safeValue;
-            return true;
-        }
-
-        public static bool SetNestedStringValue(object root, string value, params string[] fieldPath)
-        {
-            if (root == null || fieldPath == null || fieldPath.Length == 0)
-                return false;
-
-            object current = root;
-            FieldInfo field = null;
-            for (int i = 0; i < fieldPath.Length; i++)
-            {
-                field = GetField(current.GetType(), fieldPath[i]);
-                if (field == null)
-                    return false;
-
-                if (i == fieldPath.Length - 1)
-                    break;
-
-                current = field.GetValue(current);
-                if (current == null)
-                    return false;
-            }
-
-            object existing = field.GetValue(current);
-            HutongGames.PlayMaker.FsmString fsmString = existing as HutongGames.PlayMaker.FsmString;
-            if (fsmString != null)
-                return SetFsmStringValue(fsmString, value);
-
-            if (field.FieldType == typeof(string))
-            {
-                string safeValue = value ?? string.Empty;
-                if ((string)existing == safeValue)
-                    return false;
-
-                field.SetValue(current, safeValue);
-                return true;
-            }
-
-            return false;
-        }
-
         public static bool IsBuildStringAction(object action)
         {
             if (action == null)

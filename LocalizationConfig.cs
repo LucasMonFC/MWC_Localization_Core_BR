@@ -14,9 +14,9 @@ namespace MWC_Localization_Core
     {
         public const float ARRAY_MONITOR_INTERVAL = 4.0f;                                  // Check arrays every 4 seconds
         public const float ARRAY_MONITOR_STEP_INTERVAL = ARRAY_MONITOR_INTERVAL / 4f;      // Four staggered passes share one full array/proxy monitoring cycle.
-        public const float CHAT_MONITOR_INTERVAL = 1.0f;                                   // Check dynamic TV chat messages once per second
-        public const float FSM_SOURCE_POLL_INTERVAL = 5.0f;                                // Check Fleetari/ATM FSM dynamic sources once every 5 seconds
-        public const float GUI_MONITOR_RETRY_INTERVAL = 1.0f;                              // Retry missing GUI TextMesh references once per second
+        public const float CHAT_MONITOR_INTERVAL = 1.0f;                                   // Reserved for extensions using Medium cadence
+        public const float FSM_SOURCE_POLL_INTERVAL = 5.0f;                                // Reserved for extensions using Fast cadence
+        public const float GUI_MONITOR_RETRY_INTERVAL = 1.0f;                              // Retained for compatibility
     }
 
     /// <summary>

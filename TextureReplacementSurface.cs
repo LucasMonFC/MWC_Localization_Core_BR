@@ -115,11 +115,6 @@ namespace MWC_Localization_Core
             }
 
             EnsureReplacementTexturesLoaded(sceneName);
-            if (sceneTextureKeys.Count == 0)
-            {
-                hasApplied = true;
-                return 0;
-            }
 
             int applied = 0;
             applied += ApplyMaterialTextures();
@@ -206,25 +201,22 @@ namespace MWC_Localization_Core
                         if (string.IsNullOrEmpty(textureName) || !ShouldLoadTextureInScene(textureName, sceneName))
                             continue;
 
-                        if (!replacementTextures.ContainsKey(textureName))
-                        {
-                            // Reuse exact-size buffers without trusting unbounded ZIP size hints.
-                            int capacity = entry.UncompressedSize > 0 && entry.UncompressedSize <= 16 * 1024 * 1024
-                                ? (int)entry.UncompressedSize : 0;
-                            byte[] bytes;
-                            using (MemoryStream stream = new MemoryStream(capacity))
-                            {
-                                entry.Extract(stream);
-                                bytes = stream.Length == stream.Capacity ? stream.GetBuffer() : stream.ToArray();
-                            }
+                        sceneTextureKeys.Add(textureName);
 
-                            Texture2D texture = LoadPng(bytes, textureName, zipFile + "::" + entry.FileName);
-                            if (IsUnityObjectNull(texture)) continue;
-                            replacementTextures.Add(textureName, texture);
+                        // Already decoded by an earlier scene (or an earlier ZIP) — skip the extract.
+                        if (replacementTextures.ContainsKey(textureName))
+                            continue;
+
+                        byte[] bytes;
+                        using (MemoryStream stream = new MemoryStream())
+                        {
+                            entry.Extract(stream);
+                            bytes = stream.ToArray();
                         }
 
-                        // Only decoded replacements for this scene should trigger a scan.
-                        sceneTextureKeys.Add(textureName);
+                        Texture2D texture = LoadPng(bytes, textureName, zipFile + "::" + entry.FileName);
+                        if (!IsUnityObjectNull(texture))
+                            replacementTextures.Add(textureName, texture);
                     }
                 }
 
@@ -270,6 +262,9 @@ namespace MWC_Localization_Core
 
         private int ApplyMaterialTextures()
         {
+            if (replacementTextures.Count == 0 || sceneTextureKeys.Count == 0)
+                return 0;
+
             Material[] materials = Resources.FindObjectsOfTypeAll<Material>();
             if (materials == null || materials.Length == 0)
                 return 0;
@@ -333,6 +328,9 @@ namespace MWC_Localization_Core
 
         private int ApplyCameraOverlays()
         {
+            if (replacementTextures.Count == 0 || sceneTextureKeys.Count == 0)
+                return 0;
+
             ScreenOverlay[] overlays = Resources.FindObjectsOfTypeAll<ScreenOverlay>();
             if (overlays == null || overlays.Length == 0)
                 return 0;
@@ -372,7 +370,7 @@ namespace MWC_Localization_Core
 
         private int InstallRallyRefreshHook(string sceneName)
         {
-            if (sceneName != GameSceneName)
+            if (sceneName != GameSceneName || replacementTextures.Count == 0 || sceneTextureKeys.Count == 0)
                 return 0;
 
             GameObject go = FindGameObject(RallyRegistrationObjectPath);
@@ -414,8 +412,7 @@ namespace MWC_Localization_Core
 
         private int ApplyTexturesOnObject(GameObject obj, string textureKeySuffix)
         {
-            // The injected rally action survives F8 even when replacements are now off.
-            if (sceneTextureKeys.Count == 0 || IsUnityObjectNull(obj))
+            if (IsUnityObjectNull(obj))
                 return 0;
 
             int applied = 0;

@@ -11,11 +11,11 @@ namespace MWC_Localization_Core
     {
         /// <summary>InitialPass only; MonitorTick is never called.</summary>
         OncePerScene,
-        /// <summary>Every LateUpdate frame. For HUD-style monitors that mirror text per frame.</summary>
+        /// <summary>Every LateUpdate frame. Reserved for extensions.</summary>
         PerFrame,
-        /// <summary>FSM_SOURCE_POLL_INTERVAL. For small dynamic FSM sources that the game rebuilds per screen open.</summary>
+        /// <summary>FSM_SOURCE_POLL_INTERVAL. Reserved for extensions.</summary>
         Fast,
-        /// <summary>CHAT_MONITOR_INTERVAL (~1s). For dynamic-but-cheap monitors like TV chat with per-slot caching.</summary>
+        /// <summary>CHAT_MONITOR_INTERVAL. Reserved for extensions.</summary>
         Medium,
         /// <summary>ARRAY_MONITOR_INTERVAL, staggered across surfaces. For ArrayList/HashTable proxies that lazy-load.</summary>
         Slow,
@@ -52,7 +52,7 @@ namespace MWC_Localization_Core
     /// <summary>
     /// Common lifecycle contract for translation surfaces (HUD, teletext,
     /// ArrayList/HashTable proxies, FSM hook). Implementing this lets the main class
-    /// treat them as a uniform List&lt;ITranslationSurface&gt; instead of seven named fields.
+    /// manage them through a single List&lt;ITranslationSurface&gt;.
     /// </summary>
     public interface ITranslationSurface
     {
@@ -75,10 +75,10 @@ namespace MWC_Localization_Core
         /// <summary>Periodic monitor pass. No-op return 0 is fine for surfaces whose work is in InitialPass only.</summary>
         int MonitorTick(float deltaTime);
 
-        /// <summary>Clear runtime caches + resolved-status tracking. Called on scene change.</summary>
+        /// <summary>Clear runtime caches and resolved targets on scene changes and before F8 reloads.</summary>
         void Reset();
 
-        /// <summary>Drop translation data (separate from Reset); called before reloading from disk on F8.</summary>
+        /// <summary>Release owned translation data after Reset() on F8.</summary>
         void ClearTranslations();
     }
 }
