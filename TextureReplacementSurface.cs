@@ -139,7 +139,6 @@ namespace MSC_Localization_Core
             textureFolder = ctx != null && !string.IsNullOrEmpty(ctx.AssetsFolder)
                 ? Path.Combine(ctx.AssetsFolder, TextureFolderName)
                 : null;
-            ResetRuntimeState();
         }
 
         public int InitialPass()
@@ -234,11 +233,9 @@ namespace MSC_Localization_Core
         {
             RestoreOriginalImageSprites();
             RestoreOriginalTextures();
-            RestorePlayMakerTextureReferences();
             DestroyReplacementSprites();
             DestroyReplacementTextures();
             replacementTextures.Clear();
-            ResetRuntimeState();
         }
 
         internal void CaptureTextureTargetsBeforeMods()
@@ -481,13 +478,7 @@ namespace MSC_Localization_Core
 
                 Texture2D replacement;
                 string matchedName;
-                if (!TryGetReplacementTexture(currentTexture.name, out replacement, out matchedName))
-                    return 0;
-
-                if (IsUnityObjectNull(replacement))
-                    return 0;
-
-                if (!IsCompatibleTextureReplacement(currentTexture, replacement, matchedName))
+                if (!TryGetReplacementTexture(currentTexture, out replacement, out matchedName))
                     return 0;
 
                 if (ReferenceEquals(currentTexture, replacement))
@@ -660,8 +651,8 @@ namespace MSC_Localization_Core
 
         private bool HasTextureTarget(Texture texture)
         {
-            return texture != null && IsGameTexture(texture) && TryGetReplacementTexture(texture.name, out Texture2D replacement, out _)
-                && replacement != null && !ReferenceEquals(texture, replacement);
+            return texture != null && IsGameTexture(texture) && TryGetReplacementTexture(texture, out Texture2D replacement, out _)
+                && !ReferenceEquals(texture, replacement);
         }
 
         private int ApplyTextureList(IList list)
@@ -709,8 +700,7 @@ namespace MSC_Localization_Core
         private int ApplyTextureReference(Texture original, Func<object> getCurrent, Action<Texture> setTexture)
         {
             if (original == null || !IsGameTexture(original)
-                || !TryGetReplacementTexture(original.name, out Texture2D replacement, out string key)
-                || replacement == null || !IsCompatibleTextureReplacement(original, replacement, key))
+                || !TryGetReplacementTexture(original, out Texture2D replacement, out string key))
                 return 0;
 
             if (ReferenceEquals(original, replacement))
@@ -805,10 +795,7 @@ namespace MSC_Localization_Core
                 Texture2D replacement;
                 string matchedName;
                 if (!IsGameTexture(overlay.texture)
-                    || !TryGetReplacementTexture(overlay.texture.name, out replacement, out matchedName) || IsUnityObjectNull(replacement))
-                    continue;
-
-                if (!IsCompatibleTextureReplacement(overlay.texture, replacement, matchedName))
+                    || !TryGetReplacementTexture(overlay.texture, out replacement, out matchedName))
                     continue;
 
                 if (ReferenceEquals(overlay.texture, replacement))
@@ -854,19 +841,15 @@ namespace MSC_Localization_Core
 
                     Texture2D replacementTexture;
                     string matchedName;
-                    if (!TryGetReplacementTextureForSprite(currentSprite, out replacementTexture, out matchedName)
-                        || IsUnityObjectNull(replacementTexture))
-                    {
-                        continue;
-                    }
-
-                    if (!IsCompatibleTextureReplacement(currentSprite.texture, replacementTexture, matchedName))
+                    Texture2D source = currentSprite.texture;
+                    if (IsUnityObjectNull(source) || !IsGameTexture(source)
+                        || !TryGetReplacementTexture(source, out replacementTexture, out matchedName, currentSprite.name))
                         continue;
 
                     if (!originalImageSprites.ContainsKey(image))
                         originalImageSprites.Add(image, currentSprite);
 
-                    CopyTextureSettings(currentSprite.texture, replacementTexture);
+                    CopyTextureSettings(source, replacementTexture);
                     Sprite replacementSprite = GetReplacementSprite(currentSprite, replacementTexture);
                     if (IsUnityObjectNull(replacementSprite))
                         continue;
@@ -992,7 +975,7 @@ namespace MSC_Localization_Core
             if (!IsGameTexture(currentTexture) || !IsRallySheetDynamicTexture(currentTexture.name))
                 return false;
 
-            if (TryGetReplacementTexture(currentTexture.name, out Texture2D replacement, out string matchedName)
+            if (TryGetReplacementTexture(currentTexture, out Texture2D replacement, out string matchedName)
                 && ReferenceEquals(currentTexture, replacement))
             {
                 matchedTextureNames.Add(matchedName);
@@ -1035,54 +1018,56 @@ namespace MSC_Localization_Core
             return null;
         }
 
-        private bool TryGetReplacementTexture(string sourceTextureName, out Texture2D replacement, out string matchedName)
+        private bool TryGetReplacementTexture(Texture source, out Texture2D replacement, out string matchedName,
+            string spriteName = null)
         {
-            replacement = null;
-            matchedName = null;
+            string name = NormalizeTextureName(source.name);
+            string sprite = NormalizeTextureName(spriteName);
+            // Wild Vest and Fishgame share "title". Never fall back to a different
+            // size, including when an Image exposes the name on its sprite.
+            if (IsTitle(name) || IsTitle(sprite))
+                return TryGetTitleBySize(source, out replacement, out matchedName);
 
-            string textureName = NormalizeTextureName(sourceTextureName);
-            if (string.IsNullOrEmpty(textureName))
-                return false;
-
-            if (replacementTextures.TryGetValue(textureName, out replacement))
+            if (!string.IsNullOrEmpty(sprite) && replacementTextures.TryGetValue(sprite, out replacement)
+                && !IsUnityObjectNull(replacement))
             {
-                matchedName = textureName;
+                matchedName = sprite;
                 return true;
             }
 
-            return false;
+            matchedName = name;
+            replacement = null;
+            return !string.IsNullOrEmpty(name) && replacementTextures.TryGetValue(name, out replacement)
+                && !IsUnityObjectNull(replacement);
         }
 
-        private static bool IsCompatibleTextureReplacement(Texture source, Texture2D replacement, string textureKey)
+        private static bool IsTitle(string name)
         {
-            if (IsUnityObjectNull(source) || IsUnityObjectNull(replacement))
+            if (string.Equals(name, "title", StringComparison.OrdinalIgnoreCase)) return true;
+            // Exporters can append a different numeric ID on every extraction.
+            const string prefix = "title #";
+            if (name == null || name.Length <= prefix.Length || !name.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
                 return false;
-
-            // MSC contains unrelated textures that share the generic name "title".
-            // Require matching dimensions so the full Wild Vest title cannot replace
-            // the small Fishgame title tile (or another unrelated title texture).
-            if (string.Equals(textureKey, "title", StringComparison.OrdinalIgnoreCase)
-                && (source.width != replacement.width || source.height != replacement.height))
-                return false;
-
+            for (int i = prefix.Length; i < name.Length; i++)
+                if (!char.IsDigit(name[i])) return false;
             return true;
         }
 
-        private bool TryGetReplacementTextureForSprite(Sprite sprite, out Texture2D replacement, out string matchedName)
+        private bool TryGetTitleBySize(Texture source, out Texture2D replacement, out string matchedName)
         {
+            foreach (var entry in replacementTextures)
+            {
+                if (!IsTitle(entry.Key) || IsUnityObjectNull(entry.Value)
+                    || entry.Value.width != source.width || entry.Value.height != source.height)
+                    continue;
+                replacement = entry.Value;
+                matchedName = entry.Key;
+                return true;
+            }
+
             replacement = null;
             matchedName = null;
-
-            if (IsUnityObjectNull(sprite))
-                return false;
-
-            if (!IsGameTexture(sprite.texture)) return false;
-            if (TryGetReplacementTexture(sprite.name, out replacement, out matchedName))
-                return true;
-
-            Texture2D sourceTexture = sprite.texture;
-            return !IsUnityObjectNull(sourceTexture)
-                && TryGetReplacementTexture(sourceTexture.name, out replacement, out matchedName);
+            return false;
         }
 
         private Sprite GetReplacementSprite(Sprite sourceSprite, Texture2D replacementTexture)
@@ -1270,7 +1255,7 @@ namespace MSC_Localization_Core
 
         private void LogTextureSummary()
         {
-            if (sceneTextureKeys.Count == 0)
+            if (sceneTextureKeys.Count == 0 || !CoreConsole.DebugEnabled)
                 return;
 
             int matched = sceneTextureKeys.Count(matchedTextureNames.Contains);
@@ -1338,7 +1323,7 @@ namespace MSC_Localization_Core
         {
             for (int i = 0; i < RallySheetDynamicTextureNames.Length; i++)
             {
-                if (replacementTextures.ContainsKey(RallySheetDynamicTextureNames[i]))
+                if (sceneTextureKeys.Contains(RallySheetDynamicTextureNames[i]))
                     return true;
             }
 

@@ -83,6 +83,8 @@ namespace MSC_Localization_Core
         private TranslationDictionary translations;
         private Dictionary<string, Font> customFonts;
         private TextMeshTranslator textMeshTranslator;
+        private readonly Dictionary<string, Assembly> loadedAssemblies = new Dictionary<string, Assembly>(StringComparer.OrdinalIgnoreCase);
+        private int assemblyCount;
         private int activeTextMeshTargetCount;
         private bool dirtTrackAssemblyLoaded;
         private bool mscModApiShopAssemblyLoaded;
@@ -115,7 +117,16 @@ namespace MSC_Localization_Core
         private static MethodInfo goKartSetText;
         private static FieldInfo goKartSignRoot;
         private static bool goKartPrintHooked;
-        private static readonly Dictionary<object, string> goKartSigns = new Dictionary<object, string>();
+
+        // Keep only the last layout per sign. F8 replays the original lines.
+        private sealed class GoKartSignText
+        {
+            public string Source;
+            public string Translated;
+            public int Revision;
+        }
+
+        private static readonly Dictionary<object, GoKartSignText> goKartSigns = new Dictionary<object, GoKartSignText>();
 
         public ModTextTranslator() { }
 
@@ -142,8 +153,9 @@ namespace MSC_Localization_Core
             translations = ctx.Translations;
             customFonts = ctx.CustomFonts;
             textMeshTranslator = ctx.Translator;
-            Reset();
-            RefreshActiveModState(Application.loadedLevelName);
+            if (goKartTranslator != this || Application.loadedLevelName != "GAME")
+                goKartSigns.Clear();
+            RefreshLoadedAssemblies();
             InstallGoKartHooks();
             if (Application.loadedLevelName == "GAME")
                 RefreshGoKartSigns();
@@ -212,7 +224,7 @@ namespace MSC_Localization_Core
 
                 try
                 {
-                    goKartSetText.Invoke(sign, new object[] { goKartSigns[sign] });
+                    goKartSetText.Invoke(sign, new object[] { goKartSigns[sign].Source });
                 }
                 catch (Exception ex)
                 {
@@ -226,12 +238,25 @@ namespace MSC_Localization_Core
         {
             if (string.IsNullOrEmpty(value))
                 return;
-            goKartSigns[__instance] = value;
-            string[] rows = value.Split('\n');
-            for (int i = 0; i < rows.Length; i++)
-                if (goKartTranslator.translations.TryTranslate(rows[i], null, out string translated))
+            var dictionary = goKartTranslator.translations;
+            if (!goKartSigns.TryGetValue(__instance, out var layout))
+                goKartSigns.Add(__instance, layout = new GoKartSignText());
+            if (layout.Source != value || layout.Revision != dictionary.Revision)
+            {
+                bool changed = false;
+                string[] rows = value.Split('\n');
+                for (int i = 0; i < rows.Length; i++)
+                {
+                    if (!dictionary.TryTranslate(rows[i], null, out string translated) || translated == rows[i])
+                        continue;
                     rows[i] = translated;
-            value = string.Join("\n", rows);
+                    changed = true;
+                }
+                layout.Source = value;
+                layout.Translated = changed ? string.Join("\n", rows) : value;
+                layout.Revision = dictionary.Revision;
+            }
+            value = layout.Translated;
         }
 
         // The shop can create these materials after the regular texture pass.
@@ -242,8 +267,6 @@ namespace MSC_Localization_Core
 
         public int InitialPass()
         {
-            if (Application.loadedLevelName == "GAME")
-                InstallGoKartHooks();
             return TryAttach(true);
         }
 
@@ -285,12 +308,9 @@ namespace MSC_Localization_Core
             deliveryJobsPackageInfoBaseCharacterSizes.Clear();
         }
 
-        public void ClearTranslations()
-        {
-            Reset();
-        }
+        public void ClearTranslations() { }
 
-        private int TryAttach(bool includeDeliveryJobsPackageInfo)
+        private int TryAttach(bool initialPass)
         {
             string sceneName = Application.loadedLevelName;
             bool isGameScene = sceneName == "GAME";
@@ -298,6 +318,9 @@ namespace MSC_Localization_Core
             if (!isGameScene && !isMainMenu)
                 return 0;
 
+            RefreshLoadedAssemblies();
+            if (isGameScene && initialPass)
+                InstallGoKartHooks();
             RefreshActiveModState(sceneName);
 
             if (!hasSupportedModAssemblyLoaded)
@@ -311,7 +334,7 @@ namespace MSC_Localization_Core
                 attached += TryAttachDirtTrackUi();
                 attached += TryAttachMscModApiShopUi();
                 attached += TryAttachModsShopUi();
-                attached += TryAttachDeliveryJobsUi(includeDeliveryJobsPackageInfo);
+                attached += TryAttachDeliveryJobsUi(initialPass);
             }
             return attached;
         }
@@ -328,7 +351,7 @@ namespace MSC_Localization_Core
                 TextMeshGroup group = TextMeshGroups[i];
                 if (group.SceneName != sceneName)
                     continue;
-                if (!IsAssemblyLoaded(group.AssemblyName))
+                if (!loadedAssemblies.ContainsKey(group.AssemblyName))
                     continue;
 
                 for (int j = 0; j < group.Paths.Length; j++)
@@ -416,8 +439,7 @@ namespace MSC_Localization_Core
             // Catalogue.Start writes this source text once before the first monitor tick.
             // Reapply it here so an F8 reload can use the newly loaded dictionary.
             textMesh.text = PowerDrillOrderLine;
-            bool translated = textMeshTranslator.TranslateAndApplyFont(textMesh, PowerDrillProductPath);
-            textMeshTranslator.ApplyCustomFont(textMesh, PowerDrillProductPath);
+            bool translated = textMeshTranslator.ApplySceneText(textMesh, PowerDrillProductPath, true, true, out bool fontOnly) && !fontOnly;
             powerDrillTranslationApplied = true;
             return translated ? 1 : 0;
         }
@@ -974,13 +996,13 @@ namespace MSC_Localization_Core
         private void RefreshActiveModState(string sceneName)
         {
             activeTextMeshTargetCount = CountActiveTextMeshTargets(sceneName);
-            dirtTrackAssemblyLoaded = sceneName == "GAME" && IsAssemblyLoaded(DirtTrackAssemblyName);
+            dirtTrackAssemblyLoaded = sceneName == "GAME" && loadedAssemblies.ContainsKey(DirtTrackAssemblyName);
             mscModApiShopAssemblyLoaded = sceneName == "GAME"
-                && IsAssemblyLoaded(MscModApiAssemblyName)
-                && IsAssemblyLoaded(SatsumaTurboChargerAssemblyName);
-            modsShopAssemblyLoaded = sceneName == "GAME" && IsAssemblyLoaded(ModsShopAssemblyName);
-            deliveryJobsAssemblyLoaded = sceneName == "GAME" && IsAssemblyLoaded(DeliveryJobsAssemblyName);
-            powerDrillAssemblyLoaded = sceneName == "GAME" && IsAssemblyLoaded(PowerDrillAssemblyName);
+                && loadedAssemblies.ContainsKey(MscModApiAssemblyName)
+                && loadedAssemblies.ContainsKey(SatsumaTurboChargerAssemblyName);
+            modsShopAssemblyLoaded = sceneName == "GAME" && loadedAssemblies.ContainsKey(ModsShopAssemblyName);
+            deliveryJobsAssemblyLoaded = sceneName == "GAME" && loadedAssemblies.ContainsKey(DeliveryJobsAssemblyName);
+            powerDrillAssemblyLoaded = sceneName == "GAME" && loadedAssemblies.ContainsKey(PowerDrillAssemblyName);
             hasSupportedModAssemblyLoaded = activeTextMeshTargetCount > 0
                 || powerDrillAssemblyLoaded
                 || dirtTrackAssemblyLoaded
@@ -1001,7 +1023,7 @@ namespace MSC_Localization_Core
             return count;
         }
 
-        private static int CountActiveTextMeshTargets(string sceneName)
+        private int CountActiveTextMeshTargets(string sceneName)
         {
             int count = 0;
             for (int i = 0; i < TextMeshGroups.Length; i++)
@@ -1009,28 +1031,30 @@ namespace MSC_Localization_Core
                 TextMeshGroup group = TextMeshGroups[i];
                 if (group.SceneName != sceneName)
                     continue;
-                if (IsAssemblyLoaded(group.AssemblyName))
+                if (loadedAssemblies.ContainsKey(group.AssemblyName))
                     count += group.Paths.Length;
             }
 
             return count;
         }
 
-        private static bool IsAssemblyLoaded(string assemblyName)
+        // Assemblies stay loaded for the lifetime of the AppDomain. Mods can still
+        // load dependencies between the menu, GAME and the last attachment retry.
+        private void RefreshLoadedAssemblies()
         {
             Assembly[] assemblies = AppDomain.CurrentDomain.GetAssemblies();
+            if (assemblyCount == assemblies.Length)
+                return;
+
+            loadedAssemblies.Clear();
             for (int i = 0; i < assemblies.Length; i++)
             {
                 Assembly assembly = assemblies[i];
-                if (assembly == null)
-                    continue;
-
-                AssemblyName name = assembly.GetName();
-                if (name != null && string.Equals(name.Name, assemblyName, StringComparison.OrdinalIgnoreCase))
-                    return true;
+                string name = assembly.GetName().Name;
+                if (!string.IsNullOrEmpty(name) && !loadedAssemblies.ContainsKey(name))
+                    loadedAssemblies.Add(name, assembly);
             }
-
-            return false;
+            assemblyCount = assemblies.Length;
         }
 
         private bool HasAttachedDeliveryJobsSignText()
@@ -1098,10 +1122,8 @@ namespace MSC_Localization_Core
                         return;
                     }
 
-                    string source = current;
-                    translator.TranslateAndApplyFont(target, path);
-                    translator.ApplyCustomFont(target, path);
-                    lastSourceText = source;
+                    translator.ApplySceneText(target, path, true, true, out _);
+                    lastSourceText = current;
                     lastTranslatedText = target.text;
                 }
                 catch (Exception ex)
@@ -1173,7 +1195,10 @@ namespace MSC_Localization_Core
             private bool fallbackOnlyForNonAscii;
             private Font originalFont;
             private bool hasOriginalFont;
+            private bool preventLineWrap;
+            private string lastSource;
             private string lastText;
+            private int lastRevision;
 
             public void Configure(Text target, TranslationDictionary translations)
             {
@@ -1182,8 +1207,13 @@ namespace MSC_Localization_Core
 
             public void Configure(Text target, TranslationDictionary translations, Font fallbackFont, bool fallbackOnlyForNonAscii)
             {
-                this.target = target;
-                this.translations = translations;
+                if (this.target != target || this.translations != translations)
+                {
+                    this.target = target;
+                    this.translations = translations;
+                    lastSource = lastText = null;
+                    preventLineWrap = IsDirtTrackMessage(target);
+                }
                 this.fallbackFont = fallbackFont;
                 this.fallbackOnlyForNonAscii = fallbackOnlyForNonAscii;
                 if (!hasOriginalFont && target != null)
@@ -1191,7 +1221,6 @@ namespace MSC_Localization_Core
                     originalFont = target.font;
                     hasOriginalFont = true;
                 }
-                lastText = null;
             }
 
             private void OnEnable()
@@ -1206,30 +1235,39 @@ namespace MSC_Localization_Core
 
             public void TranslateNow()
             {
-                if (target == null || target.gameObject == null || translations == null)
+                if (target == null || translations == null)
                     return;
 
                 string current = target.text;
                 if (string.IsNullOrEmpty(current))
                 {
-                    lastText = current;
+                    lastSource = lastText = null;
                     return;
                 }
 
-                if (current != lastText)
+                // Shops may write the same source every frame. Keep that source
+                // so F8 can translate it again even when the old result is visible.
+                if (current != lastText || lastRevision != translations.Revision)
                 {
-                    string translated = TranslateUiText(current, target, translations);
-                    if (translated != null && translated != current)
+                    string source = current == lastText ? lastSource : current;
+                    if (source != lastSource || lastRevision != translations.Revision)
                     {
-                        target.text = translated;
-                        current = translated;
+                        lastSource = source;
+                        lastText = TranslateUiText(source, target, translations) ?? source;
+                        lastRevision = translations.Revision;
                     }
-
-                    lastText = current;
+                    if (current != lastText)
+                        target.text = lastText;
                 }
 
                 ApplyFallbackFontIfNeeded(target, fallbackFont, fallbackOnlyForNonAscii, originalFont, hasOriginalFont);
-                PreventDirtTrackLineWrap(target);
+                if (preventLineWrap)
+                {
+                    if (target.horizontalOverflow != HorizontalWrapMode.Overflow)
+                        target.horizontalOverflow = HorizontalWrapMode.Overflow;
+                    if (target.verticalOverflow != VerticalWrapMode.Overflow)
+                        target.verticalOverflow = VerticalWrapMode.Overflow;
+                }
             }
         }
 
@@ -1246,7 +1284,6 @@ namespace MSC_Localization_Core
             {
                 this.cart = cart;
                 this.translations = translations;
-                ResolveFields();
             }
 
             public int AttachNow()
@@ -1310,7 +1347,6 @@ namespace MSC_Localization_Core
                 this.shopInterface = shopInterface;
                 this.translations = translations;
                 shopInterfaceType = shopInterface != null ? shopInterface.GetType() : null;
-                ResolveFields();
             }
 
             public int AttachNow()
@@ -1391,7 +1427,7 @@ namespace MSC_Localization_Core
             if (translated != null)
                 return translated;
 
-            translated = TryTranslateRichQuantity(current, text, translations);
+            translated = TryTranslateRichQuantity(current, path, translations);
             if (translated != null)
                 return translated;
 
@@ -1458,7 +1494,7 @@ namespace MSC_Localization_Core
             return translatedPrefix + line.Substring(colonIndex);
         }
 
-        private static string TryTranslateRichQuantity(string current, Text text, TranslationDictionary translations)
+        private static string TryTranslateRichQuantity(string current, string path, TranslationDictionary translations)
         {
             const string quantityMarker = " <color=yellow>x";
             const string colorClose = "</color>";
@@ -1476,7 +1512,7 @@ namespace MSC_Localization_Core
             if (translations.TryGetExact(itemName, out translatedName))
                 return translatedName + suffix;
 
-            translatedName = translations.TryMatchPattern(itemName, GetPath(text));
+            translatedName = translations.TryMatchPattern(itemName, path);
             if (translatedName != null)
                 return translatedName + suffix;
 
@@ -1565,7 +1601,7 @@ namespace MSC_Localization_Core
             return type != null && string.Equals(type.FullName, expectedFullName, StringComparison.Ordinal);
         }
 
-        private static object GetMscModApiShopInterface()
+        private object GetMscModApiShopInterface()
         {
             Type shopType = FindLoadedType(MscModApiAssemblyName, MscModApiShopTypeName);
             if (shopType == null)
@@ -1578,25 +1614,11 @@ namespace MSC_Localization_Core
             return field.GetValue(null);
         }
 
-        private static Type FindLoadedType(string assemblyName, string fullName)
+        private Type FindLoadedType(string assemblyName, string fullName)
         {
-            Assembly[] assemblies = AppDomain.CurrentDomain.GetAssemblies();
-            for (int i = 0; i < assemblies.Length; i++)
-            {
-                Assembly assembly = assemblies[i];
-                if (assembly == null)
-                    continue;
-
-                AssemblyName name = assembly.GetName();
-                if (name == null || !string.Equals(name.Name, assemblyName, StringComparison.OrdinalIgnoreCase))
-                    continue;
-
-                Type type = assembly.GetType(fullName, false);
-                if (type != null)
-                    return type;
-            }
-
-            return null;
+            return loadedAssemblies.TryGetValue(assemblyName, out Assembly assembly)
+                ? assembly.GetType(fullName, false)
+                : null;
         }
 
         private static GameObject FindGameObjectByNameIncludingInactive(string name)
@@ -1621,7 +1643,7 @@ namespace MSC_Localization_Core
             return null;
         }
 
-        private static GameObject FindDeliveryJobsAdvertUi()
+        private GameObject FindDeliveryJobsAdvertUi()
         {
             Type jobMapType = FindLoadedType(DeliveryJobsAssemblyName, DeliveryJobsJobMapComponentName);
             if (jobMapType == null)
@@ -1701,34 +1723,17 @@ namespace MSC_Localization_Core
             return false;
         }
 
-        private static void PreventDirtTrackLineWrap(Text text)
+        private static bool IsDirtTrackMessage(Text text)
         {
-            string role = GetDirtTrackTextRole(text);
-            if (role != "Message header" && role != "Message" && role != "Message footer")
-                return;
-
-            text.horizontalOverflow = HorizontalWrapMode.Overflow;
-            text.verticalOverflow = VerticalWrapMode.Overflow;
+            if (text == null) return false;
+            if (IsMessageName(text.gameObject.name)) return true;
+            Transform parent = text.transform.parent;
+            return parent != null && IsMessageName(parent.name);
         }
 
-        private static string GetDirtTrackTextRole(Text text)
+        private static bool IsMessageName(string name)
         {
-            if (text == null || text.gameObject == null)
-                return string.Empty;
-
-            string name = text.gameObject.name;
-            if (name == "Message" || name == "Message header" || name == "Message footer")
-                return name;
-
-            Transform parent = text.transform.parent;
-            if (parent != null)
-            {
-                string parentName = parent.name;
-                if (parentName == "Message" || parentName == "Message header" || parentName == "Message footer")
-                    return parentName;
-            }
-
-            return string.Empty;
+            return name == "Message" || name == "Message header" || name == "Message footer";
         }
 
         private static string GetPath(Text text)

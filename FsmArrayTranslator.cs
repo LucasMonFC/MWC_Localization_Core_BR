@@ -56,7 +56,6 @@ namespace MSC_Localization_Core
         public void ClearTranslations()
         {
             teletextTranslations.Clear();
-            Reset();
         }
 
         public void Reset()

@@ -12,6 +12,8 @@ namespace MSC_Localization_Core
         private static Func<bool> getShowDebugLogs;
         private static Func<bool> getShowWarningLogs;
 
+        internal static bool DebugEnabled => getShowDebugLogs == null || getShowDebugLogs();
+
         public static void Initialize(SettingsCheckBox showDebugLogs, SettingsCheckBox showWarningLogs)
         {
             // Store lambdas that safely get current values
@@ -24,7 +26,7 @@ namespace MSC_Localization_Core
         /// </summary>
         public static void Print(string message)
         {
-            if (getShowDebugLogs == null || getShowDebugLogs())
+            if (DebugEnabled)
                 ModConsole.Print("[MSC_LC] " + message);
         }
 

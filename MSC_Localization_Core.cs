@@ -19,7 +19,7 @@ namespace MSC_Localization_Core
         public override string ID => "MSC_Localization_Core_BR";
         public override string Name => "MSC_Localization_Core";
         public override string Author => "LucasMonOficial";
-        public override string Version => "1.2.5";
+        public override string Version => "1.2.6";
         public override string Description => "Núcleo de localização multilíngue para My Summer Car";
         public override Game SupportedGames => Game.MySummerCar;
 
@@ -111,7 +111,8 @@ namespace MSC_Localization_Core
 
         private void RefreshAudioSubtitles()
         {
-            if (audioSubtitles == null) return;
+            // PostLoad reads the current setting before it starts the scheduler.
+            if (audioSubtitles == null || lateUpdateHandler == null) return;
             if (isReloading)
             {
                 audioRefreshPending = true;
@@ -119,8 +120,7 @@ namespace MSC_Localization_Core
             }
             audioRefreshPending = false;
             audioSubtitles.InitialPass();
-            if (lateUpdateHandler != null)
-                lateUpdateHandler.RefreshSurface(audioSubtitles);
+            lateUpdateHandler.RefreshSurface(audioSubtitles);
         }
 
         private void Mod_OnMenuLoad()
@@ -262,7 +262,7 @@ namespace MSC_Localization_Core
                 CoreConsole.Print($"[{Name}] Traduzindo cena do jogo...");
                 TranslateScene();
                 MarkSceneTranslated("GAME");
-                RunSurfaceInitialPasses("Inicial ");
+                RunSurfaceInitialPasses("Inicial ", deferAudio: true);
                 config.ApplyGameObjectAdjustments();
             }
             else if (sceneName == "Intro" && ShouldTranslateScene("Intro"))
@@ -378,12 +378,14 @@ namespace MSC_Localization_Core
         private bool ShouldTranslateScene(string scene) { return !translatedScenes.Contains(scene); }
         private void MarkSceneTranslated(string scene) { translatedScenes.Add(scene); }
 
-        private void RunSurfaceInitialPasses(string logPrefix)
+        private void RunSurfaceInitialPasses(string logPrefix, bool deferAudio = false)
         {
             if (surfaces == null) return;
             bool game = Application.loadedLevelName == "GAME";
             for (int i = 0; i < surfaces.Count; i++)
             {
+                // PostLoad starts the scheduler after all audio sources are available.
+                if (deferAudio && surfaces[i] == audioSubtitles) continue;
                 if (!game && (surfaces[i] is ArrayListProxyHandler || surfaces[i] is FsmArrayTranslator
                     || surfaces[i] is FsmGuiTranslator)) continue;
                 int count = surfaces[i].InitialPass();
@@ -515,25 +517,21 @@ namespace MSC_Localization_Core
 
                 if (Application.loadedLevel != reloadLevel) yield break;
 
-                // Drop translation data
                 if (lateUpdateHandler != null) lateUpdateHandler.ClearCache();
                 translations.Clear();
                 translations.ResetPatterns();
                 if (surfaces != null)
                 {
-                    for (int i = 0; i < surfaces.Count; i++)
-                        surfaces[i].ClearTranslations();
+                    // Restore positions and PlayMaker references before releasing the assets.
+                    foreach (var surface in surfaces)
+                    {
+                        surface.Reset();
+                        surface.ClearTranslations();
+                    }
                 }
-
-                // Clear global caches; let surfaces reset their own runtime state.
                 LocalizationUtils.ClearCaches();
                 translator.ClearRuntimeCaches();
                 config.ClearTextAdjustmentCaches();
-                if (surfaces != null)
-                {
-                    for (int i = 0; i < surfaces.Count; i++)
-                        surfaces[i].Reset();
-                }
 
                 // Keep the data replacement atomic. A scene change must never see
                 // cleared dictionaries or partially initialized surfaces.
@@ -580,14 +578,8 @@ namespace MSC_Localization_Core
                     TextMesh tm = allTextMeshes[i];
                     if (tm == null) continue;
                     string path = LocalizationUtils.GetGameObjectPath(tm.gameObject);
-                    // Translated meshes already receive their mapped font. Reapply
-                    // fonts to the remaining labels too, including forced-font paths.
-                    if (!translate || !translator.TranslateAndApplyFont(tm, path))
-                    {
-                        if (string.IsNullOrEmpty(tm.text) && !LocalizationConfig.IsForcedFontPath(path))
-                            continue;
-                        translator.ApplyCustomFont(tm, path);
-                    }
+                    if (!translator.ApplySceneText(tm, path, translate, reapplyFonts: true, out _))
+                        continue;
                     reappliedCount++;
                 }
 
@@ -649,10 +641,10 @@ namespace MSC_Localization_Core
 
                 string path = LocalizationUtils.GetGameObjectPath(tm.gameObject);
 
-                if (translator.TranslateAndApplyFont(tm, path))
-                    translatedCount++;
-                else if (LocalizationConfig.IsForcedFontPath(path) && translator.ApplyFontOnly(tm, path))
-                    forcedFontAppliedCount++;
+                if (!translator.ApplySceneText(tm, path, translate: true, reapplyFonts: false, out bool fontOnly))
+                    continue;
+                if (fontOnly) forcedFontAppliedCount++;
+                else translatedCount++;
             }
 
             CoreConsole.Print($"[{Name}] Tradução da cena concluída: {translatedCount}/{allTextMeshes.Length} objetos TextMesh traduzidos, passe de fonte forçada: {forcedFontAppliedCount}");

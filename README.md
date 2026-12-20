@@ -96,6 +96,8 @@ Place ZIP texture packs under `Mods/Assets/MSC_Localization_Core_BR/texture/`. E
 Mods/Assets/MSC_Localization_Core_BR/texture/portuguese_textures.zip
 ```
 
+Wild Vest and Fishgame both use a texture named `title`. Keep their original dimensions (320 × 240 for Wild Vest and 255 × 50 for Fishgame). A pack can include both `title.png` and a numbered export such as `title #123.png`. The loader uses the dimensions to select the matching image and ignores the export number.
+
 The loader scans material texture slots such as `_MainTex`, `_BumpMap`, `_EmissionMap`, and related Unity shader properties. It also handles UI sprites and `ScreenOverlay` textures such as camera helmet overlays. It runs on GAME scene load and again on F8 reload. The menu-only `drivers_lincence.png` replacement is applied during MainMenu load instead. You can disable texture replacement in the mod settings; the change takes effect after F8 or on the next scene.
 
 ## Translation Files

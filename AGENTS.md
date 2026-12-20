@@ -4,19 +4,19 @@ This file provides guidance to AI agents when working with code in this reposito
 
 ## Project
 
-MSCLoader mod for **My Summer Car** (Unity 5.x + PlayMaker FSM). It acts as a localization framework for the MSC port: language packs ship `.txt` files and optional `fonts.unity3d` under the MSCLoader asset folder for the mod ID. The current generic mod ID is `MSC_Localization_Core`, so the runtime asset path is `Mods/Assets/MSC_Localization_Core/`.
+MSCLoader mod for **My Summer Car** (Unity 5.x + PlayMaker FSM). It acts as a localization framework for the MSC port: language packs ship `.txt` files and optional `fonts.unity3d` under the MSCLoader asset folder for the mod ID. This branch uses the mod ID `MSC_Localization_Core_BR` and reads assets from `Mods/Assets/MSC_Localization_Core_BR/`.
 
 End-user docs for translation file formats, position adjustment syntax, and the F8 reload workflow live in [README.md](README.md). This file covers runtime architecture and maintenance notes.
 
 ## Build
 
-```bash
-dotnet build -c Release
+```powershell
+.\build.ps1 -Configuration Release
 ```
 
 - Target framework: **.NET 3.5 / Unity Full v3.5** with `LangVersion 13`.
-- Assembly references in [MSC_Localization_Core.csproj](MSC_Localization_Core.csproj) are hard-coded to the local My Summer Car managed assembly path. Update `<HintPath>` entries if the game lives elsewhere.
-- The `PostBuildEvent` copies the resulting DLL/PDB into the game's `Mods` folder, and optionally `MSCMODSFOLDER` if that MSBuild property is set. It also invokes `debug.bat` in that folder when present. Release builds skip the PDB and debug hook.
+- [build.ps1](build.ps1) uses Visual Studio MSBuild and looks up the MSC managed assemblies through Steam. Pass `-GameDir` with the path to `mysummercar_Data\Managed` for a custom installation.
+- The post-build event copies the DLL to `dist` and to `MSCMODSFOLDER` (the game’s Mods folder by default). Debug builds also copy the PDB and run `debug.bat` if present.
 - No tests, no lint. Local verification is build plus loading the mod in-game.
 
 ## Runtime Architecture
@@ -58,9 +58,13 @@ Current surfaces:
 | [FsmArrayTranslator.cs](FsmArrayTranslator.cs) | `Systems/Teletext/VKTekstiTV/Database` ArrayList content through category/index lookup, temporarily activating teletext when needed | Slow until complete |
 | [ArrayListProxyHandler.cs](ArrayListProxyHandler.cs) | Hardcoded ArrayList paths such as HUD day names, plus known parent font paths | Slow |
 | [FsmTextHook.cs](FsmTextHook.cs) + [FsmTextHook.BuiltInTargets.cs](FsmTextHook.BuiltInTargets.cs) | FSM action fields, `FsmString` variables, `BuildString` parts, `SetStringValue`, `SetProperty` string parameters, runtime teletext/weather/rally text, and rally result sheet sources | OncePerScene |
+| [ModTextTranslator.cs](ModTextTranslator.cs) | Finds supported assemblies, attaches UI translators and installs the GoKart sign and artwork hooks | Slow until complete |
+| [TextureReplacementSurface.cs](TextureReplacementSurface.cs) | Replaces matching textures, including shared title names resolved by dimensions | OncePerScene or a short delay for optional mod textures |
 | [ExpandedAudioSubtitleSurface.cs](ExpandedAudioSubtitleSurface.cs) | Reads `expanded_subtitles.txt` and synchronizes the primary and shadow subtitle meshes with matching audio playback | PerFrame while enabled with eligible audio sources |
 
-`LateUpdateHandler.Initialize` offsets consecutive `Slow` surfaces by `ARRAY_MONITOR_STEP_INTERVAL` so they do not all fire on the same frame.
+The early GAME pass defers audio indexing to `Mod_PostLoad`. F8 and enabling expanded subtitles in GAME also rebuild the audio source index. Dialogue takes priority over dynamic radio and TV sources.
+
+`LateUpdateHandler.Initialize` offsets consecutive `Slow` surfaces by `ARRAY_MONITOR_STEP_INTERVAL` so they do not all fire on the same frame. Completed surfaces retire. A pending HUD layout request can wake the scheduler for one frame.
 
 ## Translation Pipeline
 
@@ -76,24 +80,24 @@ All key/value files are normalized by `LocalizationUtils.FormatUpperKey` at inse
 
 ## Hot Reload
 
-`ReloadTranslations()` in [MSC_Localization_Core.cs](MSC_Localization_Core.cs) is the canonical reset path:
+`ReloadTranslationsRoutine()` in [MSC_Localization_Core.cs](MSC_Localization_Core.cs) handles the full reload.
 
-1. Clear dictionaries, patterns, and surface-owned translations.
-2. Clear/prune runtime caches and reset surfaces.
-3. Reload config, fonts, `translate.txt`, and `translate_mod.txt`.
-4. Reinitialize all surfaces; teletext reloads its own file.
-5. Reapply fonts/translations to TextMeshes and run `InitialPass`.
-6. Restart the `LateUpdateHandler` scheduler.
+1. Stop scheduled work, clear the dictionary and patterns, then call `Reset()` and `ClearTranslations()` in that order on each surface.
+2. Clear scene and translation caches and restore the original text adjustments.
+3. Reload config, fonts, `translate.txt` and `translate_mod.txt`.
+4. Reinitialize the surfaces, including the teletext dictionary.
+5. Translate and reapply fonts in one scene scan. Run the current scene’s initial passes if that scene is still loaded.
+6. Restart the `LateUpdateHandler` scheduler if present.
 
 When adding new state to a surface, wire it into `Reset()` for runtime caches and `ClearTranslations()` for owned translation data.
 
 ## Caching Invariants
 
-- `LocalizationUtils` caches GameObject paths, `GameObject.Find` lookups, and a Resources-based FSM index.
-- `TextMeshTranslator` caches per-instance applied font and AssetBundle texture.
+- `LocalizationUtils` caches up to 10,000 object paths and successful `GameObject.Find` lookups.
+- `TextMeshTranslator` caches the font atlas per renderer. Check the shared material before requesting a private instance.
 - `TranslationDictionary` keeps a bounded recent raw-source lookup cache.
 - `FsmGuiTranslator` caches injected GUI FSM targets and the shared `Partname` layout helper.
-- `FsmTextHook` caches resolved FSMs, ArrayList proxies, TextMeshes, and per-target translation results.
+- `FsmTextHook` builds one temporary path index per pass, reuses proxy lists by root and clears translations between targets. The next pass skips resolved target keys.
 - Scene changes use `LocalizationUtils.PruneCaches()`; F8 reload uses `LocalizationUtils.ClearCaches()`.
 - `fontBundle` is intentionally static because MSCLoader can reconstruct the `Mod` instance during a session.
 
@@ -108,4 +112,4 @@ When adding new state to a surface, wire it into `Reset()` for runtime caches an
 
 ## Output Layout
 
-The shipping mod is `MSC_Localization_Core.dll` plus the contents of [dist/Assets/MSC_Localization_Core/](dist/Assets/MSC_Localization_Core/). At runtime the mod expects those assets under `Mods/Assets/MSC_Localization_Core/`.
+The shipping mod is `MSC_Localization_Core.dll` plus the contents of [dist/Assets/MSC_Localization_Core_BR/](dist/Assets/MSC_Localization_Core_BR/). At runtime the mod expects those assets under `Mods/Assets/MSC_Localization_Core_BR/`.

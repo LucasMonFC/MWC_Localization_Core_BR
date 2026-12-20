@@ -11,7 +11,7 @@ namespace MSC_Localization_Core
     {
         /// <summary>InitialPass only; MonitorTick is never called.</summary>
         OncePerScene,
-        /// <summary>Every LateUpdate frame. For HUD-style monitors that mirror text per frame.</summary>
+        /// <summary>Every LateUpdate frame. Used for active subtitles and deferred texture work.</summary>
         PerFrame,
         /// <summary>ARRAY_MONITOR_INTERVAL, staggered across surfaces. For ArrayList-style sources that lazy-load.</summary>
         Slow,

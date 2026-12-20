@@ -11,9 +11,7 @@ namespace MSC_Localization_Core
         private TranslationDictionary translations;
         private Dictionary<string, Font> customFonts;
         private LocalizationConfig config;
-        private Dictionary<int, string> appliedFontCache = new Dictionary<int, string>();
         private Dictionary<int, Texture> appliedRuntimeTextureCache = new Dictionary<int, Texture>();
-        private Dictionary<int, Material> runtimeMaterialCache = new Dictionary<int, Material>();
         private Dictionary<string, Font> fontNameToFont;  // Reverse lookup: font.name -> Font
 
         private static readonly string[] ExcludedPath = new string[]
@@ -52,30 +50,31 @@ namespace MSC_Localization_Core
         /// <returns>True if the text was translated, already localized, or handled by a specialized path.</returns>
         public bool TranslateAndApplyFont(TextMesh textMesh, string path)
         {
+            return ApplySceneText(textMesh, path, translate: true, reapplyFonts: false, out _);
+        }
+
+        internal bool ApplySceneText(TextMesh textMesh, string path, bool translate, bool reapplyFonts, out bool fontOnly)
+        {
+            fontOnly = false;
             if (textMesh == null) return false;
             string text = textMesh.text;
-            if (string.IsNullOrEmpty(text)) return false;
-
-            // Skip excluded paths
-            foreach(string excluded in ExcludedPath)
-            {
-                if (path.StartsWith(excluded))
-                    return false;
-            }
-
-            // Use standard translation before pattern matching; dictionary lookup is cheaper.
-            if (ApplyTranslation(textMesh, path, text, false))
+            bool hasText = !string.IsNullOrEmpty(text);
+            if (translate && hasText && !IsExcluded(path)
+                && (ApplyTranslation(textMesh, path, text, false) || ApplyPatternTranslation(textMesh, path, text)))
                 return true;
 
-            if (ApplyPatternTranslation(textMesh, path, text))
-                return true;
+            // Empty dynamic labels need their font before the first PlayMaker write.
+            if (!(reapplyFonts && hasText) && !LocalizationConfig.IsForcedFontPath(path))
+                return false;
+            ApplyCustomFont(textMesh, path);
+            fontOnly = true;
+            return true;
+        }
 
-            if (LocalizationConfig.IsForcedFontPath(path))
-            {
-                ApplyCustomFont(textMesh, path);
-                return true;
-            }
-
+        private static bool IsExcluded(string path)
+        {
+            foreach (string excluded in ExcludedPath)
+                if (path.StartsWith(excluded)) return true;
             return false;
         }
 
@@ -87,56 +86,35 @@ namespace MSC_Localization_Core
             if (textMesh == null)
                 return;
 
-            // Get custom font based on original font name
-            string originalFontName = textMesh.font != null ? textMesh.font.name : "unknown";
-            Font customFont = GetCustomFont(originalFontName);
-
+            Font originalFont = textMesh.font;
+            Font customFont = GetCustomFont(originalFont != null ? originalFont.name : "unknown");
             if (customFont != null)
             {
-                int instanceID = textMesh.GetInstanceID();
-                string targetFontKey = customFont.name;
-
-                bool needsFontApply = true;
-                if (appliedFontCache.TryGetValue(instanceID, out string cachedFontKey) && cachedFontKey == targetFontKey)
+                if (originalFont != customFont) textMesh.font = customFont;
+                var renderer = textMesh.GetComponent<MeshRenderer>();
+                Material fontMaterial = customFont.material;
+                if (renderer != null && fontMaterial != null)
                 {
-                    needsFontApply = false;
-                }
-
-                if (needsFontApply || textMesh.font != customFont)
-                {
-                    textMesh.font = customFont;
-                    appliedFontCache[instanceID] = targetFontKey;
-                }
-
-                MeshRenderer renderer = textMesh.GetComponent<MeshRenderer>();
-                if (renderer != null && customFont.material != null)
-                {
-                    Texture targetMainTexture = customFont.material.mainTexture;
-                    int rendererInstanceID = renderer.GetInstanceID();
-                    bool needsTextureApply = !appliedRuntimeTextureCache.TryGetValue(rendererInstanceID, out Texture cachedTexture)
-                        || cachedTexture != targetMainTexture;
-
-                    if (needsTextureApply && targetMainTexture != null)
+                    Texture texture = fontMaterial.mainTexture;
+                    int id = renderer.GetInstanceID();
+                    if (texture != null && (!appliedRuntimeTextureCache.TryGetValue(id, out var cached) || cached != texture))
                     {
-                        Material runtimeMaterial;
-                        if (!runtimeMaterialCache.TryGetValue(rendererInstanceID, out runtimeMaterial) || runtimeMaterial == null)
+                        // Reading renderer.material can clone it. Only request a
+                        // private material when this renderer needs a different atlas.
+                        Material shared = renderer.sharedMaterial;
+                        if (shared != null)
                         {
-                            // Preserve per-renderer material properties while avoiding repeated renderer.material instantiation.
-                            runtimeMaterial = renderer.material;
-                            if (runtimeMaterial != null)
+                            if (shared.mainTexture == texture)
+                                appliedRuntimeTextureCache[id] = texture;
+                            else
                             {
-                                runtimeMaterialCache[rendererInstanceID] = runtimeMaterial;
+                                Material instance = renderer.material;
+                                if (instance != null)
+                                {
+                                    instance.mainTexture = texture;
+                                    appliedRuntimeTextureCache[id] = texture;
+                                }
                             }
-                        }
-
-                        if (runtimeMaterial != null)
-                        {
-                            if (runtimeMaterial.mainTexture != targetMainTexture)
-                            {
-                                runtimeMaterial.mainTexture = targetMainTexture;
-                            }
-
-                            appliedRuntimeTextureCache[rendererInstanceID] = targetMainTexture;
                         }
                     }
                 }
@@ -285,10 +263,9 @@ namespace MSC_Localization_Core
             if (textMesh == null)
                 return false;
             
-            string beforeFontName = textMesh.font != null ? textMesh.font.name : string.Empty;
+            Font before = textMesh.font;
             ApplyCustomFont(textMesh, path);
-            string afterFontName = textMesh.font != null ? textMesh.font.name : string.Empty;
-            return beforeFontName != afterFontName;
+            return before != textMesh.font;
         }
         
         /// <summary>
@@ -312,9 +289,7 @@ namespace MSC_Localization_Core
         /// </summary>
         public void ClearRuntimeCaches()
         {
-            appliedFontCache.Clear();
             appliedRuntimeTextureCache.Clear();
-            runtimeMaterialCache.Clear();
         }
     }
 }

@@ -240,7 +240,7 @@ namespace MSC_Localization_Core
             bool translationHasPlaceholders = translation.Contains("{0}") || translation.Contains("{1}") || translation.Contains("{2}");
 
             pattern = new TranslationPattern(
-                "FSM_" + original.Substring(0, System.Math.Min(20, original.Length)),
+                null,
                 translationHasPlaceholders ? TranslationMode.FsmPatternWithTranslation : TranslationMode.FsmPattern,
                 original,
                 translation

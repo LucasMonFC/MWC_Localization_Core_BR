@@ -90,7 +90,7 @@ namespace MSC_Localization_Core
 
         public void ClearTranslations()
         {
-            Reset();
+            // All translation data belongs to the shared dictionary.
         }
 
         public void Reset()

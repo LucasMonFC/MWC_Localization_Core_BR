@@ -158,19 +158,19 @@ namespace MSC_Localization_Core
         public void ClearCache()
         {
             // Restore all adjusted TextMeshes to their original state before clearing
-            foreach (var textMesh in new List<TextMesh>(originalStates.Keys))
+            foreach (var textMesh in originalStates.Keys)
             {
                 if (textMesh != null)
                     RestoreOriginal(textMesh);
             }
-            // adjustedTextMeshes is already cleared by RestoreOriginal() calls
+            adjustedTextMeshes.Clear(); // Destroyed Unity objects cannot be restored.
             originalStates.Clear();
 
             // Restore adjusted GameObjects
-            foreach (var go in new List<GameObject>(originalGOPositions.Keys))
+            foreach (var entry in originalGOPositions)
             {
-                if (go != null)
-                    go.transform.localPosition = originalGOPositions[go];
+                if (entry.Key != null)
+                    entry.Key.transform.localPosition = entry.Value;
             }
             originalGOPositions.Clear();
         }
