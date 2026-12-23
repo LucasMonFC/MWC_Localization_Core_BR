@@ -1,0 +1,15 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Compilar e instalar DLL (ramo atual)",
+      "type": "process",
+      "command": "bash",
+      "args": ["./build.sh"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "windows": { "command": "powershell.exe", "args": ["-NoProfile", "-File", ".\\build.ps1"] },
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": "$msCompile"
+    }
+  ]
+}
