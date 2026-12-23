@@ -22,7 +22,12 @@
     <GameDir>$(MSC_GAME_DIR)</GameDir>
   </PropertyGroup>
 
-  <PropertyGroup Condition="'$(GameDir)' == ''">
+  <PropertyGroup Condition="'$(OS)' == 'Unix' AND '$(GameDir)' == ''">
+    <_SteamManaged>$(HOME)/.local/share/Steam/$(_MscManagedSubpath)</_SteamManaged>
+    <GameDir Condition="Exists('$(_SteamManaged)/Assembly-CSharp.dll')">$(_SteamManaged)</GameDir>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(OS)' == 'Windows_NT' AND '$(GameDir)' == ''">
     <_SteamRoot>$([MSBuild]::GetRegistryValue('HKEY_CURRENT_USER\Software\Valve\Steam', 'SteamPath'))</_SteamRoot>
     <_Candidate>$(_SteamRoot)\$(_MscManagedSubpath)</_Candidate>
     <GameDir Condition="'$(_SteamRoot)' != '' AND Exists('$(_Candidate)\Assembly-CSharp.dll')">$(_Candidate)</GameDir>
