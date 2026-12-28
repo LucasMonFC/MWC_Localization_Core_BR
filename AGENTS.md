@@ -10,22 +10,15 @@ End-user docs (translation file formats, position adjustment syntax, F8 reload w
 
 ## Build
 
-```powershell
-.\build.ps1                     # Release (default)
-.\build.ps1 -Configuration Debug
+```sh
+dotnet build MWC_Localization_Core.csproj -c Release
+dotnet build MWC_Localization_Core.csproj -c Debug -p:InstallMod=false
 ```
 
-- [build.ps1](build.ps1) locates `MSBuild.exe` via `vswhere` and invokes it on the csproj. `dotnet build` does **not** work — the project is a legacy (non-SDK-style) csproj targeting `.NET Framework 3.5`, and the .NET SDK doesn't ship the v3.5 reference assemblies (MSB3644). Visual Studio 2022 ships them, hence the dependency on VS's MSBuild. Building from the VS 2022 IDE directly also works.
-- Target framework: **.NET 3.5 / Unity Full v3.5** with `LangVersion 13` (newer C# syntax compiles down — but no BCL APIs added after .NET 3.5).
-- Assembly `HintPath` entries in [MWC_Localization_Core.csproj](MWC_Localization_Core.csproj) reference `$(GameDir)\*.dll`. `$(GameDir)` is resolved by [Directory.Build.props](Directory.Build.props), in this order:
-  1. `-p:GameDir=...` on the MSBuild command line (set by `build.ps1` after detection)
-  2. `%MWC_GAME_DIR%` environment variable
-  3. Steam install root from `HKCU\Software\Valve\Steam\SteamPath`, probed for `...\steamapps\common\My Winter Car\mywintercar_Data\Managed`
-  4. Hard-coded probes of `D:\SteamLibrary`, `E:\SteamLibrary`, `C:\SteamLibrary`
-  5. Final fallback (`D:\SteamLibrary\...`) so the resulting MSB3245 mentions a recognizable path
-  `build.ps1` does the richer detection: reads `steamapps\libraryfolders.vdf` for every Steam library root, then locates MWC by App ID **4164420** (parses `installdir` from `appmanifest_4164420.acf`). VS 2022 only sees the props-file fallbacks — set `MWC_GAME_DIR` in your user env vars if you have a non-default install and use VS directly.
-- The `PostBuildEvent` block copies the resulting DLL/PDB into `$(GameModsDir)` (derived from `$(GameDir)`) and optionally to `MSCMODSFOLDER` / `MWCMODSFOLDER` if those MSBuild properties are set. It also invokes `debug.bat` in that folder when present — that's MSCLoader's auto-debug hook. Releases skip the PDB and the debug.bat call.
-- No tests, no lint. CI is GitHub Actions only for releases — local verification = build + load into the game.
+- Use .NET SDK 9+ on Linux or Windows, or Visual Studio 2022 17.12+ on Windows. NuGet restores the .NET Framework 3.5 reference assemblies. C# 13 syntax is supported, but BCL APIs must work with Unity Full v3.5.
+- [Directory.Build.props](Directory.Build.props) resolves `GameDir` from the command line, `MWC_GAME_DIR`, or Steam paths. It must point to `mywintercar_Data/Managed` with the game and MSCLoader DLLs. The optional [build.ps1](build.ps1) also searches `libraryfolders.vdf` and App ID 4164420.
+- [MWC_Localization_Core.csproj](MWC_Localization_Core.csproj) stages the DLL in `dist/` after Build. Unless `InstallMod=false`, it backs up changed DLLs and installs into `GameModsDir` (defaults to the game's Mods folder, override with `MWC_MODS_DIR`) and optional `MSCMODSFOLDER` / `MWCMODSFOLDER`. Debug installs the PDB and runs a present `debug.bat` on Windows.
+- PowerShell 7 or Windows PowerShell 5.1 can run `./build.ps1 -NoInstall` or `./publish.ps1 -PackageOnly`. Packaging builds Release without installing. Use `-PackageOnly` for local checks without contacting NexusMods.
 
 ## Runtime architecture
 

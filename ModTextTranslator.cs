@@ -53,6 +53,7 @@ namespace MWC_Localization_Core
         private static HarmonyInstance harmony;
         private static bool magazineApiResolved;
         private static bool karhuResolved;
+        private static bool sirkkaResolved;
         private static bool rusckoResolved;
         private static bool rivettResolved;
         private static bool billsOnlineResolved;
@@ -66,7 +67,7 @@ namespace MWC_Localization_Core
         public string Name { get { return "ModTextTranslator"; } }
         public SurfaceCadence Cadence { get { return SurfaceCadence.Fast; } }
         // Harmony hooks keep translating future writes after this polling surface retires.
-        public bool IsComplete { get { return magazineApiResolved && karhuResolved && rusckoResolved && rivettResolved
+        public bool IsComplete { get { return magazineApiResolved && karhuResolved && sirkkaResolved && rusckoResolved && rivettResolved
             && billsOnlineResolved && classifiedsOnlineResolved; } }
 
         public void Initialize(TranslationContext ctx)
@@ -82,6 +83,7 @@ namespace MWC_Localization_Core
 
             Assembly[] assemblies = AppDomain.CurrentDomain.GetAssemblies();
             return TryInstallMagazineApiHooks(assemblies) + TryInstallKarhuHooks(assemblies)
+                + TryInstallSirkkaHook(assemblies)
                 + TryInstallRusckoHooks(assemblies) + TryInstallRivettHooks(assemblies)
                 + TryInstallBillsOnlineHooks(assemblies) + TryInstallClassifiedsOnlineHooks(assemblies);
         }
@@ -156,6 +158,46 @@ namespace MWC_Localization_Core
             {
                 return LogHookFailure("Falha ao instalar hooks da MagazineAPI: " + ex.Message);
             }
+        }
+
+        private static int TryInstallSirkkaHook(Assembly[] assemblies)
+        {
+            if (sirkkaResolved) return 0;
+
+            Type type = FindLoadedType(assemblies, "SirkkaLegacy");
+            if (type == null)
+                return ResolveMissingMod(ref sirkkaResolved, "SirkkaLegacy não está carregado.");
+
+            sirkkaResolved = true;
+            try
+            {
+                MethodInfo selectLanguage = type.GetMethod("L", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public,
+                    null, new Type[] { typeof(string), typeof(string), typeof(string) }, null);
+                if (selectLanguage == null || selectLanguage.ReturnType != typeof(string))
+                {
+                    CoreConsole.Warning("[ModTextTranslator] Método SirkkaLegacy.L incompatível.");
+                    return 0;
+                }
+
+                MethodInfo translate = typeof(ModTextTranslator).GetMethod(
+                    "AfterSirkkaLanguage", BindingFlags.Static | BindingFlags.NonPublic);
+                EnsureHarmony().Patch(selectLanguage, postfix: new HarmonyMethod(translate));
+                CoreConsole.Print("[ModTextTranslator] Hook instalado em SirkkaLegacy.L");
+                return 1;
+            }
+            catch (Exception ex)
+            {
+                CoreConsole.Warning("[ModTextTranslator] Falha ao traduzir SirkkaLegacy: " + ex.Message);
+                return 0;
+            }
+        }
+
+        // L(pl, en, fi) has no GameObject context. Keep the selected language on a miss.
+        private static void AfterSirkkaLanguage(string __1, ref string __result)
+        {
+            if (activeTranslations != null && !string.IsNullOrEmpty(__1)
+                && activeTranslations.TryGetExact("SirkkaLegacy:" + __1, null, out string translated))
+                __result = translated;
         }
 
         private static int TryInstallKarhuHooks(Assembly[] assemblies)

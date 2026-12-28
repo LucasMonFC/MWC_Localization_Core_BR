@@ -1453,3 +1453,21 @@ Downloading.... {0} = Baixando... {0}
 [ERROR] = [ERRO]
 [BUY] = [COMPRAR]
 [ON ORDER] = [ENCOMENDADO]
+
+// SirkkaLegacy 0.4.9
+SirkkaLegacy:Check the mailbox at your apartment. = Confira a caixa de correio do seu apartamento.
+SirkkaLegacy:No clear ground by the house = Sem espaço livre perto da casa
+SirkkaLegacy:Entrance obstructed = Entrada bloqueada
+SirkkaLegacy:MAIN SWITCH = CHAVE GERAL
+SirkkaLegacy:STATEMENT = DEMONSTRATIVO
+SirkkaLegacy:LAST WILL = TESTAMENTO
+SirkkaLegacy:ELECTRICITY BILL = CONTA DE LUZ
+SirkkaLegacy:Click to put away = Clique para guardar
+SirkkaLegacy:LMB  Pay       RMB  Close = Botão esquerdo  Pagar       Direito  Fechar
+SirkkaLegacy:Not enough money = Dinheiro insuficiente
+SirkkaLegacy:Energy used = Consumo de energia
+SirkkaLegacy:Total due = Total a pagar
+SirkkaLegacy:Days before disconnection = Dias até o corte
+SirkkaLegacy:Supply disconnected until payment. = Luz cortada até o pagamento.
+SirkkaLegacy:I leave my home, the outbuilding and everything I have left in them to my grandson. The key in the envelope fits both doors. One more thing, my dear boy. Please give up drinking. Don’t let the bottle take your health and all the years you still have ahead of you. God bless you and keep you. Sirkka = Deixo para o meu neto a minha casa, a garagem e tudo o que deixei nelas. A chave que está no envelope abre as duas portas.\n\nSó mais um pedido, meu querido. Por favor, largue a bebida. Não deixe que ela roube sua saúde e todos os anos que você ainda tem pela frente.\n\nQue Deus te abençoe e te guarde.\n\nSirkka
+SirkkaLegacy:My dear boy, I always knew it was you before you turned into the yard. I could hear your Satsuma coming round the bend. I barely had time to put the coffee on before you were at the door with the groceries. My favourite part was when you put the bags down and sat with me a little longer. Keep a blanket handy. There’s a draught by the window, so get the stove going before bed. And eat something warm. Grandma = Meu neto querido,\n\nEu sempre sabia que era você antes mesmo de entrar no quintal. Dava pra ouvir o seu Satsuma fazendo a curva. Mal dava tempo de pôr o café no fogo e você já estava na porta com as compras.\n\nO que eu mais gostava era quando você largava as sacolas e se sentava comigo mais um pouquinho.\n\nDeixe um cobertor por perto. Entra um vento pela janela, então acenda o fogão a lenha antes de dormir. E coma alguma coisa quentinha.\n\nVovó

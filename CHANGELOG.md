@@ -5,6 +5,11 @@ Add one "## <version>" heading per release, newest first, with one entry per lin
 publish.ps1 sends the section matching the version in MWC_Localization_Core.cs to NexusMods.
 -->
 
+## 1.7.1
+
+- Adicionadas 16 traduções para o mod SirkkaLegacy 0.4.9, incluindo a carta da avó, o testamento, a conta de luz e os avisos de pagamento.
+- Traduzidos o nome da barra estabilizadora dianteira e suas abreviações nos classificados, com a medida em milímetros quando disponível.
+
 ## 1.7.0
 
 - Reduzidas as consultas de áudio das legendas expandidas, mantendo o alcance de 7 metros para falas em 3D.

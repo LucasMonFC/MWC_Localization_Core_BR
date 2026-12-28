@@ -1,91 +1,89 @@
-#Requires -Version 5.0
+#Requires -Version 5.1
 [CmdletBinding()]
 param(
+    [ValidateSet('Release', 'Debug')]
     [string]$Configuration = 'Release',
-    [string]$GameDir,
+    [string]$GameDir = $env:MWC_GAME_DIR,
+    [string]$ModsDir = $env:MWC_MODS_DIR,
+    [switch]$NoInstall,
     [Parameter(ValueFromRemainingArguments = $true)]
     [string[]]$MSBuildArgs
 )
 
 $ErrorActionPreference = 'Stop'
-
-# My Winter Car Steam App ID
-$MwcAppId = '4164420'
+$windowsHost = [Environment]::OSVersion.Platform -eq [PlatformID]::Win32NT
 
 function Get-SteamLibraryRoots {
-    $steamRoot = (Get-ItemProperty -Path 'HKCU:\Software\Valve\Steam' `
-        -Name SteamPath -ErrorAction SilentlyContinue).SteamPath
-    if (-not $steamRoot) { return @() }
-    $steamRoot = $steamRoot -replace '/', '\'
-
-    $roots = [System.Collections.Generic.List[string]]::new()
-    $roots.Add($steamRoot)
-
-    $vdf = Join-Path $steamRoot 'steamapps\libraryfolders.vdf'
-    if (Test-Path $vdf) {
-        $content = Get-Content -Raw -LiteralPath $vdf
-        foreach ($m in [regex]::Matches($content, '"path"\s+"([^"]+)"')) {
-            $roots.Add(($m.Groups[1].Value -replace '\\\\', '\'))
+    if ($windowsHost) {
+        $roots = @(Get-ItemPropertyValue -Path 'HKCU:\Software\Valve\Steam' -Name SteamPath -ErrorAction SilentlyContinue)
+    } else {
+        $roots = @(
+            "$HOME/.local/share/Steam", "$HOME/.steam/steam", "$HOME/.steam/root",
+            "$HOME/.var/app/com.valvesoftware.Steam/.local/share/Steam",
+            "$HOME/.var/app/com.valvesoftware.Steam/data/Steam"
+        )
+    }
+    foreach ($root in $roots) {
+        if (-not $root) { continue }
+        $root
+        $vdf = Join-Path $root 'steamapps/libraryfolders.vdf'
+        if (Test-Path -LiteralPath $vdf) {
+            $content = Get-Content -Raw -LiteralPath $vdf -Encoding UTF8
+            foreach ($m in [regex]::Matches($content, '"path"\s+"([^"]+)"')) {
+                $m.Groups[1].Value.Replace('\\', '\')
+            }
         }
     }
-    return $roots
 }
 
 function Find-MwcGameDir {
-    foreach ($lib in Get-SteamLibraryRoots) {
-        $manifest = Join-Path $lib "steamapps\appmanifest_$MwcAppId.acf"
-        if (-not (Test-Path $manifest)) { continue }
-
-        $m = [regex]::Match((Get-Content -Raw -LiteralPath $manifest), '"installdir"\s+"([^"]+)"')
-        if (-not $m.Success) { continue }
-
-        $candidate = Join-Path $lib "steamapps\common\$($m.Groups[1].Value)\mywintercar_Data\Managed"
-        if (Test-Path (Join-Path $candidate 'Assembly-CSharp.dll')) {
+    foreach ($lib in (Get-SteamLibraryRoots | Select-Object -Unique)) {
+        $name = 'My Winter Car'
+        $manifest = Join-Path $lib 'steamapps/appmanifest_4164420.acf'
+        if (Test-Path -LiteralPath $manifest) {
+            $content = Get-Content -Raw -LiteralPath $manifest -Encoding UTF8
+            $m = [regex]::Match($content, '"installdir"\s+"([^"/\\]+)"')
+            if ($m.Success) { $name = $m.Groups[1].Value }
+        }
+        $candidate = Join-Path $lib "steamapps/common/$name/mywintercar_Data/Managed"
+        if (Test-Path -LiteralPath (Join-Path $candidate 'Assembly-CSharp.dll')) {
             return $candidate
         }
     }
-    return $null
 }
 
-$vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
-if (-not (Test-Path $vswhere)) {
-    throw "vswhere.exe not found at '$vswhere'. Install Visual Studio 2017+ or VS Build Tools."
-}
-
-$msbuild = & $vswhere -latest -requires Microsoft.Component.MSBuild `
-    -find 'MSBuild\**\Bin\MSBuild.exe' | Select-Object -First 1
-if (-not $msbuild) {
-    throw "MSBuild.exe not found. Install the 'MSBuild' component via Visual Studio Installer."
-}
-
-$properties = @("-p:Configuration=$Configuration")
-
-if (-not $GameDir) {
-    $detected = Find-MwcGameDir
-    if ($detected) {
-        Write-Host "GameDir (detected): $detected"
-        $GameDir = $detected
-    } else {
-        Write-Host "GameDir not detected via Steam libraries; Directory.Build.props fallbacks will be tried."
-    }
-} else {
-    Write-Host "GameDir (override): $GameDir"
-}
-if ($GameDir) {
-    $properties += "-p:GameDir=$GameDir"
-}
-
+# MSBuild owns both copies, including when building directly from an IDE.
 $project = Join-Path $PSScriptRoot 'MWC_Localization_Core.csproj'
-& $msbuild $project @properties @MSBuildArgs
-if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+$properties = @("-p:Configuration=$Configuration")
+if (-not $GameDir) { $GameDir = Find-MwcGameDir }
+if ($GameDir) {
+    if (Test-Path -LiteralPath (Join-Path $GameDir 'mywintercar_Data/Managed')) {
+        $GameDir = Join-Path $GameDir 'mywintercar_Data/Managed'
+    }
+    $properties += "-p:GameDir=$((Get-Item -LiteralPath $GameDir).FullName)"
+}
+if ($ModsDir -and -not $NoInstall) {
+    $properties += "-p:GameModsDir=$((Get-Item -LiteralPath $ModsDir).FullName)"
+}
+if ($NoInstall) { $properties += '-p:InstallMod=false' }
 
-$builtDll = Join-Path $PSScriptRoot "bin\$Configuration\MWC_Localization_Core.dll"
-$distDir = Join-Path $PSScriptRoot 'dist'
-if (Test-Path -LiteralPath $builtDll) {
-    Copy-Item -LiteralPath $builtDll -Destination $distDir -Force
-    Write-Host "Copied DLL into $distDir"
-} else {
-    Write-Warning "Built DLL not found at '$builtDll'; skipping dist copy."
+$msbuild = $null
+if ($windowsHost) {
+    $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio/Installer/vswhere.exe'
+    if (Test-Path -LiteralPath $vswhere) {
+        $msbuild = & $vswhere -latest -products '*' -version '[17.12,)' -requires Microsoft.Component.MSBuild `
+            -find 'MSBuild\**\Bin\MSBuild.exe' | Select-Object -First 1
+    }
 }
 
-exit 0
+if ($msbuild) {
+    & $msbuild $project -restore @properties @MSBuildArgs
+} else {
+    $dotnet = Get-Command dotnet -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty Source
+    if (-not $dotnet -and (Test-Path -LiteralPath "$HOME/.dotnet/dotnet")) {
+        $dotnet = "$HOME/.dotnet/dotnet"
+    }
+    if (-not $dotnet) { throw 'Install .NET SDK 9 or later, or Visual Studio 2022 17.12+ with MSBuild on Windows.' }
+    & $dotnet build $project @properties @MSBuildArgs
+}
+exit $LASTEXITCODE

@@ -26,12 +26,7 @@ See at [NexusMods](https://www.nexusmods.com/mywintercar/mods/197)
 
 ### For Developers
 
-```powershell
-.\build.ps1                     # Release (default)
-.\build.ps1 -Configuration Debug
-```
-
-See the wiki: [Setting up development environment](https://github.com/potatosalad775/MWC_Localization_Core/wiki/Setting-up-development-environment).
+Open `MWC_Localization_Core.sln` in Rider or Visual Studio and build in Release, or run `dotnet build MWC_Localization_Core.csproj -c Release`. See [Building the Plugin](#building-the-plugin) for requirements and install paths.
 
 ## Features
 
@@ -321,27 +316,39 @@ Press **F8** in-game to reload all configuration and translation files instantly
 
 ### Building the Plugin
 
-```powershell
-.\build.ps1                     # Release (default)
-.\build.ps1 -Configuration Debug
+Install My Winter Car with MSCLoader and use .NET SDK 9 or later on Linux or Windows. Visual Studio 2022 17.12 or later also works on Windows. The first build restores the .NET Framework 3.5 reference assemblies from NuGet.
+
+Close the game and build the solution in Rider or Visual Studio. MSBuild copies the DLL to `dist/` and the game's existing `Mods/` folder. Debug also installs the PDB. If the installed DLL differs, the previous version is saved under `~/.local/state/mwc-build/backups/` on Linux or `%LOCALAPPDATA%/mwc-build/backups/` on Windows. Existing translations and textures stay in place.
+
+For nonstandard Steam libraries, set `MWC_GAME_DIR` to the game's `mywintercar_Data/Managed` directory before opening the IDE. Set `MWC_MODS_DIR` if your loader uses another Mods folder. The optional PowerShell wrapper also searches Steam's library list.
+
+```sh
+dotnet build MWC_Localization_Core.csproj -c Release
+dotnet build MWC_Localization_Core.csproj -c Release -p:InstallMod=false
 ```
 
-`dotnet build` is **not** supported — the project is a legacy .NET Framework 3.5 csproj. `build.ps1` uses Visual Studio 2022's `MSBuild.exe` and auto-detects your My Winter Car install via the Steam registry + `libraryfolders.vdf`. Full details: [Setting up development environment](https://github.com/potatosalad775/MWC_Localization_Core/wiki/Setting-up-development-environment).
+The second command updates only the build output and `dist/`. The equivalent PowerShell commands work in PowerShell 7 on Linux and Windows or Windows PowerShell 5.1.
+
+```powershell
+./build.ps1
+./build.ps1 -NoInstall
+./build.ps1 -Configuration Debug
+```
 
 ### Publishing the Brazilian Portuguese pack
 
-`publish.ps1` builds the plugin and packages the DLL together with `Assets/MWC_Localization_Core_BR` for the [Brazilian Portuguese NexusMods page](https://www.nexusmods.com/mywintercar/mods/213). The `texture` subfolder is excluded from the ZIP. It uploads a new version of the existing active file; the first file must already be on the page.
+`publish.ps1` builds Release with `-NoInstall`, leaves the game folder untouched and packages the DLL together with `Assets/MWC_Localization_Core_BR` for the [Brazilian Portuguese NexusMods page](https://www.nexusmods.com/mywintercar/mods/213). The `texture` subfolder is excluded from the ZIP. It uploads a new version of the existing active file; the first file must already be on the page.
 
 For a local packaging check that does not contact NexusMods:
 
 ```powershell
-.\publish.ps1 -PackageOnly
+./publish.ps1 -PackageOnly
 ```
 
 The zip is written to the ignored `publish/` folder. To publish, create a [NexusMods API key](https://www.nexusmods.com/settings/api-keys), copy `.env.example` to `.env`, and fill in `NEXUSMODS_API_KEY`. The `.env` file is ignored by Git. Add a section for the release version from `MWC_Localization_Core.cs` to `CHANGELOG.md`, then review the target and package with:
 
 ```powershell
-.\publish.ps1 -DryRun
+./publish.ps1 -DryRun
 ```
 
-When the preview is correct, run `.\publish.ps1`; the script asks for confirmation before uploading. `publish.config.json` controls the mod ID, package contents and output zip name. `-SkipBuild`, `-Only <key>`, `-Force`, and `-ArchivePreviousVersion` are available for maintainer recovery and release options; see `Get-Help .\publish.ps1 -Full`.
+When the preview is correct, run `./publish.ps1`; the script asks for confirmation before uploading. `publish.config.json` controls the mod ID, package contents and output zip name. `-SkipBuild`, `-Only <key>`, `-Force`, and `-ArchivePreviousVersion` are available for maintainer recovery and release options; see `Get-Help ./publish.ps1 -Full`.

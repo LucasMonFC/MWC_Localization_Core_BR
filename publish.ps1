@@ -7,7 +7,7 @@
     Runs locally because the build needs the game's managed DLLs. Uses the NexusMods v3 API
     (https://api.nexusmods.com/openapi.yaml):
 
-      1. build.ps1 -Configuration Release          (skip with -SkipBuild)
+      1. build.ps1 -Configuration Release -NoInstall (skip with -SkipBuild)
       2. write one zip per package listed in publish.config.json
       3. per zip: POST /uploads -> PUT to presigned URL -> POST /uploads/{id}/finalise -> poll
       4. per zip: POST /mod-files/{id}/versions
@@ -46,7 +46,9 @@ param(
     # Move the previous version of each file to the archive instead of leaving it to NexusMods.
     # Also settable as "archivePreviousVersion" in the config.
     [switch]$ArchivePreviousVersion,
-    # Package the DLL already in dist\ instead of rebuilding.
+    # Optional path to My Winter Car or its Managed directory.
+    [string]$GameDir = $env:MWC_GAME_DIR,
+    # Package the DLL already in dist/ instead of rebuilding.
     [switch]$SkipBuild,
     # Build and package, but upload nothing.
     [switch]$DryRun,
@@ -75,7 +77,7 @@ function Get-Optional($Object, [string]$Name, $Default) {
 
 if (-not $Config) { $Config = Join-Path $PSScriptRoot 'publish.config.json' }
 if (-not (Test-Path -LiteralPath $Config)) { throw "Config file not found: '$Config'." }
-$settings = Get-Content -Raw -LiteralPath $Config | ConvertFrom-Json
+$settings = Get-Content -Raw -LiteralPath $Config -Encoding UTF8 | ConvertFrom-Json
 
 $GameDomain = [string](Get-Optional $settings 'gameDomain' 'mywintercar')
 $ModId = [string](Get-Optional $settings 'modId' $null)
@@ -180,14 +182,14 @@ if (-not $Changelog) {
 }
 if ($Changelog.Length -gt 65535) { throw 'Changelog is over 65535 characters.' }
 
-if (git -C $PSScriptRoot status --porcelain 2>$null) {
+if ((Get-Command git -ErrorAction SilentlyContinue) -and (git -C $PSScriptRoot status --porcelain 2>$null)) {
     Write-Warning 'Working tree has uncommitted changes; the upload will include them.'
 }
 
 # ------------------------------------------------------------------ build --
 
 if (-not $SkipBuild) {
-    & (Join-Path $PSScriptRoot 'build.ps1') -Configuration Release
+    & (Join-Path $PSScriptRoot 'build.ps1') -Configuration Release -NoInstall -GameDir $GameDir
     if ($LASTEXITCODE -ne 0) { throw "Build failed (exit code $LASTEXITCODE)." }
 }
 

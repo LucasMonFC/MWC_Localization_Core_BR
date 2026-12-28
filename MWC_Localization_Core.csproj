@@ -13,10 +13,12 @@
     <TargetFrameworkVersion>v3.5</TargetFrameworkVersion>
     <FileAlignment>512</FileAlignment>
     <LangVersion>13</LangVersion>
+    <Deterministic>true</Deterministic>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
     <DebugSymbols>true</DebugSymbols>
-    <DebugType>full</DebugType>
+    <DebugType Condition="'$(OS)' == 'Windows_NT'">full</DebugType>
+    <DebugType Condition="'$(OS)' == 'Unix'">portable</DebugType>
     <Optimize>false</Optimize>
     <OutputPath>bin\Debug\</OutputPath>
     <DefineConstants>DEBUG;TRACE</DefineConstants>
@@ -31,7 +33,7 @@
     <ErrorReport>prompt</ErrorReport>
     <WarningLevel>4</WarningLevel>
   </PropertyGroup>
-  <ItemGroup Condition="'$(OS)' == 'Unix'">
+  <ItemGroup>
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies.net35" Version="1.0.3" PrivateAssets="all" />
   </ItemGroup>
   <ItemGroup>
@@ -95,55 +97,57 @@
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <PropertyGroup>
-    <MSCMODSFOLDER>NONE</MSCMODSFOLDER>
-    <MWCMODSFOLDER>NONE</MWCMODSFOLDER>
-    <ABFOLDER>NONE</ABFOLDER>
-    <PostBuildEvent>
-      echo .
-      echo "== Running post build actions for configuration $(ConfigurationName)! ==="
-
-      IF "$(ConfigurationName)" == "Release" (
-      IF NOT "$(MSCMODSFOLDER)" == "NONE" (
-      copy "$(TargetPath)" "$(MSCMODSFOLDER)" /y
-      echo  "Copied dll into MSC mods folder!"        
-      )
-      IF NOT "$(MWCMODSFOLDER)" == "NONE" (
-      copy "$(TargetPath)" "$(MWCMODSFOLDER)" /y
-      echo  "Copied dll into MWC mods folder!"        
-      )
-      )
-      IF "$(ConfigurationName)" == "Debug" (
-      IF NOT "$(MSCMODSFOLDER)" == "NONE" (        
-      copy "$(TargetPath)" "$(MSCMODSFOLDER)" /y
-      copy "$(TargetDir)$(TargetName).pdb" "$(MSCMODSFOLDER)" /y
-      echo  "Copied pdb file into mods folder!"
-      cd "$(MSCMODSFOLDER)"
-      IF exist "$(MSCMODSFOLDER)\debug.bat" (
-      call "$(MSCMODSFOLDER)\debug.bat"
-      ) ELSE (
-      echo "debug.bat not found in "$(MSCMODSFOLDER)". You probably dont have MSCLoader debugging enabled!"
-      )
-      )
-      IF NOT "$(MWCMODSFOLDER)" == "NONE" (        
-      copy "$(TargetPath)" "$(MWCMODSFOLDER)" /y
-      copy "$(TargetDir)$(TargetName).pdb" "$(MWCMODSFOLDER)" /y
-      echo  "Copied pdb file into mods folder!"
-      cd "$(MWCMODSFOLDER)"
-      IF exist "$(MWCMODSFOLDER)\debug.bat" (
-      call "$(MWCMODSFOLDER)\debug.bat"
-      ) ELSE (
-      echo "debug.bat not found in "$(MWCMODSFOLDER)". You probably dont have MSCLoader debugging enabled!"
-      )
-      )      
-      copy "$(TargetPath)" "$(GameModsDir)" /y
-      copy "$(TargetDir)$(TargetName).pdb" "$(GameModsDir)" /y
-      cd "$(GameModsDir)"
-      call "$(GameModsDir)\debug.bat"
-      ) ELSE (
-      copy "$(TargetPath)" "$(GameModsDir)" /y
-      )
-
-      echo "=== Done! ==="
-</PostBuildEvent>
+    <InstallMod Condition="'$(InstallMod)' == ''">true</InstallMod>
+    <ModBackupDir Condition="'$(ModBackupDir)' == '' and '$(OS)' == 'Unix'">$(HOME)/.local/state/mwc-build/backups</ModBackupDir>
+    <ModBackupDir Condition="'$(ModBackupDir)' == ''">$(LocalAppData)/mwc-build/backups</ModBackupDir>
   </PropertyGroup>
+
+  <!-- Rider, Visual Studio and command-line builds share the same deployment. -->
+  <Target Name="StageMod" AfterTargets="Build" Condition="'$(DesignTimeBuild)' != 'true'">
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(MSBuildProjectDirectory)/dist" />
+    <Message Importance="high" Text="Updated dist/$(TargetFileName)" />
+  </Target>
+
+  <Target Name="InstallModFiles" AfterTargets="StageMod"
+          Condition="'$(InstallMod)' == 'true' and '$(DesignTimeBuild)' != 'true'">
+    <ItemGroup>
+      <_ModDir Include="$(GameModsDir)" />
+      <_ModDir Include="$(MWCMODSFOLDER)" Condition="'$(MWCMODSFOLDER)' != '' and '$(MWCMODSFOLDER)' != 'NONE'" />
+      <_ModDir Include="$(MSCMODSFOLDER)" Condition="'$(MSCMODSFOLDER)' != '' and '$(MSCMODSFOLDER)' != 'NONE'" />
+    </ItemGroup>
+    <Error Condition="!Exists('%(_ModDir.FullPath)')" Text="Mods folder not found: %(_ModDir.FullPath). Set MWC_MODS_DIR or use -p:InstallMod=false." />
+    <Exec Condition="'$(OS)' == 'Unix' and Exists('/usr/bin/pgrep')" Command="/usr/bin/pgrep -ix 'mywintercar[.]exe'" IgnoreExitCode="true">
+      <Output TaskParameter="ExitCode" PropertyName="_GameCheckExitCode" />
+    </Exec>
+    <Error Condition="'$(_GameCheckExitCode)' == '0'" Text="Close My Winter Car before installing the DLL or use -p:InstallMod=false." />
+
+    <!-- Only back up DLLs whose contents are about to change. -->
+    <ItemGroup>
+      <_ExistingMod Include="%(_ModDir.FullPath)/$(TargetFileName)" Condition="Exists('%(_ModDir.FullPath)/$(TargetFileName)')" />
+    </ItemGroup>
+    <GetFileHash Files="$(TargetPath)">
+      <Output TaskParameter="Hash" PropertyName="_BuiltHash" />
+    </GetFileHash>
+    <GetFileHash Files="@(_ExistingMod)" Condition="'@(_ExistingMod)' != ''">
+      <Output TaskParameter="Items" ItemName="_PreviousMod" />
+    </GetFileHash>
+    <PropertyGroup>
+      <_BackupPath>$(ModBackupDir)/$([System.DateTime]::Now.ToString('yyyyMMdd-HHmmss-fff'))</_BackupPath>
+      <_TempDll>.$(TargetFileName).$([System.Guid]::NewGuid()).tmp</_TempDll>
+    </PropertyGroup>
+    <Copy SourceFiles="%(_PreviousMod.Identity)" DestinationFolder="$(_BackupPath)-%(_PreviousMod.FileHash)"
+          Condition="'%(_PreviousMod.FileHash)' != '$(_BuiltHash)'">
+      <Output TaskParameter="CopiedFiles" ItemName="_Backup" />
+    </Copy>
+    <Message Importance="high" Condition="'@(_Backup)' != ''" Text="Backup: @(_Backup)" />
+
+    <!-- Stage next to the destination so an interrupted copy cannot truncate the installed DLL. -->
+    <Copy SourceFiles="$(TargetPath)" DestinationFiles="%(_ModDir.FullPath)/$(_TempDll)" />
+    <Move SourceFiles="%(_ModDir.FullPath)/$(_TempDll)" DestinationFiles="%(_ModDir.FullPath)/$(TargetFileName)" />
+    <Message Importance="high" Text="Installed %(_ModDir.FullPath)/$(TargetFileName)" />
+    <Copy Condition="'$(Configuration)' == 'Debug' and Exists('$(TargetDir)$(TargetName).pdb')"
+          SourceFiles="$(TargetDir)$(TargetName).pdb" DestinationFolder="%(_ModDir.FullPath)" />
+    <Exec Condition="'$(OS)' == 'Windows_NT' and '$(Configuration)' == 'Debug' and Exists('%(_ModDir.FullPath)/debug.bat')"
+          WorkingDirectory="%(_ModDir.FullPath)" Command="call debug.bat" />
+  </Target>
 </Project>

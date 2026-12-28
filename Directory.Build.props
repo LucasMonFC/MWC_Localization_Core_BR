@@ -7,7 +7,7 @@
       1. -p:GameDir=... on the MSBuild command line
          (build.ps1 sets this after detecting via libraryfolders.vdf)
       2. %MWC_GAME_DIR% environment variable
-      3. Steam install root in ~/.local/share/Steam on Linux or from the Windows registry (HKCU\Software\Valve\Steam\SteamPath)
+      3. Native Steam or Flatpak on Linux, Steam registry on Windows
       4. Probe common library roots (D:\SteamLibrary, E:\SteamLibrary, ...)
       5. Hard-coded fallback so the error message names a recognizable path
   -->
@@ -21,8 +21,12 @@
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(OS)' == 'Unix' AND '$(GameDir)' == ''">
-    <_SteamManaged>$(HOME)/.local/share/Steam/$(_MwcManagedSubpath)</_SteamManaged>
-    <GameDir Condition="Exists('$(_SteamManaged)/Assembly-CSharp.dll')">$(_SteamManaged)</GameDir>
+    <_FlatpakSteam>$(HOME)/.var/app/com.valvesoftware.Steam</_FlatpakSteam>
+    <_SteamRoot Condition="Exists('$(_FlatpakSteam)/data/Steam/$(_MwcManagedSubpath)/Assembly-CSharp.dll')">$(_FlatpakSteam)/data/Steam</_SteamRoot>
+    <_SteamRoot Condition="Exists('$(_FlatpakSteam)/.local/share/Steam/$(_MwcManagedSubpath)/Assembly-CSharp.dll')">$(_FlatpakSteam)/.local/share/Steam</_SteamRoot>
+    <_SteamRoot Condition="Exists('$(HOME)/.steam/steam/$(_MwcManagedSubpath)/Assembly-CSharp.dll')">$(HOME)/.steam/steam</_SteamRoot>
+    <_SteamRoot Condition="'$(_SteamRoot)' == '' or Exists('$(HOME)/.local/share/Steam/$(_MwcManagedSubpath)/Assembly-CSharp.dll')">$(HOME)/.local/share/Steam</_SteamRoot>
+    <GameDir>$(_SteamRoot)/$(_MwcManagedSubpath)</GameDir>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(OS)' == 'Windows_NT' AND '$(GameDir)' == ''">
@@ -50,7 +54,8 @@
 
   <PropertyGroup>
     <GameRoot>$([System.IO.Path]::GetFullPath('$(GameDir)\..\..'))</GameRoot>
-    <GameModsDir>$(GameRoot)\Mods</GameModsDir>
+    <GameModsDir Condition="'$(GameModsDir)' == ''">$(MWC_MODS_DIR)</GameModsDir>
+    <GameModsDir Condition="'$(GameModsDir)' == ''">$(GameRoot)\Mods</GameModsDir>
   </PropertyGroup>
 
   <Target Name="_ValidateMwcGameDir" BeforeTargets="ResolveAssemblyReferences">

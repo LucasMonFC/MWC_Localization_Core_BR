@@ -4,8 +4,8 @@
     {
       "label": "Compilar e instalar DLL (ramo atual)",
       "type": "process",
-      "command": "bash",
-      "args": ["./build.sh"],
+      "command": "dotnet",
+      "args": ["build", "MWC_Localization_Core.csproj", "-c", "Release"],
       "options": { "cwd": "${workspaceFolder}" },
       "windows": { "command": "powershell.exe", "args": ["-NoProfile", "-File", ".\\build.ps1"] },
       "group": { "kind": "build", "isDefault": true },
