@@ -20,11 +20,7 @@ The bundled language pack ships the `.txt` files and optional `fonts.unity3d` un
 
 ### For Developers
 
-```bash
-& "C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Current\Bin\MSBuild.exe" ".\MSC_Localization_Core.sln" /p:Configuration=Release
-```
-
-The project references My Summer Car managed assemblies from the path configured in `MSC_Localization_Core.csproj`. Update the `<HintPath>` values if your game is installed somewhere else.
+Open `MSC_Localization_Core.sln` in Rider or Visual Studio and build in Release, or run `dotnet build MSC_Localization_Core.csproj -c Release`. See [Build](#build) for requirements and install paths.
 
 ## Features
 
@@ -281,7 +277,7 @@ Press **F8** in-game to reload configuration, translations, fonts, surface cache
 - Return to the game and press F8.
 - Check the console/output log for load counts, missing files, and warnings.
 
-Code changes still need a rebuild, copying the DLL, and restarting/reloading the mod. F8 is for data/config iteration.
+For code changes, close the game, rebuild the mod and restart the game. MSBuild copies the DLL automatically. F8 reloads data and configuration.
 
 ### Debug Workflow
 
@@ -322,22 +318,35 @@ Code changes still need a rebuild, copying the DLL, and restarting/reloading the
 
 ## Build
 
-```bash
-& "C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Current\Bin\MSBuild.exe" ".\MSC_Localization_Core.sln" /p:Configuration=Release
+Install My Summer Car with MSCLoader and use .NET SDK 9 or later on Linux or Windows. Visual Studio 2022 17.12 or later also works on Windows. NuGet restores the .NET Framework 3.5 reference assemblies on the first build.
+
+Close the game and build the solution in Rider or Visual Studio. MSBuild copies the DLL to `dist/` and the game's existing `Mods/` folder. Debug also installs the PDB. When replacing a different DLL, MSBuild saves the previous version in `~/.local/state/msc-build/backups/` on Linux or `%LOCALAPPDATA%/msc-build/backups/` on Windows. Existing translations and textures stay in place.
+
+For nonstandard Steam libraries, set `MSC_GAME_DIR` to the game's `mysummercar_Data/Managed` directory before opening the IDE. Set `MSC_MODS_DIR` if your loader uses another Mods folder. The optional PowerShell wrapper also searches Steam's library list.
+
+```sh
+dotnet build MSC_Localization_Core.csproj -c Release
+dotnet build MSC_Localization_Core.csproj -c Release -p:InstallMod=false
 ```
 
-Local verification is build plus loading the mod in My Summer Car. There are no automated tests in this repository.
+The second command updates only the build output and `dist/`. The PowerShell scripts work in PowerShell 7 on Linux and Windows or Windows PowerShell 5.1.
+
+```powershell
+./build.ps1
+./build.ps1 -NoInstall
+./build.ps1 -Configuration Debug
+```
 
 ## Publishing to NexusMods
 
-`publish.ps1` builds the plugin and packages it with `Assets/MSC_Localization_Core_BR` for the [MSC PT-BR NexusMods page](https://www.nexusmods.com/mysummercar/mods/3939). Texture archives under the `texture` subfolder are excluded because they are published separately.
+`publish.ps1` builds Release with `-NoInstall`, leaves the game folder untouched and packages the DLL with `Assets/MSC_Localization_Core_BR` for the [MSC PT-BR NexusMods page](https://www.nexusmods.com/mysummercar/mods/3939). Texture archives under the `texture` subfolder are excluded because they are published separately.
 
 Create a local ZIP without contacting NexusMods:
 
 ```powershell
-.\publish.ps1 -PackageOnly
+./publish.ps1 -PackageOnly
 ```
 
-The ZIP is written to the ignored `publish/` folder. To publish, create a [NexusMods API key](https://www.nexusmods.com/settings/api-keys), copy `.env.example` to `.env`, and set `NEXUSMODS_API_KEY`. Never commit `.env`. Add a `## <version>` section to `CHANGELOG.md` matching `MSC_Localization_Core.cs`, preview with `.\publish.ps1 -DryRun`, then run `.\publish.ps1` and type `yes` to confirm.
+The ZIP is written to the ignored `publish/` folder. To publish, create a [NexusMods API key](https://www.nexusmods.com/settings/api-keys), copy `.env.example` to `.env`, and set `NEXUSMODS_API_KEY`. Never commit `.env`. Add a `## <version>` section to `CHANGELOG.md` matching `MSC_Localization_Core.cs`, preview with `./publish.ps1 -DryRun`, then run `./publish.ps1` and type `yes` to confirm.
 
-`publish.config.json` selects the mod page and the existing NexusMods file to update. The first release file must already exist on the page. `-SkipBuild`, `-Only <key>`, `-Force`, and `-ArchivePreviousVersion` are available for maintainer use; run `Get-Help .\publish.ps1 -Full` for details.
+`publish.config.json` selects the mod page and the existing NexusMods file to update. The first release file must already exist on the page. `-SkipBuild`, `-Only <key>`, `-Force`, and `-ArchivePreviousVersion` are available for maintainer use; run `Get-Help ./publish.ps1 -Full` for details.

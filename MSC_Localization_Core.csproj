@@ -13,10 +13,12 @@
     <TargetFrameworkVersion>v3.5</TargetFrameworkVersion>
     <FileAlignment>512</FileAlignment>
     <LangVersion>13</LangVersion>
+    <Deterministic>true</Deterministic>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
     <DebugSymbols>true</DebugSymbols>
-    <DebugType>full</DebugType>
+    <DebugType Condition="'$(OS)' == 'Windows_NT'">full</DebugType>
+    <DebugType Condition="'$(OS)' == 'Unix'">portable</DebugType>
     <Optimize>false</Optimize>
     <OutputPath>bin\Debug\</OutputPath>
     <DefineConstants>DEBUG;TRACE</DefineConstants>
@@ -31,7 +33,7 @@
     <ErrorReport>prompt</ErrorReport>
     <WarningLevel>4</WarningLevel>
   </PropertyGroup>
-  <ItemGroup Condition="'$(OS)' == 'Unix'">
+  <ItemGroup>
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies.net35" Version="1.0.3" PrivateAssets="all" />
   </ItemGroup>
   <ItemGroup>
@@ -95,33 +97,49 @@
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <PropertyGroup>
     <MSCMODSFOLDER Condition="'$(MSCMODSFOLDER)' == ''">$(GameModsDir)</MSCMODSFOLDER>
-    <ABFOLDER>NONE</ABFOLDER>
-    <PostBuildEvent>
-      echo .
-      echo "== Running post build actions for configuration $(ConfigurationName)! ==="
-
-      IF NOT EXIST "$(ProjectDir)dist" (
-      mkdir "$(ProjectDir)dist"
-      )
-      copy "$(TargetPath)" "$(ProjectDir)dist" /y
-      echo  "Copied dll into dist folder!"
-
-      IF NOT "$(MSCMODSFOLDER)" == "NONE" (
-      copy "$(TargetPath)" "$(MSCMODSFOLDER)" /y
-      echo  "Copied dll into MSC mods folder!"        
-      IF "$(ConfigurationName)" == "Debug" (
-      copy "$(TargetDir)$(TargetName).pdb" "$(MSCMODSFOLDER)" /y
-      echo  "Copied pdb file into mods folder!"
-      cd "$(MSCMODSFOLDER)"
-      IF exist "$(MSCMODSFOLDER)\debug.bat" (
-      call "$(MSCMODSFOLDER)\debug.bat"
-      ) ELSE (
-      echo "debug.bat not found in $(MSCMODSFOLDER). You probably dont have MSCLoader debugging enabled!"
-      )
-      )
-      )
-
-      echo "=== Done! ==="
-</PostBuildEvent>
+    <InstallMod Condition="'$(InstallMod)' == ''">true</InstallMod>
+    <ModBackupDir Condition="'$(ModBackupDir)' == '' and '$(OS)' == 'Unix'">$(HOME)/.local/state/msc-build/backups</ModBackupDir>
+    <ModBackupDir Condition="'$(ModBackupDir)' == ''">$(LocalAppData)/msc-build/backups</ModBackupDir>
   </PropertyGroup>
+
+  <!-- Rider, Visual Studio and command-line builds share the same deployment. -->
+  <Target Name="StageMod" AfterTargets="Build" Condition="'$(DesignTimeBuild)' != 'true'">
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(MSBuildProjectDirectory)/dist" />
+    <Message Importance="high" Text="Updated dist/$(TargetFileName)" />
+  </Target>
+
+  <Target Name="InstallModFiles" AfterTargets="StageMod"
+          Condition="'$(InstallMod)' == 'true' and '$(MSCMODSFOLDER)' != 'NONE' and '$(DesignTimeBuild)' != 'true'">
+    <Error Condition="!Exists('$(MSCMODSFOLDER)')" Text="Mods folder not found: $(MSCMODSFOLDER). Set MSC_MODS_DIR or use -p:InstallMod=false." />
+    <Exec Condition="'$(OS)' == 'Unix' and Exists('/usr/bin/pgrep')" Command="/usr/bin/pgrep -ix 'mysummercar[.]exe'" IgnoreExitCode="true">
+      <Output TaskParameter="ExitCode" PropertyName="_GameCheckExitCode" />
+    </Exec>
+    <Error Condition="'$(_GameCheckExitCode)' == '0'" Text="Close My Summer Car before installing the DLL or use -p:InstallMod=false." />
+
+    <PropertyGroup>
+      <_InstalledDll>$(MSCMODSFOLDER)/$(TargetFileName)</_InstalledDll>
+      <_TempDll>$(MSCMODSFOLDER)/.$(TargetFileName).$([System.Guid]::NewGuid()).tmp</_TempDll>
+      <_BackupPath>$(ModBackupDir)/$([System.DateTime]::Now.ToString('yyyyMMdd-HHmmss-fff'))</_BackupPath>
+    </PropertyGroup>
+    <GetFileHash Files="$(TargetPath)">
+      <Output TaskParameter="Hash" PropertyName="_BuiltHash" />
+    </GetFileHash>
+    <GetFileHash Files="$(_InstalledDll)" Condition="Exists('$(_InstalledDll)')">
+      <Output TaskParameter="Hash" PropertyName="_InstalledHash" />
+    </GetFileHash>
+    <Copy SourceFiles="$(_InstalledDll)" DestinationFolder="$(_BackupPath)"
+          Condition="'$(_InstalledHash)' != '' and '$(_InstalledHash)' != '$(_BuiltHash)'">
+      <Output TaskParameter="CopiedFiles" ItemName="_Backup" />
+    </Copy>
+    <Message Importance="high" Condition="'@(_Backup)' != ''" Text="Backup: @(_Backup)" />
+
+    <!-- Stage next to the destination to keep the installed DLL intact during the copy. -->
+    <Copy SourceFiles="$(TargetPath)" DestinationFiles="$(_TempDll)" Condition="'$(_InstalledHash)' != '$(_BuiltHash)'" />
+    <Move SourceFiles="$(_TempDll)" DestinationFiles="$(_InstalledDll)" Condition="'$(_InstalledHash)' != '$(_BuiltHash)'" />
+    <Message Importance="high" Text="Installed $(_InstalledDll)" />
+    <Copy Condition="'$(Configuration)' == 'Debug' and Exists('$(TargetDir)$(TargetName).pdb')"
+          SourceFiles="$(TargetDir)$(TargetName).pdb" DestinationFolder="$(MSCMODSFOLDER)" />
+    <Exec Condition="'$(OS)' == 'Windows_NT' and '$(Configuration)' == 'Debug' and Exists('$(MSCMODSFOLDER)/debug.bat')"
+          WorkingDirectory="$(MSCMODSFOLDER)" Command="call debug.bat" />
+  </Target>
 </Project>

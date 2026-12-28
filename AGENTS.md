@@ -10,14 +10,15 @@ End-user docs for translation file formats, position adjustment syntax, and the 
 
 ## Build
 
-```powershell
-.\build.ps1 -Configuration Release
+```sh
+dotnet build MSC_Localization_Core.csproj -c Release
+dotnet build MSC_Localization_Core.csproj -c Debug -p:InstallMod=false
 ```
 
-- Target framework: **.NET 3.5 / Unity Full v3.5** with `LangVersion 13`.
-- [build.ps1](build.ps1) uses Visual Studio MSBuild and looks up the MSC managed assemblies through Steam. Pass `-GameDir` with the path to `mysummercar_Data\Managed` for a custom installation.
-- The post-build event copies the DLL to `dist` and to `MSCMODSFOLDER` (the game’s Mods folder by default). Debug builds also copy the PDB and run `debug.bat` if present.
-- No tests, no lint. Local verification is build plus loading the mod in-game.
+- Use .NET SDK 9+ on Linux or Windows, or Visual Studio 2022 17.12+ on Windows. NuGet restores the .NET Framework 3.5 reference assemblies. C# 13 syntax is supported, but BCL APIs must work with Unity Full v3.5.
+- [Directory.Build.props](Directory.Build.props) resolves `GameDir` from the command line, `MSC_GAME_DIR`, or Steam paths. It must point to `mysummercar_Data/Managed` with the game and MSCLoader DLLs. The optional [build.ps1](build.ps1) also searches `libraryfolders.vdf` and App ID 516750.
+- [MSC_Localization_Core.csproj](MSC_Localization_Core.csproj) stages the DLL in `dist/` after Build. Unless `InstallMod=false` or `MSCMODSFOLDER=NONE`, it backs up changed DLLs and installs into `MSCMODSFOLDER` (defaults to the game's Mods folder, override with `MSC_MODS_DIR`). Debug installs the PDB and runs a present `debug.bat` on Windows.
+- PowerShell 7 or Windows PowerShell 5.1 can run `./build.ps1 -NoInstall` or `./publish.ps1 -PackageOnly`. Packaging builds Release without installing. Use `-PackageOnly` for local checks without contacting NexusMods.
 
 ## Runtime Architecture
 

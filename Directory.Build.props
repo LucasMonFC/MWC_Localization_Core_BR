@@ -7,7 +7,7 @@
       1. -p:GameDir=... on the MSBuild command line
          (build.ps1 sets this after detecting via libraryfolders.vdf)
       2. %MSC_GAME_DIR% environment variable
-      3. Steam install root from registry (HKCU\Software\Valve\Steam\SteamPath)
+      3. Native Steam or Flatpak on Linux, Steam registry on Windows
       4. Probe common library roots (D:\SteamLibrary, E:\SteamLibrary, ...)
       5. Hard-coded fallback matching the default Steam install path
 
@@ -23,8 +23,12 @@
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(OS)' == 'Unix' AND '$(GameDir)' == ''">
-    <_SteamManaged>$(HOME)/.local/share/Steam/$(_MscManagedSubpath)</_SteamManaged>
-    <GameDir Condition="Exists('$(_SteamManaged)/Assembly-CSharp.dll')">$(_SteamManaged)</GameDir>
+    <_FlatpakSteam>$(HOME)/.var/app/com.valvesoftware.Steam</_FlatpakSteam>
+    <_SteamRoot Condition="Exists('$(_FlatpakSteam)/data/Steam/$(_MscManagedSubpath)/Assembly-CSharp.dll')">$(_FlatpakSteam)/data/Steam</_SteamRoot>
+    <_SteamRoot Condition="Exists('$(_FlatpakSteam)/.local/share/Steam/$(_MscManagedSubpath)/Assembly-CSharp.dll')">$(_FlatpakSteam)/.local/share/Steam</_SteamRoot>
+    <_SteamRoot Condition="Exists('$(HOME)/.steam/steam/$(_MscManagedSubpath)/Assembly-CSharp.dll')">$(HOME)/.steam/steam</_SteamRoot>
+    <_SteamRoot Condition="'$(_SteamRoot)' == '' or Exists('$(HOME)/.local/share/Steam/$(_MscManagedSubpath)/Assembly-CSharp.dll')">$(HOME)/.local/share/Steam</_SteamRoot>
+    <GameDir>$(_SteamRoot)/$(_MscManagedSubpath)</GameDir>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(OS)' == 'Windows_NT' AND '$(GameDir)' == ''">
