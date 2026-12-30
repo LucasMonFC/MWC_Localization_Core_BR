@@ -4,7 +4,7 @@ This file provides guidance to AI agents when working with code in this reposito
 
 ## Project
 
-MSCLoader mod for **My Winter Car** (Unity 5.0.0f4 + PlayMaker FSM). Acts as a generic localization framework — community language packs ship the `.txt` files and `fonts.unity3d` under `Mods/Assets/MWC_Localization_Core/`, this DLL applies them.
+MSCLoader mod for **My Winter Car** (Unity 5.0.0f4 + PlayMaker FSM). The Brazilian Portuguese pack lives in `dist/Assets/MWC_Localization_Core_BR/`. MSCLoader uses the mod ID `MWC_Localization_Core_BR` to resolve `Mods/Assets/MWC_Localization_Core_BR/`, including any optional `fonts.unity3d` bundle.
 
 End-user docs (translation file formats, position adjustment syntax, F8 reload workflow) live in [README.md](README.md). This file covers the runtime architecture and the moving parts that aren't obvious from the file tree.
 
@@ -19,19 +19,23 @@ dotnet build MWC_Localization_Core.csproj -c Debug -p:InstallMod=false
 - [Directory.Build.props](Directory.Build.props) resolves `GameDir` from the command line, `MWC_GAME_DIR`, or Steam paths. It must point to `mywintercar_Data/Managed` with the game and MSCLoader DLLs. The optional [build.ps1](build.ps1) also searches `libraryfolders.vdf` and App ID 4164420.
 - [MWC_Localization_Core.csproj](MWC_Localization_Core.csproj) stages the DLL in `dist/` after Build. Unless `InstallMod=false`, it backs up changed DLLs and installs into `GameModsDir` (defaults to the game's Mods folder, override with `MWC_MODS_DIR`) and optional `MSCMODSFOLDER` / `MWCMODSFOLDER`. Debug installs the PDB and runs a present `debug.bat` on Windows.
 - PowerShell 7 or Windows PowerShell 5.1 can run `./build.ps1 -NoInstall` or `./publish.ps1 -PackageOnly`. Packaging builds Release without installing. Use `-PackageOnly` for local checks without contacting NexusMods.
+- The mod's `.csproj` lists compiled files explicitly. Add new source files to that list.
+- Verify the asset bundle, PlayMaker injection, Harmony patches, scene changes and rendering in the game.
 
 ## Runtime architecture
 
 ### MSCLoader lifecycle wiring
 
-[MWC_Localization_Core.cs](MWC_Localization_Core.cs) registers callbacks in `ModSetup()` — that method must stay logic-free. Real work happens in:
+[MWC_Localization_Core.cs](MWC_Localization_Core.cs) registers callbacks in `ModSetup()`. Keep that method logic-free.
 
 | Callback | When | Responsibility |
 |---|---|---|
-| `Mod_Settings` | once, settings UI build | F8 reload keybind, debug-log toggles |
-| `Mod_OnMenuLoad` | each MainMenu enter | Load config + fonts + main translation files, build the surface list, run initial passes for MainMenu |
+| `Mod_Settings` | once, settings UI build | F8 keybind, optional texture and subtitle settings and logging |
+| `Mod_SettingsLoaded` | after settings load | Refresh the key label and subtitle settings |
+| `Mod_OnMenuLoad` | each MainMenu enter | Load the pack and fonts, build the surface list and run the MainMenu passes |
+| `Mod_PreLoad` | before other mods modify textures | Capture original texture targets when appropriate |
 | `Mod_PostLoad` | once after GAME loads | Translate scene, run initial passes for GAME, spawn the `MWC_LateUpdateHandler` GameObject |
-| `Mod_Update` | every frame | F8 hotkey, scene-change detection (cache prune + LateUpdateHandler teardown), initial pass after hot reload — **not** continuous monitoring |
+| `Mod_Update` | every frame | Handle F8, scene transitions and early translation passes |
 
 **Important:** `LateUpdate` and `FixedUpdate` declared on a `Mod` subclass do **not** auto-run. Continuous per-frame work is delegated to [LateUpdateHandler.cs](LateUpdateHandler.cs), a `MonoBehaviour` hosted on a created GameObject `MWC_LateUpdateHandler`. This MonoBehaviour is destroyed and recreated on every scene change.
 
@@ -41,18 +45,18 @@ The game rebuilds TextMesh content, FSM string values, and ArrayList contents du
 
 ### Surface abstraction
 
-Every place the mod patches text is modeled as an `ITranslationSurface` ([TranslationSurface.cs](TranslationSurface.cs)). The main class holds a single `List<ITranslationSurface>` and dispatches the lifecycle uniformly:
+The main class coordinates a `List<ITranslationSurface>` through [TranslationSurface.cs](TranslationSurface.cs). `InitializeSurfaces` provides the prepared teletext and subtitle data through the shared context. The main scene scan calls `TextMeshTranslator` separately.
 
 ```csharp
 ctx = new TranslationContext(translations, customFonts, config, translator, assetsFolder);
-foreach (s in surfaces) s.Initialize(ctx);
-foreach (s in surfaces) s.InitialPass();          // on scene load + F8 reload
+foreach (var s in surfaces) s.Initialize(ctx);
+foreach (var s in surfaces) s.InitialPass();          // on scene load + F8 reload
 // LateUpdateHandler iterates surfaces and calls s.MonitorTick(dt) at each surface's Cadence
-foreach (s in surfaces) s.Reset();                // scene change
-foreach (s in surfaces) s.ClearTranslations();    // F8: before reloading from disk
+foreach (var s in surfaces) s.Reset();                // scene change
+foreach (var s in surfaces) s.ClearTranslations();    // F8: after validation, before applying new data
 ```
 
-Each surface declares a `SurfaceCadence` so the scheduler knows how often to tick it:
+Each surface declares its `SurfaceCadence`. The polling intervals live in [LocalizationConstants.cs](LocalizationConstants.cs).
 
 | Cadence | Interval | Used by |
 |---|---|---|
@@ -65,19 +69,19 @@ Consecutive `Slow` surfaces start `ARRAY_MONITOR_STEP_INTERVAL` (1 s) apart. Com
 
 ### Translation pipeline
 
-1. **Config** ([LocalizationConfig.cs](LocalizationConfig.cs)) — parses `config.txt`: language metadata, `[FONTS]` mapping (original font name → custom font asset name), and `[POSITION_ADJUSTMENTS]` rules into [TextAdjustment.cs](TextAdjustment.cs) instances. Also hosts `LocalizationConstants` (polling intervals) and `LocalizationConfig.ForcedFontPathPrefixes` / `IsForcedFontPath` (see "Forced-font path prefixes" below).
-2. **Translation files** — loaded in this order, later files override earlier:
-   - `translate_msc.txt` (optional My Summer Car base) — main class
-   - `translate.txt` (main) — main class
-   - `translate_mod.txt` (optional mod content) — main class
-   - `translate_magazine.txt` → main class compatibility shim (bulk-imports Yellow Pages keyword translations into the shared dictionary, then derives the price/phone `BuildString` pieces used by `FsmTextHook` from `PHONE`)
-   - `translate_teletext.txt` → `FsmArrayTranslator.Initialize` (category-section INI format kept for backward compatibility; entries are merged into a single flat dictionary at load time, multi-line news keys normalized via `TranslationFileParser.NormalizeMultiLineKey`). Teletext file also feeds FSM patterns into the shared dictionary. At lookup time the FsmArrayTranslator tries its teletext dict first, then falls back to the global `TranslationDictionary` (translate.txt etc.), so shared phrases don't have to be duplicated into `translate_teletext.txt`.
-   - All key=value files are normalized by `LocalizationUtils.FormatUpperKey` (uppercase, strip whitespace) at insertion into `TranslationDictionary`. `\=` escapes `=`; `\n` becomes a newline in values.
-3. **Pattern translations** — Entries with `{0}`/`{1}` placeholders are detected during pattern-load scans and become `TranslationPattern`s stored inside `TranslationDictionary`. Modes: `FsmPattern` (literal replacement), `FsmPatternWithTranslation` (extracted params translated through the dictionary), `CustomHandler` (code-only delegate).
+[TranslationPack.Load](TranslationPack.cs) prepares independent dictionaries, configuration, teletext entries, loaded file names and optional subtitle data. `ReadPack` in [MWC_Localization_Core.cs](MWC_Localization_Core.cs) also checks the font mappings against the Unity bundle.
+
+1. [LocalizationConfig.cs](LocalizationConfig.cs) loads `config.txt` metadata, `[FONTS]` and `[POSITION_ADJUSTMENTS]`. Numeric fields use `NumberStyles.Float` with invariant culture. Reject non-finite values and malformed conditions, including a bad clause in an `&` expression. [TextAdjustment.cs](TextAdjustment.cs) records original state for restoration. The first matching TextMesh rule wins.
+2. [TranslationFileParser.cs](TranslationFileParser.cs) loads UTF-8 text. `#` and `//` begin comment lines. Split on the first unescaped `=`. Decode `\=` and `\n` on both sides before normalizing exact keys with `LocalizationUtils.FormatUpperKey`. This removes spaces, tabs, CR and LF and uppercases invariantly. Preserve significant whitespace in translation values.
+3. The global files load in order `translate_msc.txt`, `translate.txt`, `translate_mod.txt`. The main file overrides MSC. The mod file only adds missing exact keys and distinct source patterns. For duplicate keys and identical patterns, prefer `translate.txt`, then `translate_msc.txt`, then `translate_mod.txt`. Keep the load order so specific mod patterns can match before broader base patterns. The main file and config are required. A previously loaded optional text file disappearing on F8 is also an error.
+4. `translate_magazine.txt` registers a scoped dictionary. The loader derives the scoped price and phone fragments from `PHONE`. `translate_teletext.txt` requires section headers. Its sections merge into one teletext dictionary, with multiline keys processed by `NormalizeMultiLineKey`. `FsmArrayTranslator` tries this table before global exact lookup. Single-line teletext patterns join the global pattern set last.
+5. [TranslationPattern.cs](TranslationPattern.cs) compiles source and target with one placeholder parser. The source declares sequential captures `{0}` through at most `{19}` with literal separators. The target can reorder, repeat or omit captures. `FsmPatternWithTranslation` translates captured values using the caller's scope. `FsmPattern` supports a fixed output. `CustomHandler` delegates are code-only. [TranslationDictionary.cs](TranslationDictionary.cs) orders patterns by file priority, then descending literal length, then descending source line. It caches candidate lists by first character.
+6. A single-slot pattern may supply literals to targeted `BuildString` actions. `TryGetBuildStringPiece` checks scoped entries, derived fragments and global entries in that order. Never insert derived pieces into global exact lookups. For example, the fragment `left` from a quantity pattern must leave the `LEFT` control label intact.
+7. `SubtitleData.Parse` in [TranslationPack.cs](TranslationPack.cs) groups timed `CLIP` and `OBJECT` records, validates nonnegative finite times, sorts by timestamp and collects `OVERHEAD` targets. The game prepares subtitles when enabled.
 
 ### Where translations get applied
 
-Each row below is one `ITranslationSurface` implementation. The "Component" column doubles as the file pointer.
+Each row below corresponds to one `ITranslationSurface`.
 
 | Surface | What it patches | Cadence |
 |---|---|---|
@@ -86,34 +90,38 @@ Each row below is one `ITranslationSurface` implementation. The "Component" colu
 | [ArrayListProxyHandler.cs](ArrayListProxyHandler.cs) | `PlayMakerArrayListProxy._arrayList` for hardcoded paths (HUD days, magazine keyword pools, tire pics). Also applies fonts to TextMeshes under known parent paths. | Slow |
 | [HashTableProxyHandler.cs](HashTableProxyHandler.cs) | `PlayMakerHashTableProxy` (`KeywordsFI`/`KeywordsEN`): live hashtable + snapshot + `preFillStringList` via reflection | Slow |
 | [FsmTextHook.cs](FsmTextHook.cs) + [FsmTextHook.BuiltInTargets.cs](FsmTextHook.BuiltInTargets.cs) | FSM action fields, `FsmString` variables, `BuildString` parts, `SetProperty` `StringParameter`. Each target is `(objectPath, fsmName, stateName, actionIndex)` or `WholeFsm`. | OncePerScene |
+| [ModTextTranslator.cs](ModTextTranslator.cs) | Installs Harmony patches for supported community mods. Patch registrations live for the session. It clears transient state on scene changes and binds the active dictionary during initialization. | Fast until resolved |
+| [ExpandedAudioSubtitleSurface.cs](ExpandedAudioSubtitleSurface.cs) | Indexes audio sources and updates HUD and overhead captions. | PerFrame while active |
+| [TextureReplacementSurface.cs](TextureReplacementSurface.cs) | Reads texture ZIPs, replaces eligible textures, tracks original assets and handles known dynamic screens. | OncePerScene or a short PerFrame delay |
 
-`TextMeshTranslator` ([TextMeshTranslator.cs](TextMeshTranslator.cs)) is a **service**, not a surface. Surfaces and the main-class scene scan call it to translate one TextMesh + apply the mapped font + adjustment. Its caches are reset alongside the surfaces on scene change.
+[TextMeshTranslator.cs](TextMeshTranslator.cs) is a service shared by the surfaces and the main scene scan. It translates a TextMesh, maps its font and applies the layout rule. Scene changes clear its per-object state.
 
 The early GAME pass covers the classifieds before the game composes its cover. Audio indexing waits for `Mod_PostLoad`, which starts the scheduler. F8 and enabling expanded subtitles also refresh audio sources in GAME.
 
 ### Hot reload (F8)
 
-[ReloadTranslationsRoutine](MWC_Localization_Core.cs) handles the full reload.
+`ReloadTranslationsRoutine` in [MWC_Localization_Core.cs](MWC_Localization_Core.cs) stages edits before replacing live data.
 
-1. Stop scheduled work, clear the dictionary and patterns, then call `Reset()` and `ClearTranslations()` on each surface in that order.
-2. Clear scene and translation caches and restore original text adjustments.
-3. Reload config + fonts + main translation files + magazine format shim
-4. Reinitialize each surface with the updated translation context.
-5. Translate and reapply fonts in one scene scan, then run the current scene’s initial passes if the scene is still loaded.
-6. Restart the `LateUpdateHandler` scheduler
-
-When adding new state to a surface, ensure both `Reset()` (runtime caches) and `ClearTranslations()` (owned translation data, if any) cover it.
+1. Record the current level and scene. Read the candidate pack and fonts while the current scheduler and live dictionaries remain intact. Use `TranslationDiagnostics.Error(filePath, line, message)` for validation errors and `Warn` for recoverable conflicts. Line numbers are one-based. Use zero for a file-level problem. The first startup can use partial data and recover via F8. On F8, a validation error cancels the replacement and reports the first problem.
+2. After validation, `ApplyPack` pauses scheduled work and calls `Reset()` and `ClearTranslations()` on each surface in that order. Clear utility caches, restore original text adjustments and call `translator.PrepareForReload()` to prune destroyed objects while retaining live source text and font state.
+3. Keep the live `TranslationDictionary` and `LocalizationConfig` objects. Use `ReplaceWith` so injected actions keep valid references, refresh font mappings and initialize surfaces with prepared data. Keep this step synchronous. `FsmArrayTranslator` copies the prepared teletext into its existing dictionary to preserve injected references.
+4. Scan TextMeshes once, in batches of 64, including inactive objects. Stop scene work if the scene changes. Run the applicable initial passes, layout adjustments and dynamic texture updates. Resume the scheduler when present.
+5. When adding state to a surface, cover scene state in `Reset()` and owned translation data in `ClearTranslations()`. Stage any extra pack files alongside the existing ones so validation completes before the live data changes.
 
 ### Caching invariants
 
 - `LocalizationUtils` caches up to 10,000 object paths and successful `GameObject.Find` results.
-- `TextMeshTranslator` caches the font atlas per renderer. Check the shared material before requesting a private instance.
-- `TranslationDictionary` keeps a bounded (128-entry) raw-source → translation recent-lookups cache absorbing the per-frame repeated lookups that HUD monitors generate. Cleared on `Clear()` / `ResetPatterns()` / `AddAll()` and bulk-cleared when it fills (not strict LRU).
+- `TextMeshTranslator` retains the source and last output for each translated mesh. A game write supersedes the previous source when the output differs. Reuse an unchanged translation only for the same path and dictionary revision. On F8, restore the source when a mapping disappears. Font ownership also tracks the original and applied atlas. Check the shared material before requesting a private instance.
+- `TranslationDictionary` shares a 128-entry budget across global and scoped raw-source caches. Both positive and negative results are cached. Capacity clears leave `Revision` intact. Data changes invalidate cached translation results and advance the revision so injected actions reconsider their last source.
 - `FsmTextHook` builds one temporary path index per pass, reuses proxy lists by root and clears translations between targets. Only resolved target keys are skipped in the next pass.
 - **Scene change** uses `LocalizationUtils.PruneCaches()` to drop destroyed objects. Surface resets clear runtime state.
-- **F8 reload** uses `LocalizationUtils.ClearCaches()` for a full wipe.
+- **F8 reload** uses `LocalizationUtils.ClearCaches()` for path, object and missing-path caches. Keep live TextMesh originals and the type-level metadata caches in `FsmUtils`.
 - If you add a new long-lived cache, wire it into the corresponding surface's `Reset()` or, for global utilities, into `ClearCaches`/`PruneCaches` in `LocalizationUtils`.
-- Exception: `fontBundle` is intentionally `static` because MSCLoader can reconstruct the `Mod` instance during a session — reloading the AssetBundle leaks Unity assets.
+- `fontBundle` is intentionally `static` because MSCLoader can reconstruct the `Mod` instance during a session. Reopening the bundle leaks Unity assets.
+
+### Static fonts in Unity 5
+
+Keep `m_ConvertCase = -1` on the extended fonts. For uppercase-only faces such as `FugazOne-Regular`, point lowercase characters to the corresponding uppercase glyphs. With the game's original mode 1, Unity 5 skips accented letters even when their pixels and character records are present. Verify `Font.HasCharacter` and `Font.GetCharacterInfo` in the game and inspect `CRÉDITOS` and `NÃO IMPORTADO` after restarting. Keep the mixed-case `Dosis-SemiBold LowCase` mapping separate.
 
 ### Forced-font path prefixes
 
@@ -125,13 +133,13 @@ When adding new state to a surface, ensure both `Reset()` (runtime caches) and `
 
 ## Conventions
 
-- Translation lookups go through `TranslationDictionary` ([TranslationDictionary.cs](TranslationDictionary.cs)): `TryGetExact(source, path, out value)` for direct lookup (with LRU + already-normalized fast path) and `TryMatchPattern(source, path)` for pattern fallback. Always pass the current GameObject path so path-scoped entries (see below) resolve correctly; pass `null` only when the caller truly has no path context. Don't reach into the underlying `Dictionary<string, string>` directly — normalization + caching happens inside.
-- Path-scoped translation files: entries registered via `TranslationDictionary.AddScoped(scopeId, pathPrefixes, entries)` are only visible to lookups whose `path` starts with one of `pathPrefixes` (ordinal `StartsWith`); off-scope lookups skip them entirely. Used today for `translate_magazine.txt`, which is restricted to `CARPARTS/PARTSYSTEM/PostSystem/` and `Sheets/YellowPagesMagazine/` (see `MagazineScopePathPrefixes` in [MWC_Localization_Core.cs](MWC_Localization_Core.cs)) so short tokens like `h.` don't leak into unrelated text. Lookup order when in scope: scoped dict → global dict.
-- Adding a new translation surface = new class implementing `ITranslationSurface`, then append to the `surfaces` list in `Mod_OnMenuLoad`. No edits to `LateUpdateHandler` or `ReloadTranslations` needed.
-- New PlayMaker FSM hooks go in [FsmTextHook.BuiltInTargets.cs](FsmTextHook.BuiltInTargets.cs) via `AddTargetRule(...)`. Each rule lists a single source string; rules with the same `(objectPath, fsmName, stateName, actionIndex)` are grouped automatically and sorted longest-source-first to handle overlapping matches.
-- FSM reflection: use the `FsmUtils` helpers in [LocalizationUtils.cs](LocalizationUtils.cs) (`GetFields`, `GetField`, `GetStringPartsField`). The FieldInfo cache there matters — uncached reflection during scene scans is visibly expensive.
-- Console: use `CoreConsole.Print/Warning/Error` ([CoreConsole.cs](CoreConsole.cs)), not `ModConsole` directly, so the in-game debug toggles work.
+- Translation lookups go through `TranslationDictionary` ([TranslationDictionary.cs](TranslationDictionary.cs)). Use `TryGetExact(source, path, out value)` for direct lookup with the bounded cache and `TryMatchPattern(source, path)` for pattern fallback. Always pass the current GameObject path so path-scoped entries (see below) resolve correctly. Pass `null` only when the caller truly has no path context. Don't reach into the underlying `Dictionary<string, string>` directly — normalization + caching happens inside.
+- Entries registered via `TranslationDictionary.AddScoped(scopeId, pathPrefixes, entries)` are only visible to lookups whose `path` starts with one of `pathPrefixes` (ordinal `StartsWith`). This applies to `translate_magazine.txt`, which is restricted to `CARPARTS/PARTSYSTEM/PostSystem/` and `Sheets/YellowPagesMagazine/` (see `MagazineScopePathPrefixes` in [TranslationPack.cs](TranslationPack.cs)) so short tokens like `h.` don't leak into unrelated text. Scoped entries take priority over global entries.
+- Add a translation surface by implementing `ITranslationSurface` and appending it to `surfaces` in `Mod_OnMenuLoad`. For mod-specific Harmony patches, follow `TryInstallSirkkaHook` in [ModTextTranslator.cs](ModTextTranslator.cs) and the [integration example](README.md#integrating-a-community-mod).
+- New PlayMaker FSM hooks go in [FsmTextHook.BuiltInTargets.cs](FsmTextHook.BuiltInTargets.cs) via `AddTargetRule(...)`. Each rule lists a single source string. Rules with the same `(objectPath, fsmName, stateName, actionIndex)` are grouped automatically and sorted longest-source-first to handle overlapping matches.
+- Use the `FsmUtils` reflection helpers in [FsmUtils.cs](FsmUtils.cs) (`GetFields`, `GetField`, `GetStringPartsField`). The type metadata cache avoids repeated reflection during scene scans.
+- Use [CoreConsole.cs](CoreConsole.cs) for logging. The first `LocalizationConfig` summary precedes console initialization. The menu and game loading messages use `ModConsole.Print` directly. After initialization, `Print`, `Warning` and `Error` honor the toggles. `TranslationDiagnostics` logs validation details once. The F8 progress bar shows the first error regardless of the console settings.
 
 ## Output layout
 
-The shipping mod is `MWC_Localization_Core.dll` plus the contents of [dist/Assets/MWC_Localization_Core/](dist/Assets/MWC_Localization_Core/) (the Korean reference language pack), which the game expects under `Mods/Assets/MWC_Localization_Core/` at runtime. `ModLoader.GetModAssetsFolder(this)` resolves to that path.
+The plugin goes in `Mods/MWC_Localization_Core.dll`. Place the [Brazilian Portuguese pack](dist/Assets/MWC_Localization_Core_BR/) under `Mods/Assets/MWC_Localization_Core_BR/`. `ModLoader.GetModAssetsFolder(this)` resolves that directory. The current [publish.config.json](publish.config.json) excludes the optional `texture/` folder from the release ZIP.

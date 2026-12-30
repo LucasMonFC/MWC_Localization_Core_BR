@@ -18,7 +18,6 @@ PIT COVER = TAMPA DA VALETA
 ASSEMBLE CLOTHES = COLOCAR A ROUPA
 TAKE JACKET = PEGAR JAQUETA
 TAKE COVERALL = PEGAR MACACÃO
-CLEAN = LIMPO
 OPEN POWDER TRAY = ABRIR
 CLOSE POWDER TRAY = FECHAR
 OPEN DOOR = ABRIR
@@ -144,7 +143,6 @@ Carburettor - {0} = CARBURADOR - {0}
 Oil filter - {0}% DIRT = FILTRO DE ÓLEO - {0}% SUJO
 Oil filter - Probably change soon = FILTRO DE ÓLEO - PROVAVELMENTE TROCAR EM BREVE
 Oil filter - Due changing = FILTRO DE ÓLEO - TROCA NECESSÁRIA
-Oil filter - Brand new = FILTRO DE ÓLEO - NOVO
 
 //Part Inspector
 Valve lash - {0} mm = FOLGA DA VÁLVULA - {0} mm
@@ -298,7 +296,6 @@ Thank you for your visit Goodbye = Obrigado por utilizar o serviço\n\n\nVolte s
 1000 mk INSERT BILL = 1000 mk\nINSERIR NOTA
 
 Odota, ole hyvä = Aguarde, por favor
-Valitse kieli = Selecionar idioma
 Syötä seteli = Inserir nota
 Talletus markoissa = Depósito em marcos
 Kyllä = Sim
@@ -347,14 +344,11 @@ GARAGE LOCATION. = LOCALIZAÇÃO DA GARAGEM
 //CDPlayer Enhanced
 Open Tray = ABRIR
 Close Tray = FECHAR
-Open Case = ABRIR
-Close Case = FECHAR
 Put CD back = COLOQUE CD
 Play this CD = INSERIR CD
 Next/Previous Song = PRÓXIMA/ANTERIOR
 Put case into rack = COLOQUE CD NO RACK
 cd case ({0}) = CD Case ({0})
-Play = REPRODUZIR
 Insert this CD = INSERIR CD
 
 //1987 Machtwagen 300D
@@ -451,14 +445,14 @@ Flea: {0}, scrap: {1} = PULGA: {0}, SUCATA: {1}
 "Your rent ends tomorrow. I don't think I've seen anyone buying from you, honestly." = "Seu aluguel termina amanhã. Acho que não vi ninguém comprando de você, sinceramente."
 "Your rent ends in {0} days. I don't think I've seen anyone buying from you, honestly." = "Seu aluguel termina em {0} dias. Acho que não vi ninguém comprando de você, sinceramente."
 "Your rent ends already ended. I don't think I've seen anyone buying from you, honestly." = "Seu aluguel já terminou. Acho que não vi ninguém comprando de você, sinceramente."
-"Your rent ends today. There were some buyers, I think you earned about {0}mk." = "Seu aluguel termina hoje. Houve alguns compradores, acho que você ganhou cerca de {0} mk."
-"Your rent ends tomorrow. There were some buyers, I think you earned about {0}mk." = "Seu aluguel termina amanhã. Houve alguns compradores, acho que você ganhou cerca de {0} mk."
-"Your rent ends in {0} days. There were some buyers, I think you earned about {1}mk." = "Seu aluguel termina em {0} dias. Houve alguns compradores, acho que você ganhou cerca de {1} mk."
-"Your rent ends already ended. There were some buyers, I think you earned about {0}mk." = "Seu aluguel já terminou. Houve alguns compradores, acho que você ganhou cerca de {0} mk."
 "Your rent ends today. There were some buyers, I think you earned {0}mk." = "Seu aluguel termina hoje. Houve alguns compradores, acho que você ganhou {0} mk."
 "Your rent ends tomorrow. There were some buyers, I think you earned {0}mk." = "Seu aluguel termina amanhã. Houve alguns compradores, acho que você ganhou {0} mk."
 "Your rent ends in {0} days. There were some buyers, I think you earned {1}mk." = "Seu aluguel termina em {0} dias. Houve alguns compradores, acho que você ganhou {1} mk."
 "Your rent ends already ended. There were some buyers, I think you earned {0}mk." = "Seu aluguel já terminou. Houve alguns compradores, acho que você ganhou {0} mk."
+"Your rent ends today. There were some buyers, I think you earned about {0}mk." = "Seu aluguel termina hoje. Houve alguns compradores, acho que você ganhou cerca de {0} mk."
+"Your rent ends tomorrow. There were some buyers, I think you earned about {0}mk." = "Seu aluguel termina amanhã. Houve alguns compradores, acho que você ganhou cerca de {0} mk."
+"Your rent ends in {0} days. There were some buyers, I think you earned about {1}mk." = "Seu aluguel termina em {0} dias. Houve alguns compradores, acho que você ganhou cerca de {1} mk."
+"Your rent ends already ended. There were some buyers, I think you earned about {0}mk." = "Seu aluguel já terminou. Houve alguns compradores, acho que você ganhou cerca de {0} mk."
 advert(Clone) = ANÚNCIO
 firewood(Clone) = LENHA
 ratchet set(Clone) = CONJUNTO DE CHAVE CATRACA
@@ -807,7 +801,6 @@ You stole a 1980 Hayosiko Pace! ...was that a siren? = Você roubou um Hayosiko 
 //Perajarvi Outskirt Estate
 Pay Rent - 1,200 mk = Pagar aluguel - 1.200 mk
 Buy House - 22,500 mk = Comprar casa - 22.500 mk
-Not enough money! = Não há dinheiro suficiente!
 Garage Remote = Controle Remoto da Garagem
 Close garage = Fechar garagem
 Open garage = Abrir garagem
@@ -852,14 +845,12 @@ CABIN POWER: OFF = ALIMENTAÇÃO DA CABINE: DESLIGADA
 OPEN / CLOSE TRAILER = ABRIR / FECHAR REBOQUE
 Tehdaskuljetus = Entrega da fábrica
 Kauppakuljetus = Transporte comercial
-RAISE/LOWER LEGS = LEVANTAR/ABAIXAR AS PERNAS
 Hand Crank = MANIVELA
 GromAZ Wheel Worn = RODA GROMAZ DESGASTADA
 GromAZ Wheel = RODA GROMAZ
 Horn = BUZINA
 GromAZ Wind Deflector = DEFLETOR DE VENTO GROMAZ
 GromAZ Bullbar = BARRA DE PROTEÇÃO GROMAZ
-Take Key = PEGUE A CHAVE
 Buy Truck - 7,000 mk = COMPRAR CAMINHÃO - 7.000 MK
 Buy {0} — {1} mk = COMPRAR {0} — {1} MK
 Buy {0} — {1} mk\nAvailable: {2} = COMPRAR {0} — {1} MK\nDISPONÍVEL: {2}
@@ -1021,7 +1012,6 @@ Blower: LOW - LMB + / RMB - = VENTILADOR: BAIXO - BOTÃO ESQUERDO + / BOTÃO DIR
 Blower: HIGH - LMB + / RMB - = VENTILADOR: ALTO - BOTÃO ESQUERDO + / BOTÃO DIREITO -
 
 // Rentable Garage
-RENT GARAGE BOX = ALUGUEL DE GARAGEM
 Rentable Garage = GARAGEM PARA ALUGAR
 Adds rentable garage = ADICIONA UMA GARAGEM PARA ALUGAR
 Week = Semana
@@ -1051,7 +1041,6 @@ Valnik Registration Plate = PLACA DO VALNIK
 Ruscko Intake = COLETOR DE ADMISSÃO DO RUSCKO
 Ruscko 4 Barrel Carb Intake = CARBURADOR DE 4 CORPOS RUSCKO
 Ruscko Air Filter = FILTRO DE AR DO RUSCKO
-Tuning Air Filter = FILTRO DE AR ESPORTIVO
 Ruscko Racing Exhaust = ESCAPAMENTO ESPORTIVO RUSCKO
 Ruscko Racing Exhaust Manifold = COLETOR DE ESCAPE RUSCKO
 Ruscko Starter = MOTOR DE PARTIDA RUSCKO
@@ -1162,8 +1151,8 @@ Rivett Parts Service. Factory spare parts by post. Phone: 08-961234. Mon-Fri, 08
 RIVETT PARTS SERVICE  /  TELEBBS = SERVIÇO DE PEÇAS RIVETT  /  TELEBBS
 Full catalog / manual specifications = Catálogo completo / especificações manuais
 verified parts = peças verificadas
-Factory: {0} / verified parts = Fábrica: {0} / peças verificadas
 Factory: {0} = Fábrica: {0}
+Factory: {0} / verified parts = Fábrica: {0} / peças verificadas
 Catalog = Catálogo
 Search = Buscar
 Search parts = Buscar peças
@@ -1418,9 +1407,6 @@ Overdue = Em atraso
 Invoice not ready = Fatura indisponível
 Due: = Vencimento:
 [PAY NOW] = [PAGAR AGORA]
-Not Connected = Sem conexão
-Press Space to Connect = Pressione Espaço para conectar
-Connecting... = Conectando...
 Processing Payment... = Processando pagamento...
 Payment Success = Pagamento realizado
 Payment Failed = Falha no pagamento
@@ -1454,7 +1440,7 @@ Downloading.... {0} = Baixando... {0}
 [BUY] = [COMPRAR]
 [ON ORDER] = [ENCOMENDADO]
 
-// SirkkaLegacy 0.4.9
+// SirkkaLegacy
 SirkkaLegacy:Check the mailbox at your apartment. = Confira a caixa de correio do seu apartamento.
 SirkkaLegacy:No clear ground by the house = Sem espaço livre perto da casa
 SirkkaLegacy:Entrance obstructed = Entrada bloqueada

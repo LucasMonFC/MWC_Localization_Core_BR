@@ -42,6 +42,7 @@ namespace MWC_Localization_Core
         private readonly List<FsmTarget> targets = new List<FsmTarget>();
         private TranslationDictionary translations;
         private readonly Dictionary<string, string> translationCache = new Dictionary<string, string>();
+        private readonly Dictionary<string, string> buildStringCache = new Dictionary<string, string>();
         private readonly HashSet<string> resolvedTargets = new HashSet<string>();
         private readonly HashSet<string> warnedTargets = new HashSet<string>();
         private readonly HashSet<int> initializedFsmIds = new HashSet<int>();
@@ -67,6 +68,8 @@ namespace MWC_Localization_Core
             public readonly int ActionIndex;
             public readonly bool WholeFsm;
             public readonly List<FsmRule> Rules = new List<FsmRule>();
+            // Only targets with derived fragments need a separate rule set.
+            public List<FsmRule> BuildRules;
 
             public FsmTarget(string objectPath, string fsmName, string stateName, int actionIndex)
             {
@@ -123,6 +126,7 @@ namespace MWC_Localization_Core
             for (int i = 0; i < targets.Count; i++)
             {
                 SortRules(targets[i].Rules);
+                if (targets[i].BuildRules != null) SortRules(targets[i].BuildRules);
             }
         }
 
@@ -131,8 +135,8 @@ namespace MWC_Localization_Core
             if (byKey == null || string.IsNullOrEmpty(objectPath) || string.IsNullOrEmpty(source))
                 return;
 
-            string translation;
-            if (translations == null || !translations.TryGetExact(source, objectPath, out translation))
+            if (translations == null ||
+                !translations.TryGetBuildStringPiece(source, objectPath, out var piece, out var translation))
                 return;
 
             string key = BuildKey(objectPath, fsmName, stateName, actionIndex);
@@ -143,7 +147,12 @@ namespace MWC_Localization_Core
                 byKey[key] = target;
             }
 
-            target.Rules.Add(new FsmRule(source, translation));
+            var rule = translation == null ? null : new FsmRule(source, translation);
+            if (piece != translation && target.BuildRules == null)
+                target.BuildRules = new List<FsmRule>(target.Rules);
+            if (target.BuildRules != null)
+                target.BuildRules.Add(piece == translation ? rule : new FsmRule(source, piece));
+            if (rule != null) target.Rules.Add(rule);
         }
 
         private static string BuildKey(string objectPath, string fsmName, string stateName, int actionIndex)
@@ -255,6 +264,7 @@ namespace MWC_Localization_Core
                 {
                     // Rules are local to a single target. Reuse the dictionary storage.
                     translationCache.Clear();
+                    buildStringCache.Clear();
                 }
             }
             return changed;
@@ -377,7 +387,7 @@ namespace MWC_Localization_Core
             {
                 for (int i = 0; i < parts.Length; i++)
                 {
-                    changed |= TranslateFsmString(parts[i], target);
+                    changed |= TranslateFsmString(parts[i], target, buildString: true);
                 }
 
                 return changed;
@@ -389,7 +399,7 @@ namespace MWC_Localization_Core
 
             for (int i = 0; i < literalParts.Length; i++)
             {
-                if (!TranslateString(literalParts[i], target, out string translated))
+                if (!TranslateString(literalParts[i], target, out string translated, buildString: true))
                     continue;
 
                 literalParts[i] = translated;
@@ -488,7 +498,7 @@ namespace MWC_Localization_Core
                     continue;
                 }
 
-                if (ShouldScanNestedFsmValue(field, value))
+                if (ShouldScanNestedFsmValue(value))
                     changed |= TranslateNestedFsmStringFields(value, target);
             }
 
@@ -637,33 +647,37 @@ namespace MWC_Localization_Core
             return false;
         }
 
-        private bool TranslateFsmString(HutongGames.PlayMaker.FsmString fsmString, FsmTarget target)
+        private bool TranslateFsmString(HutongGames.PlayMaker.FsmString fsmString, FsmTarget target, bool buildString = false)
         {
             if (fsmString == null)
                 return false;
 
             string value = fsmString.Value;
-            if (!TranslateString(value, target, out string translated))
+            if (!TranslateString(value, target, out string translated, buildString))
                 return false;
 
             fsmString.Value = translated;
             return true;
         }
 
-        private bool TranslateString(string value, FsmTarget target, out string translated)
+        private bool TranslateString(string value, FsmTarget target, out string translated, bool buildString = false)
         {
             translated = value;
-            if (string.IsNullOrEmpty(value) || target == null || target.Rules.Count == 0)
+            if (string.IsNullOrEmpty(value) || target == null)
                 return false;
 
-            if (translationCache.TryGetValue(value, out translated))
+            bool usePieces = buildString && target.BuildRules != null;
+            var rules = usePieces ? target.BuildRules : target.Rules;
+            if (rules.Count == 0) return false;
+            var cache = usePieces ? buildStringCache : translationCache;
+            if (cache.TryGetValue(value, out translated))
                 return translated != value;
 
-            string result = ApplyRules(value, target.Rules);
-            translationCache[value] = result;
+            string result = ApplyRules(value, rules);
+            cache[value] = result;
             // An action and its proxy can both expose the same translated string.
             if (result != value)
-                translationCache[result] = result;
+                cache[result] = result;
 
             translated = result;
             return result != value;
@@ -917,9 +931,6 @@ namespace MWC_Localization_Core
 
         private static bool ShouldSkipActionField(FieldInfo field)
         {
-            if (field == null)
-                return true;
-
             string name = field.Name;
             return name == "fsm"
                 || name == "state"
@@ -938,12 +949,9 @@ namespace MWC_Localization_Core
                 || name == "targetObject";
         }
 
-        private static bool ShouldScanNestedFsmValue(FieldInfo field, object value)
+        private static bool ShouldScanNestedFsmValue(object value)
         {
             if (value == null)
-                return false;
-
-            if (ShouldSkipActionField(field))
                 return false;
 
             System.Type type = value.GetType();
@@ -987,6 +995,7 @@ namespace MWC_Localization_Core
         private void ClearRuntimeCaches()
         {
             translationCache.Clear();
+            buildStringCache.Clear();
             resolvedTargets.Clear();
             warnedTargets.Clear();
             initializedFsmIds.Clear();

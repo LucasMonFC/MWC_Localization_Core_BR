@@ -33,7 +33,6 @@ Tallin Rivet romut kiertoon = Recicla sucata Rivett
 Some random junk for Corris = Sucata aleatória Corris
 Tuntemattomia osia, Corris = Peças aleatórias Corris
 Random Corris Rivett parts = Peças aleatórias Corris
-Rivetin kamppeet kiertoon = Reciclagem peças Rivett
 Non-assorted parts CORRIS = Peças não separadas
 Ei-lajiteltuja osia Corris = Peças não separadas
 
@@ -272,7 +271,6 @@ painelevy = platô.emb
 carb = carburad
 kaasutin = carburad
 r.shroud = cap.dir.d
-muovisuo. = cap.dir.d
 l.shroud = cap.dir.e
 muovisuo. = cap.dir.e
 crossmbr. = trav.câmb

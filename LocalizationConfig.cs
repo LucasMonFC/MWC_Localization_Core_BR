@@ -1,24 +1,10 @@
-// Configuration file loader
-
+using System;
 using System.Collections.Generic;
-using System.IO;
-using System.Text;
+using System.Globalization;
 using UnityEngine;
 
 namespace MWC_Localization_Core
 {
-    /// <summary>
-    /// Centralized timing constants for the localization system.
-    /// </summary>
-    public static class LocalizationConstants
-    {
-        public const float ARRAY_MONITOR_INTERVAL = 4.0f;                                  // Check arrays every 4 seconds
-        public const float ARRAY_MONITOR_STEP_INTERVAL = ARRAY_MONITOR_INTERVAL / 4f;      // Four staggered passes share one full array/proxy monitoring cycle.
-        public const float CHAT_MONITOR_INTERVAL = 1.0f;                                   // Reserved cadence for compatible extensions
-        public const float FSM_SOURCE_POLL_INTERVAL = 5.0f;                                // Retry unresolved mod integrations
-        public const float GUI_MONITOR_RETRY_INTERVAL = 1.0f;                              // Legacy public constant retained for compatibility
-    }
-
     /// <summary>
     /// Loads and manages localization configuration from config.txt
     /// Supports language metadata, font mappings, and text adjustment rules.
@@ -41,7 +27,7 @@ namespace MWC_Localization_Core
             "GUI/Indicators/RallyCountdown",
             "GUI/Indicators/Gear",
             "GUI/Indicators/Subtitles",
-            "GUI/Indicators/TaxiGUI",  
+            "GUI/Indicators/TaxiGUI",
             // Sheets
             "Sheets/RallyRegistration/Functions/Class",
             "Sheets/ServicePayment",
@@ -64,7 +50,7 @@ namespace MWC_Localization_Core
             if (string.IsNullOrEmpty(path)) return false;
             for (int i = 0; i < ForcedFontPathPrefixes.Length; i++)
             {
-                if (path.StartsWith(ForcedFontPathPrefixes[i]))
+                if (path.StartsWith(ForcedFontPathPrefixes[i], StringComparison.Ordinal))
                     return true;
             }
             return false;
@@ -75,200 +61,171 @@ namespace MWC_Localization_Core
         public Dictionary<string, string> FontMappings { get; private set; } = new Dictionary<string, string>();
         public List<TextAdjustment> TextAdjustments { get; private set; } = new List<TextAdjustment>();
         public List<TextAdjustment> GameObjectAdjustments { get; private set; } = new List<TextAdjustment>();
-        public LocalizationConfig()
+        private Dictionary<string, int> fontLines = new Dictionary<string, int>();
+        private static readonly string[] AdjustmentFields = { "X", "Y", "Z", "FontSize", "LineSpacing", "WidthScale" };
+
+        private enum Section { Metadata, Fonts, Adjustments, Unknown }
+
+        internal int FontLine(string fontName)
         {
+            return fontLines.TryGetValue(fontName, out int line) ? line : 0;
+        }
+
+        // Keep the instance held by the translator and surfaces. The caller restores
+        // adjustments before transferring ownership of the validated F8 data.
+        internal void ReplaceWith(LocalizationConfig loaded)
+        {
+            LanguageName = loaded.LanguageName;
+            LanguageCode = loaded.LanguageCode;
+            FontMappings = loaded.FontMappings;
+            fontLines = loaded.fontLines;
+            TextAdjustments = loaded.TextAdjustments;
+            GameObjectAdjustments = loaded.GameObjectAdjustments;
         }
 
         /// <summary>
-        /// Load configuration from config.txt
+        /// Keep valid entries for initial startup. A false return prevents an F8
+        /// candidate with read or syntax errors from replacing a working configuration.
         /// </summary>
         public bool LoadConfig(string configPath)
         {
-            // Make reload idempotent by resetting previously loaded values.
             FontMappings.Clear();
+            fontLines.Clear();
             TextAdjustments.Clear();
             GameObjectAdjustments.Clear();
             LanguageName = "Unknown";
             LanguageCode = "en-US";
 
-            if (!File.Exists(configPath))
+            int errors = TranslationDiagnostics.Errors;
+            string[] lines = TranslationFileParser.ReadLines(configPath);
+            if (lines == null)
             {
-                CoreConsole.Warning($"[LocalizationConfig] Arquivo de configuração não encontrado: {configPath}");
-                CoreConsole.Warning("[LocalizationConfig] Usando configuração padrão (sem mapeamentos de fonte)");
+                if (TranslationDiagnostics.Errors == errors)
+                    TranslationDiagnostics.Error(configPath, 0, "Configuração ausente ou inacessível.");
                 return false;
             }
 
-            try
+            var metadataLines = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+            var adjustmentLines = new Dictionary<string, int>();
+            Section section = Section.Metadata;
+            for (int i = 0; i < lines.Length; i++)
             {
-                string[] lines = File.ReadAllLines(configPath, Encoding.UTF8);
-                bool inFontsSection = false;
-                bool inTextAdjustmentsSection = false;
+                int number = i + 1;
+                string line = lines[i].Trim();
+                if (line.Length == 0 || line[0] == '#' || line.StartsWith("//", StringComparison.Ordinal))
+                    continue;
 
-                foreach (string line in lines)
+                if (line[0] == '[')
                 {
-                    // Skip empty lines and comments
-                    if (string.IsNullOrEmpty(line) || line.Trim().StartsWith("#"))
-                        continue;
-
-                    string trimmedLine = line.Trim();
-
-                    // Check for section headers
-                    if (trimmedLine == "[FONTS]")
-                    {
-                        inFontsSection = true;
-                        inTextAdjustmentsSection = false;
-                        continue;
-                    }
-                    else if (trimmedLine == "[POSITION_ADJUSTMENTS]")
-                    {
-                        inTextAdjustmentsSection = true;
-                        inFontsSection = false;
-                        continue;
-                    }
-
-                    // Parse based on current section
-                    if (inFontsSection)
-                    {
-                        ParseFontMapping(trimmedLine);
-                    }
-                    else if (inTextAdjustmentsSection)
-                    {
-                        ParseTextAdjustment(trimmedLine);
-                    }
+                    if (line.Equals("[FONTS]", StringComparison.OrdinalIgnoreCase))
+                        section = Section.Fonts;
+                    else if (line.Equals("[POSITION_ADJUSTMENTS]", StringComparison.OrdinalIgnoreCase))
+                        section = Section.Adjustments;
                     else
                     {
-                        ParseConfigLine(trimmedLine);
+                        TranslationDiagnostics.Error(configPath, number, $"Seção desconhecida '{line}'.");
+                        section = Section.Unknown;
                     }
+                    continue;
+                }
+                if (section == Section.Unknown) continue;
+
+                int separator = line.IndexOf('=');
+                if (separator <= 0 || separator == line.Length - 1)
+                {
+                    TranslationDiagnostics.Error(configPath, number, "Esperado um nome e um valor separados por '='.");
+                    continue;
                 }
 
-                CoreConsole.Print($"[LocalizationConfig] Configuração carregada: {LanguageName} ({LanguageCode})");
-                CoreConsole.Print($"[LocalizationConfig] Mapeamentos de fonte: {FontMappings.Count}");
-                CoreConsole.Print($"[LocalizationConfig] Ajustes de posição: {TextAdjustments.Count} TextMesh, {GameObjectAdjustments.Count} GameObject");
+                string key = line.Substring(0, separator).TrimEnd();
+                string value = line.Substring(separator + 1).TrimStart();
+                if (section == Section.Adjustments)
+                {
+                    if (!TryParseAdjustment(configPath, number, key, value, out var adjustment)) continue;
+                    if (adjustmentLines.TryGetValue(key, out int first))
+                    {
+                        TranslationDiagnostics.Warn(configPath, number, $"Ajuste repetido. Mantida a regra da linha {first}.");
+                        continue;
+                    }
+                    adjustmentLines.Add(key, number);
+                    if (adjustment.TargetsGameObject)
+                        GameObjectAdjustments.Add(adjustment);
+                    else
+                        TextAdjustments.Add(adjustment);
+                    continue;
+                }
 
-                return true;
+                if (section == Section.Fonts)
+                    FontMappings[key] = value;
+                else if (key.Equals("LANGUAGE_NAME", StringComparison.OrdinalIgnoreCase))
+                    LanguageName = value;
+                else if (key.Equals("LANGUAGE_CODE", StringComparison.OrdinalIgnoreCase))
+                    LanguageCode = value;
+                else
+                {
+                    TranslationDiagnostics.Warn(configPath, number, $"Campo desconhecido '{key}' ignorado.");
+                    continue;
+                }
+
+                var previousLines = section == Section.Fonts ? fontLines : metadataLines;
+                if (previousLines.TryGetValue(key, out int previous))
+                    TranslationDiagnostics.Warn(configPath, number, $"'{key}' substitui a definição da linha {previous}.");
+                previousLines[key] = number;
             }
-            catch (System.Exception ex)
+
+            if (TranslationDiagnostics.Errors == errors && metadataLines.Count == 0
+                && FontMappings.Count == 0 && adjustmentLines.Count == 0)
             {
-                CoreConsole.Error($"[LocalizationConfig] Falha ao carregar configuração: {ex.Message}");
+                TranslationDiagnostics.Error(configPath, 0, "Configuração vazia ou sem entradas válidas.");
                 return false;
             }
+
+            CoreConsole.Print($"[LocalizationConfig] Configuração carregada: {LanguageName} ({LanguageCode})");
+            CoreConsole.Print($"[LocalizationConfig] Mapeamentos de fonte: {FontMappings.Count}");
+            CoreConsole.Print($"[LocalizationConfig] Ajustes de posição: {TextAdjustments.Count} TextMesh, {GameObjectAdjustments.Count} GameObject");
+            return TranslationDiagnostics.Errors == errors;
         }
 
-        /// <summary>
-        /// Parse configuration line (KEY = VALUE format)
-        /// </summary>
-        private void ParseConfigLine(string line)
+        private static bool TryParseAdjustment(string path, int line, string conditions, string value,
+            out TextAdjustment adjustment)
         {
-            int equalsIndex = line.IndexOf('=');
-            if (equalsIndex <= 0)
-                return;
-
-            string key = line.Substring(0, equalsIndex).Trim();
-            string value = line.Substring(equalsIndex + 1).Trim();
-
-            switch (key.ToUpper())
+            adjustment = null;
+            string[] parts = value.Split(',');
+            if (parts.Length < 3 || parts.Length > AdjustmentFields.Length)
             {
-                case "LANGUAGE_NAME":
-                    LanguageName = value;
-                    break;
-
-                case "LANGUAGE_CODE":
-                    LanguageCode = value;
-                    break;
-            }
-        }
-
-        /// <summary>
-        /// Parse font mapping line (OriginalFont = LocalizedFont)
-        /// </summary>
-        private void ParseFontMapping(string line)
-        {
-            int equalsIndex = line.IndexOf('=');
-            if (equalsIndex <= 0)
-                return;
-
-            string originalFont = line.Substring(0, equalsIndex).Trim();
-            string localizedFont = line.Substring(equalsIndex + 1).Trim();
-
-            if (!string.IsNullOrEmpty(originalFont) && !string.IsNullOrEmpty(localizedFont))
-            {
-                FontMappings[originalFont] = localizedFont;
-            }
-        }
-
-        /// <summary>
-        /// Parse position adjustment line with support for position, font size, line spacing, and width scale
-        /// Format: Conditions = X,Y,Z[,FontSize,LineSpacing,WidthScale]
-        /// Examples:
-        ///   Contains(GUI/HUD) = 0,-0.05,0                    (position only)
-        ///   Contains(Speedometer) = 0,0,0,0.15               (position + font size)
-        ///   Contains(Menu) = 0,0,0,0.12,1.0                  (position + font size + line spacing)
-        ///   Contains(Narrow) = 0,0,0,,,1.2                   (position + skip font/spacing + width scale 1.2x)
-        ///   Contains(Wide) = 0,0,0,0.1,1.0,1.5               (all adjustments: make wider with 1.5x scale)
-        /// </summary>
-        private void ParseTextAdjustment(string line)
-        {
-            int equalsIndex = line.IndexOf('=');
-            if (equalsIndex <= 0)
-                return;
-
-            string conditionsString = line.Substring(0, equalsIndex).Trim();
-            string offsetString = line.Substring(equalsIndex + 1).Trim();
-
-            if (string.IsNullOrEmpty(conditionsString) || string.IsNullOrEmpty(offsetString))
-                return;
-
-            // Parse adjustment values (X,Y,Z[,FontSize,LineSpacing,WidthScale])
-            string[] parts = offsetString.Split(',');
-            if (parts.Length < 3)
-            {
-                CoreConsole.Warning($"[LocalizationConfig] Formato de ajuste inválido: '{offsetString}'. Esperado pelo menos X,Y,Z");
-                return;
+                TranslationDiagnostics.Error(path, line, "Esperado X,Y,Z[,FontSize,LineSpacing,WidthScale]. Use ponto decimal.");
+                return false;
             }
 
-            try
+            // Commas separate fields in every locale. Never accept them or dots as thousands separators.
+            var numbers = new float?[AdjustmentFields.Length];
+            for (int i = 0; i < parts.Length; i++)
             {
-                // Parse position offset (required)
-                float x = float.Parse(parts[0].Trim());
-                float y = float.Parse(parts[1].Trim());
-                float z = float.Parse(parts[2].Trim());
-                UnityEngine.Vector3 offset = new UnityEngine.Vector3(x, y, z);
-
-                // Parse optional font properties
-                float? fontSize = null;
-                float? lineSpacing = null;
-                float? widthScale = null;
-
-                if (parts.Length > 3 && !string.IsNullOrEmpty(parts[3].Trim()))
+                string token = parts[i].Trim();
+                if (token.Length == 0 && i >= 3) continue;
+                if (!float.TryParse(token, NumberStyles.Float, CultureInfo.InvariantCulture, out float number)
+                    || float.IsNaN(number) || float.IsInfinity(number))
                 {
-                    fontSize = float.Parse(parts[3].Trim());
+                    TranslationDiagnostics.Error(path, line, $"Valor inválido para {AdjustmentFields[i]} '{token}'. Use ponto decimal.");
+                    return false;
                 }
-
-                if (parts.Length > 4 && !string.IsNullOrEmpty(parts[4].Trim()))
-                {
-                    lineSpacing = float.Parse(parts[4].Trim());
-                }
-
-                if (parts.Length > 5 && !string.IsNullOrEmpty(parts[5].Trim()))
-                {
-                    widthScale = float.Parse(parts[5].Trim());
-                }
-
-                TextAdjustment adjustment = new TextAdjustment(conditionsString, offset, fontSize, lineSpacing, widthScale);
-                if (adjustment.TargetsGameObject)
-                    GameObjectAdjustments.Add(adjustment);
-                else
-                    TextAdjustments.Add(adjustment);
+                numbers[i] = number;
             }
-            catch (System.Exception ex)
+
+            var offset = new Vector3(numbers[0].Value, numbers[1].Value, numbers[2].Value);
+            adjustment = new TextAdjustment(conditions, offset, numbers[3], numbers[4], numbers[5]);
+            if (adjustment.Conditions.Count == 0)
             {
-                CoreConsole.Warning($"[LocalizationConfig] Falha ao interpretar ajuste de posição '{line}': {ex.Message}");
+                TranslationDiagnostics.Error(path, line, $"Condição de ajuste inválida em '{conditions}'. Regra inteira ignorada.");
+                return false;
             }
+            if (adjustment.TargetsGameObject && (numbers[3].HasValue || numbers[4].HasValue || numbers[5].HasValue))
+                TranslationDiagnostics.Warn(path, line, "GameObjectEquals aplica apenas os deslocamentos X,Y,Z.");
+            return true;
         }
 
         /// <summary>
         /// Apply position adjustment to TextMesh based on path matching
-        /// Uses HashSet-based caching to prevent duplicate adjustments
         /// </summary>
         /// <returns>True if adjustment was applied, false if no match or already adjusted</returns>
         public bool ApplyTextAdjustment(TextMesh textMesh, string path)
@@ -276,25 +233,28 @@ namespace MWC_Localization_Core
             if (textMesh == null || string.IsNullOrEmpty(path))
                 return false;
 
-            if (path.Contains("GUI/Indicators/Subtitles"))
-            {
-                // Special handling for subtitles to center-align and lower position
-                textMesh.alignment = TextAlignment.Center;
-                textMesh.anchor = TextAnchor.LowerCenter;
-                if (!path.Contains("/Shadow"))
-                    textMesh.transform.localPosition = new Vector3(textMesh.transform.localPosition.x, -1.0f, textMesh.transform.localPosition.z);
-            }
-
-            // Find matching adjustment and apply it
+            TextAdjustment match = null;
             foreach (TextAdjustment adjustment in TextAdjustments)
             {
-                if (adjustment.Matches(path))
-                {
-                    return adjustment.ApplyAdjustment(textMesh);
-                }
+                if (!adjustment.Matches(path)) continue;
+                match = adjustment;
+                break;
             }
 
-            return false; // No matching adjustment found
+            if (path.Contains("GUI/Indicators/Subtitles"))
+            {
+                textMesh.alignment = TextAlignment.Center;
+                textMesh.anchor = TextAnchor.LowerCenter;
+                // Do not reset the baseline over a configured Y offset on repeated passes.
+                if (!path.Contains("/Shadow") && (match == null || !match.IsApplied(textMesh)))
+                {
+                    var transform = textMesh.transform;
+                    var position = transform.localPosition;
+                    position.y = -1.0f;
+                    transform.localPosition = position;
+                }
+            }
+            return match != null && match.ApplyAdjustment(textMesh);
         }
 
         /// <summary>
@@ -312,6 +272,7 @@ namespace MWC_Localization_Core
                     if (cond.Type != ConditionType.GameObjectEquals || cond.Negate)
                         continue;
 
+                    if (!adj.Matches(cond.Value)) continue;
                     GameObject go = LocalizationUtils.FindGameObjectIncludingInactive(cond.Value);
                     if (go == null)
                     {

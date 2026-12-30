@@ -5,6 +5,18 @@ Add one "## <version>" heading per release, newest first, with one entry per lin
 publish.ps1 sends the section matching the version in MWC_Localization_Core.cs to NexusMods.
 -->
 
+## 1.7.2
+
+- Restauradas as 16 fontes originais do jogo, com acentos e cedilha nas seis que precisavam desses caracteres.
+- Corrigidas traduções de controles que podiam ser substituídas por trechos de frases de outros mods.
+- Corrigidas as quebras de linha nas chaves e a seleção de traduções para mensagens dinâmicas de aluguel, peças e máquinas de venda.
+- Corrigida a leitura de valores decimais de posição e tamanho das fontes em computadores com diferentes configurações regionais.
+- O F8 agora atualiza textos já traduzidos, restaura textos e fontes removidos do pacote e respeita os elementos excluídos.
+- O F8 valida os arquivos antes da troca e mantém o pacote ativo quando encontra erros. Os detalhes indicam o arquivo e a linha quando disponíveis.
+- Reduzidas as alocações nas consultas aos classificados e nas traduções repetidas.
+- Removidas as linhas repetidas nos arquivos de tradução e reorganizadas as regras de aluguel e de peças.
+- Quando uma chave ou um padrão se repete entre arquivos, o jogo prioriza `translate.txt`, seguido por `translate_msc.txt` e `translate_mod.txt`.
+
 ## 1.7.1
 
 - Adicionadas 16 traduções para o mod SirkkaLegacy 0.4.9, incluindo a carta da avó, o testamento, a conta de luz e os avisos de pagamento.

@@ -8,10 +8,27 @@ namespace MWC_Localization_Core
     /// </summary>
     public class TextMeshTranslator
     {
-        private TranslationDictionary translations;
-        private Dictionary<string, Font> customFonts;
-        private LocalizationConfig config;
-        private Dictionary<int, Texture> appliedRuntimeTextureCache = new Dictionary<int, Texture>();
+        private readonly TranslationDictionary translations;
+        private readonly Dictionary<string, Font> customFonts;
+        private readonly LocalizationConfig config;
+
+        // The game can rewrite labels between the early pass, PostLoad and F8.
+        // Only reuse a source while the label still holds our last output.
+        private struct AppliedText
+        {
+            public string Source, Output, Path;
+            public int Revision;
+        }
+
+        private struct AppliedFont
+        {
+            public Font Source, Output;
+            public MeshRenderer Renderer;
+            public Texture OriginalAtlas, AppliedAtlas;
+        }
+
+        private readonly Dictionary<TextMesh, AppliedText> appliedTexts = new Dictionary<TextMesh, AppliedText>();
+        private readonly Dictionary<TextMesh, AppliedFont> appliedFonts = new Dictionary<TextMesh, AppliedFont>();
         private Dictionary<string, Font> fontNameToFont;  // Reverse lookup: font.name -> Font
 
         private static readonly string[] ExcludedPath = new string[]
@@ -60,25 +77,25 @@ namespace MWC_Localization_Core
         internal bool ApplySceneText(TextMesh textMesh, string path, bool translate, bool reapplyFonts, out bool fontOnly)
         {
             fontOnly = false;
-            if (textMesh == null) return false;
+            if (textMesh == null || IsExcluded(path)) return false;
             string text = textMesh.text;
-            bool hasText = !string.IsNullOrEmpty(text);
-            if (translate && hasText && !IsExcluded(path)
-                && (ApplyTranslation(textMesh, path, text, false) || ApplyPatternTranslation(textMesh, path, text)))
+            if (translate && ApplyTranslation(textMesh, path, text, false, includePatterns: true))
                 return true;
 
             // Empty dynamic labels need their font before the first PlayMaker write.
-            if (!(reapplyFonts && hasText) && !LocalizationConfig.IsForcedFontPath(path))
+            if (!(reapplyFonts && (!string.IsNullOrEmpty(text) || appliedFonts.ContainsKey(textMesh)))
+                && !LocalizationConfig.IsForcedFontPath(path))
                 return false;
-            ApplyCustomFont(textMesh, path);
+            ApplyFontAndAdjustments(textMesh, path);
             fontOnly = true;
             return true;
         }
 
         private static bool IsExcluded(string path)
         {
+            if (string.IsNullOrEmpty(path)) return false;
             foreach (string excluded in ExcludedPath)
-                if (path.StartsWith(excluded)) return true;
+                if (path.StartsWith(excluded, System.StringComparison.Ordinal)) return true;
             return false;
         }
 
@@ -87,60 +104,53 @@ namespace MWC_Localization_Core
         /// </summary>
         public void ApplyCustomFont(TextMesh textMesh, string path)
         {
-            if (textMesh == null)
-                return;
+            if (textMesh != null && !IsExcluded(path))
+                ApplyFontAndAdjustments(textMesh, path);
+        }
 
-            Font originalFont = textMesh.font;
-            Font customFont = GetCustomFont(originalFont != null ? originalFont.name : "unknown");
-            if (customFont != null)
+        private void ApplyFontAndAdjustments(TextMesh textMesh, string path)
+        {
+            Font current = textMesh.font;
+            bool tracked = appliedFonts.TryGetValue(textMesh, out var previous);
+            bool owned = tracked && previous.Output == current;
+            Font source = owned ? previous.Source : current;
+            Font mapped = GetCustomFont(source != null ? source.name : "unknown");
+            if (mapped == null && !owned)
             {
-                if (originalFont != customFont) textMesh.font = customFont;
-                var renderer = textMesh.GetComponent<MeshRenderer>();
-                Material fontMaterial = customFont.material;
-                if (renderer != null && fontMaterial != null)
-                {
-                    Texture texture = fontMaterial.mainTexture;
-                    int id = renderer.GetInstanceID();
-                    if (texture != null && (!appliedRuntimeTextureCache.TryGetValue(id, out var cached) || cached != texture))
-                    {
-                        // Reading renderer.material can clone it. Only request a
-                        // private material when this renderer needs a different atlas.
-                        Material shared = renderer.sharedMaterial;
-                        if (shared != null)
-                        {
-                            if (shared.mainTexture == texture)
-                                appliedRuntimeTextureCache[id] = texture;
-                            else
-                            {
-                                Material instance = renderer.material;
-                                if (instance != null)
-                                {
-                                    instance.mainTexture = texture;
-                                    appliedRuntimeTextureCache[id] = texture;
-                                }
-                            }
-                        }
-                    }
-                }
+                if (tracked) appliedFonts.Remove(textMesh);
+            }
+            else
+            {
+                // Retain the original mapping key even when multiple game fonts use one asset.
+                Font target = mapped != null ? mapped : source;
+                if (current != target) textMesh.font = target;
+                var next = new AppliedFont { Source = source, Output = target, Renderer = textMesh.GetComponent<MeshRenderer>() };
+                ApplyAtlas(ref next, mapped, owned ? previous : default);
+                if (source != target || next.AppliedAtlas != next.OriginalAtlas)
+                    appliedFonts[textMesh] = next;
+                else if (tracked)
+                    appliedFonts.Remove(textMesh);
             }
 
             config.ApplyTextAdjustment(textMesh, path);
         }
 
-        /// <summary>
-        /// Handle pattern-based text translations.
-        /// </summary>
-        bool ApplyPatternTranslation(TextMesh textMesh, string path, string text)
+        private static void ApplyAtlas(ref AppliedFont next, Font mapped, AppliedFont previous)
         {
-            string patternResult = translations.TryMatchPattern(text, path);
-            if (patternResult != null)
-            {
-                ApplyCustomFont(textMesh, path);
-                textMesh.text = patternResult;
-                return true;
-            }
+            if (next.Renderer == null) return;
+            Material shared = next.Renderer.sharedMaterial;
+            if (shared == null) return;
 
-            return false;
+            Texture active = shared.mainTexture;
+            bool owned = previous.Renderer == next.Renderer && previous.AppliedAtlas == active;
+            next.OriginalAtlas = owned ? previous.OriginalAtlas : active;
+            Material material = mapped != null ? mapped.material : null;
+            Texture atlas = material != null ? material.mainTexture : null;
+            next.AppliedAtlas = atlas != null ? atlas : next.OriginalAtlas;
+            // Reading renderer.material can clone it. Only request it for a changed atlas.
+            if (next.AppliedAtlas == active) return;
+            Material instance = next.Renderer.material;
+            if (instance != null) instance.mainTexture = next.AppliedAtlas;
         }
 
         /// <summary>
@@ -149,43 +159,55 @@ namespace MWC_Localization_Core
         /// <param name="forceUpdate">Apply the translation even when the current text already equals the localized value.</param>
         public bool ApplyTranslation(TextMesh textMesh, string path, bool forceUpdate = false)
         {
-            if (textMesh == null) return false;
-            string text = textMesh.text;
-            return !string.IsNullOrEmpty(text) && ApplyTranslation(textMesh, path, text, forceUpdate);
+            if (textMesh == null || IsExcluded(path)) return false;
+            return ApplyTranslation(textMesh, path, textMesh.text, forceUpdate, includePatterns: false);
         }
 
-        private bool ApplyTranslation(TextMesh textMesh, string path, string currentText, bool forceUpdate)
+        private bool ApplyTranslation(TextMesh textMesh, string path, string currentText, bool forceUpdate, bool includePatterns)
         {
-            // Direct lookup (with LRU + already-normalized fast path inside the dict)
-            if (!translations.TryGetExact(currentText, path, out string translation))
+            string source = currentText;
+            if (appliedTexts.TryGetValue(textMesh, out var previous))
             {
-                if (currentText.IndexOf('\n') >= 0)
+                if (currentText == previous.Output)
                 {
-                    string lineTranslation = TranslateTextByLines(currentText, path);
-                    if (lineTranslation != currentText)
+                    source = previous.Source;
+                    if (!forceUpdate && previous.Revision == translations.Revision && previous.Path == path)
                     {
-                        ApplyCustomFont(textMesh, path);
-                        textMesh.text = lineTranslation;
+                        ApplyFontAndAdjustments(textMesh, path);
                         return true;
                     }
                 }
-
-                return false;
+                else
+                    appliedTexts.Remove(textMesh);
             }
+            if (string.IsNullOrEmpty(source)) return false;
 
-            // Already-localized text still needs its font + adjustments applied so
-            // one-shot monitors can stop cleanly.
-            if (!forceUpdate && currentText == translation)
+            if (!translations.TryGetExact(source, path, out string translation))
             {
-                ApplyCustomFont(textMesh, path);
-                return true;
+                // Match the full message before a line such as "201 MK" can
+                // consume just part of a multi-line prompt.
+                if (includePatterns) translation = translations.TryMatchPattern(source, path);
+                if (translation == null && source.IndexOf('\n') >= 0)
+                {
+                    string byLine = TranslateTextByLines(source, path);
+                    if (byLine != source) translation = byLine;
+                }
+                if (translation == null)
+                {
+                    if (currentText == source) return false;
+                    translation = source; // A mapping disappeared during F8.
+                }
             }
 
-            // Apply custom font first
-            ApplyCustomFont(textMesh, path);
-            // Apply translation
-            textMesh.text = translation;
-
+            ApplyFontAndAdjustments(textMesh, path);
+            if (forceUpdate || currentText != translation) textMesh.text = translation;
+            if (source != translation)
+                appliedTexts[textMesh] = new AppliedText
+                {
+                    Source = source, Output = translation, Path = path, Revision = translations.Revision
+                };
+            else if (source != currentText)
+                appliedTexts.Remove(textMesh);
             return true;
         }
 
@@ -249,7 +271,7 @@ namespace MWC_Localization_Core
         Font GetCustomFont(string originalFontName)
         {
             // First try direct match by mapping key
-            if (customFonts.TryGetValue(originalFontName, out Font font))
+            if (customFonts != null && customFonts.TryGetValue(originalFontName, out Font font))
                 return font;
 
             // Reverse lookup: font already has a custom font name (e.g. after reload)
@@ -264,13 +286,10 @@ namespace MWC_Localization_Core
         /// </summary>
         public bool ApplyFontOnly(TextMesh textMesh, string path)
         {
-            if (textMesh == null)
-                return false;
-            
-            string beforeFontName = textMesh.font != null ? textMesh.font.name : string.Empty;
-            ApplyCustomFont(textMesh, path);
-            string afterFontName = textMesh.font != null ? textMesh.font.name : string.Empty;
-            return beforeFontName != afterFontName;
+            if (textMesh == null || IsExcluded(path)) return false;
+            Font before = textMesh.font;
+            ApplyFontAndAdjustments(textMesh, path);
+            return before != textMesh.font;
         }
         
         /// <summary>
@@ -290,11 +309,34 @@ namespace MWC_Localization_Core
         }
 
         /// <summary>
-        /// Clear per-instance font cache when scene changes or on reload.
+        /// Retain sources on F8 so the new dictionary can retranslate existing labels.
+        /// </summary>
+        internal void PrepareForReload()
+        {
+            PruneDestroyed(appliedTexts);
+            PruneDestroyed(appliedFonts);
+        }
+
+        private static void PruneDestroyed<T>(Dictionary<TextMesh, T> cache)
+        {
+            List<TextMesh> stale = null;
+            foreach (TextMesh mesh in cache.Keys)
+            {
+                if (mesh != null) continue;
+                if (stale == null) stale = new List<TextMesh>();
+                stale.Add(mesh);
+            }
+            if (stale != null)
+                foreach (TextMesh mesh in stale) cache.Remove(mesh);
+        }
+
+        /// <summary>
+        /// Discard source text and font ownership on scene changes.
         /// </summary>
         public void ClearRuntimeCaches()
         {
-            appliedRuntimeTextureCache.Clear();
+            appliedTexts.Clear();
+            appliedFonts.Clear();
         }
     }
 }

@@ -34,7 +34,6 @@ namespace MWC_Localization_Core
         public bool IsComplete { get { return processedPaths.Count >= targetPaths.Count; } }
 
         private TranslationDictionary sharedTranslations;
-        private string teletextFilePath;
 
         // Flat per-entry translations from translate_teletext.txt. Stable reference so the
         // injected actions don't need re-wiring when F8 reload refills it in place.
@@ -51,9 +50,16 @@ namespace MWC_Localization_Core
         public void Initialize(TranslationContext ctx)
         {
             sharedTranslations = ctx.Translations;
-            teletextFilePath = Path.Combine(ctx.AssetsFolder, "translate_teletext.txt");
+            if (ctx.PreparedTeletext != null)
+            {
+                teletextTranslations.Clear();
+                foreach (var entry in ctx.PreparedTeletext)
+                    teletextTranslations[entry.Key] = entry.Value;
+                return;
+            }
+            string teletextFilePath = Path.Combine(ctx.AssetsFolder, "translate_teletext.txt");
             var lines = TranslationFileParser.ReadLines(teletextFilePath);
-            LoadTeletextLines(lines);
+            LoadTeletextLines(lines, teletextFilePath);
             // Teletext file also carries placeholder FSM patterns shared across the dictionary.
             sharedTranslations.LoadPatterns(teletextFilePath, lines);
         }
@@ -80,14 +86,14 @@ namespace MWC_Localization_Core
 
         public void LoadTeletextTranslations(string filePath)
         {
-            LoadTeletextLines(TranslationFileParser.ReadLines(filePath));
+            LoadTeletextLines(TranslationFileParser.ReadLines(filePath), filePath);
         }
 
-        private void LoadTeletextLines(string[] lines)
+        private void LoadTeletextLines(string[] lines, string filePath)
         {
             TranslationFileParser.ParseCategoryLines(
                 lines,
-                out Dictionary<string, Dictionary<string, string>> loadedCategoryTranslations);
+                out Dictionary<string, Dictionary<string, string>> loadedCategoryTranslations, filePath);
 
             // Flatten category sections into a single per-entry dict. Categories survive in the
             // file format for backward compatibility but no longer affect runtime lookup -

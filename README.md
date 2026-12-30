@@ -1,204 +1,152 @@
-# MWC Localization Core
+# MWC Localization Core BR
 
-A MSCLoader plugin system for My Winter Car that enables automatic localization without code modifications.
+This MSCLoader mod translates My Winter Car, including menus, HUD text, PlayMaker strings, TV pages and supported community mods. The repository includes a Brazilian Portuguese language pack and the C# source for the plugin.
 
-See at [NexusMods](https://www.nexusmods.com/mywintercar/mods/197)
+[Download the Brazilian Portuguese pack on NexusMods](https://www.nexusmods.com/mywintercar/mods/213) · [Original project on NexusMods](https://www.nexusmods.com/mywintercar/mods/197) · [My Summer Car branch](https://github.com/LucasMonFC/MWC_Localization_Core_BR/tree/MSC_Localization_Core_BR)
 
-> [!NOTE]
-> If you are looking for a My Summer Car version of this plugin, please refer to [here](https://github.com/LucasMonFC/MWC_Localization_Core_BR/tree/MSC_Localization_Core_BR)
+## Install the pack
 
-## Quick Start
+1. Install MSCLoader for My Winter Car and close the game.
+2. Extract the release ZIP into the `Mods` folder used by MSCLoader. Keep the DLL directly in `Mods` and the pack under `Assets/MWC_Localization_Core_BR`.
+3. Launch the game and check the main menu. Use the mod settings to change the reload key, toggle expanded subtitles or enable detailed logging.
 
-### For Language Pack Creators
+### File structure
 
-1. **Copy template files** from `dist/`
-2. **Edit `l10n_assets/config.txt`** with your language settings
-3. **Update translation files**:
-   - `translate.txt` - Main UI text
-   - `translate_msc.txt (optional)` - previous My Summer Car text
-   - `translate_magazine.txt` - Classified Magazine keywords and price/phone format label
-   - `translate_teletext.txt` - TV/Teletext content
-   - `translate_mod.txt (optional)` - Mod content
-   - `expanded_subtitles.txt (optional)` - Timed expanded audio subtitles
-4. **(Optional)** Create custom fonts in `fonts.unity3d`
-5. **(Optional)** Place ZIP texture packs in `texture/`
-6. **Test in-game with F8 reload!**
-
-### For Developers
-
-Open `MWC_Localization_Core.sln` in Rider or Visual Studio and build in Release, or run `dotnet build MWC_Localization_Core.csproj -c Release`. See [Building the Plugin](#building-the-plugin) for requirements and install paths.
-
-## Features
-
-**Automatic Translation** - Scans TextMesh components and replaces text  
-**Teletext/TV Translation** - TV news, weather, recipes get translated  
-**Magazine Translations** - Special handling for Yellow Pages magazine  
-**Configurable Fonts** - Map game fonts to localized custom fonts  
-**Position Adjustments** - Fine-tune text placement per language  
-**Live Reload** - Press F8 to test changes without restarting  
-**Non-Latin Support** - Korean, Japanese, Chinese, Cyrillic, etc.  
-**My Summer Car Compatibility** - Use previous MSC translation as basis
-
-## File Structure
-
+```text
+Mods/
+├── MWC_Localization_Core.dll
+└── Assets/
+    └── MWC_Localization_Core_BR/
+        ├── config.txt                 Language, fonts and layout
+        ├── translate.txt              Main game translations
+        ├── translate_msc.txt          Optional base from My Summer Car
+        ├── translate_mod.txt          Optional community mod text
+        ├── translate_magazine.txt     Optional Yellow Pages keywords
+        ├── translate_teletext.txt     Optional TV news and chat
+        ├── expanded_subtitles.txt     Optional timed subtitles
+        ├── fonts.unity3d              Required for custom font mappings
+        └── texture/                   Optional ZIP files with replacement PNGs
 ```
-BepInEx/plugins/dist/
-├── l10n_assets/
-│   ├── config.txt                  # Language configuration
-│   ├── translate.txt               # Main UI translations
-│   ├── translate_magazine.txt      # Yellow Pages keywords and price/phone format label
-│   ├── translate_teletext.txt      # TV/Teletext content translations
-│   ├── translate_msc.txt           # Optional: My Summer Car compatibility
-│   ├── translate_mod.txt           # Optional: Mod content translations
-│   ├── expanded_subtitles.txt      # Optional: Timed expanded audio subtitles
-│   └── fonts.unity3d               # Optional: Custom font asset bundle
-└── MWC_Localization_Core.dll       # Core plugin module
-```
+
+The source distribution includes textures. The Brazilian Portuguese release ZIP excludes `texture/`.
+
+## Create a language pack
+
+1. Copy [the example pack](dist/Assets/MWC_Localization_Core_BR/) to a working folder. A minimal pack needs `config.txt` with language settings and `translate.txt` with at least one entry.
+2. Edit UTF-8 files in that folder. Preserve the source text on the left of each `=`. Remove unused optional files before the first load. Omit font mappings if you use the original fonts.
+3. Copy the pack into the installed assets folder shown above. The folder name stays `MWC_Localization_Core_BR` even if you change the language.
+4. [Check the pack in the game](#live-reload-and-logging). Test in the main menu and in GAME. For further edits, save the installed files and press **F8**. Changes made only to the repository's `dist/` folder are invisible to a running game.
 
 ## Configuration (config.txt)
 
-### Basic Settings
+### Language and fonts
+
+Place language settings before any optional sections. Under `[FONTS]`, put the original font name on the left and the asset name in `fonts.unity3d` on the right.
 
 ```ini
-# Your language information
-LANGUAGE_NAME = Korean
-LANGUAGE_CODE = ko-KR
-```
+LANGUAGE_NAME = Português
+LANGUAGE_CODE = pt-BR
 
-| Setting | Purpose | Example |
-|---------|---------|---------|
-| `LANGUAGE_NAME` | Display name | `Korean`, `Español`, `日本語` |
-| `LANGUAGE_CODE` | ISO language code | `ko-KR`, `es-ES`, `ja-JP` |
-
-### Font Mappings
-
-If you are using custom fonts, you must map original game fonts to them via `config.txt`:
-
-```ini
 [FONTS]
-OriginalGameFont = YourCustomFont
-FugazOne-Regular = MyFont-Bold
-Heebo-Black = MyFont-Regular
+FugazOne-Regular = FugazOne-Regular
+Dosis-SemiBold = Dosis-SemiBold
+Dosis-SemiBold LowCase = Dosis-SemiBold LowCase
+BLUEHIGD = BLUEHIGD
 ```
 
-Font assets must exist in `fonts.unity3d` with matching names (right side values).
+The Brazilian Portuguese bundle keeps the game's original casing. Item names and interaction prompts use the uppercase `FugazOne-Regular`. Subtitles use the mixed-case `Dosis-SemiBold LowCase`. Keep the two Dosis mappings separate. When updating the bundle, install the matching `config.txt` and restart the game.
 
-### Texture Replacements
+A repeated language field or font key uses the last definition and produces a warning. The loader checks the asset names inside Unity. A missing mapped font prevents F8 from replacing a working pack.
 
-Place optional ZIP texture packs under `Mods/Assets/MWC_Localization_Core_BR/texture/`. Each PNG inside a ZIP replaces a loaded Unity texture when its file name matches the original texture name:
+### Texture replacements
 
-```text
-Mods/Assets/MWC_Localization_Core_BR/texture/portuguese_textures.zip
+Place ZIP files directly under `Mods/Assets/MWC_Localization_Core_BR/texture/`. For each replacement, give the PNG its original Unity texture name, for example `drivers_lincence.png` for the main menu. The loader matches material slots such as `_MainTex`, `_EmissionMap`, `_BumpMap` and `_SpecGlossMap`. It also reapplies textures on supported PlayMaker screens as their contents change.
+
+**Ativar substituição de texturas** controls texture replacement. Enable **Carregar texturas de mods** to include textures from other mods. Press F8 or reload the scene to apply the settings.
+
+## Translation files
+
+### Exact translations
+
+When several files define the same global key, the loader uses `translate.txt` first, then `translate_msc.txt`, then `translate_mod.txt`. A mod can add new translations while preserving the game's wording. Removing a key from the main file and pressing F8 reveals the next available translation. An empty translation still counts as a definition.
+
+```ini
+# One entry per line
+NEW GAME = NOVO JOGO
+MONDAY = SEGUNDA
+MAKSU\nTÄYNNÄ = PAGAMENTO\nCOMPLETO
+A\=B = A\=B
 ```
 
-The loader scans material texture slots such as `_MainTex`, `_EmissionMap`, `_BumpMap`, `_MetallicGlossMap`, `_OcclusionMap`, and `_SpecGlossMap`. It also re-applies matching PNGs when known PlayMaker-driven screens swap their textures after load, such as order/payment sheets. File names must match the original texture name. The menu-only `drivers_lincence.png` replacement is applied during MainMenu load instead of GAME load. You can disable texture replacement in the mod settings; the change takes effect after F8 or on the next scene.
+- Start a comment line with `#` or `//`. The first unescaped `=` separates key and value. Use `\=` for a literal equals sign and `\n` for a line break on either side.
+- Exact lookup uppercases the key and removes spaces, tabs and line breaks. `New Game` and `NEWGAME` refer to the same entry. Within a file the last definition wins. Conflicting values produce a warning.
+- In a plain entry, the loader removes a single space after `=`. It preserves two or more leading spaces and any trailing spaces. An empty value can intentionally hide a label and produces a warning.
 
-## Translation Files
+### Dynamic text and placeholders
 
-### translate.txt - Main UI Translations
+Use a pattern if part of the source changes. Keep the original punctuation, spaces and line breaks between parameters.
 
-Main translation file that covers My Winter Car lines.
-
-```
-# Comments use #
-# Keys are auto-normalized: UPPERCASE, no spaces
-
-BEER = 맥주
-BUCKET = 양동이
-MONDAY = 월요일
-WITHDRAWAL = 출금
-
-# Multiline support (Use \n)
-Welcome to My Winter Car = 마이 윈터 카에\n오신 것을 환영합니다
+```ini
+Buy {0} ({1} mk) = COMPRAR {0} ({1} MK)
+Factory: {0} / verified parts = Fábrica: {0} / peças verificadas
+Factory: {0} = Fábrica: {0}
+Empty {0} = VAZIO
 ```
 
-### translate_magazine.txt - Classified Magazine Format
+The source must start numbering at `{0}` and continue in order through at most `{19}`. Separate parameters with literal text. The translation may reorder, repeat or omit them. It can only reference indices present in the source. A capture can itself resolve to an exact translation. For example, `Buy Milk (20 mk)` produces `COMPRAR LEITE (20 MK)` if the pack includes `MILK = LEITE`.
 
-This file keeps legacy Yellow Pages keyword translations plus the phone-label syntax for the price line format. The entries are loaded into the shared translation dictionary; generalized ArrayList/HashTable/FSM paths apply them at runtime.
+Identical source patterns in the three global files follow the same priority as exact translations. Distinct mod patterns are tried before the main file's patterns, followed by MSC. This lets a mod handle both values of `Rear Axle {0} - {1}` before the game tries `Rear Axle {0}`. Within a file, more fixed characters win. A tie favors the later line. In the example above, both `Factory` rules can match `Factory: A / verified parts`. The more specific rule translates the full phrase. Avoid patterns that consist solely of `{0}` because they match every input.
 
+The plugin can also use the fixed pieces around a single `{0}` in a targeted PlayMaker `BuildString` action. Those pieces stay separate from ordinary translations, so `package - {0} left` can end in `RESTANTE` while the standalone control `LEFT` remains `ESQUERDA`.
+
+### Yellow Pages and classifieds
+
+`translate_magazine.txt` applies only to object paths starting with `CARPARTS/PARTSYSTEM/PostSystem/` or `Sheets/YellowPagesMagazine/`. Matching lookups try the magazine entries first, then the global dictionary.
+
+```ini
+PHONE = FONE
+Studded tires on 13" rims = Pneus cravados 13"
 ```
-# Magazine abbreviations (comma-separated)
-headlgh.l = 좌.전조등
-headgskt. = 헤.가스켓
-supp.arm = 서스.암
 
-# Phone label for price lines
-# Used in lines like "h.149,- puh.123456" -> "149 MK, ${PHONE} - (08)123456"
-PHONE = 전화
-```
+The plugin derives two price-line fragments from `PHONE`. It drops `h.` and replaces `,- puh.` with ` MK, FONE -` in this example. These abbreviations are restricted to the same paths.
 
-The loader derives the FSM `BuildString` pieces from this entry:
-- `h.` becomes empty
-- `,- puh.` becomes ` MK, ${PHONE} - `
+### TV and teletext
 
-### translate_teletext.txt - TV/Teletext Content
+Use `translate_teletext.txt` for news, TV chat and other pages. Put entries under a named section such as `[day]` or `[kotimaa]`. For a multiline entry, put `=` on its own line between the original and translated blocks and leave a blank line before the next entry.
 
-Category-based translations for TV teletext (news, weather, recipes, etc.) & TV chat pages.
-This separate file was introduced to workaround the game constantly trying to overwrite translations from plugin.
-
-**ORDER & [CATEGORY] MATTERS!**
-At least in this file. It's recommended NOT to modify these.
-
-```
-# Category sections match teletext pages
+```ini
 [day]
-MONDAY = 월요일
-TUESDAY = 화요일
+MAANANTAI = SEGUNDA
+TIISTAI = TERÇA
 
 [kotimaa]
-# Domestic news headlines (in order they appear)
-MAKELIN CEO FIRED = 마켈린 CEO 해고
-TAXI REFORM PLANNED = 택시 개혁안
-
-[urheilu]
-# Sports news
-FOOTBALL RESULTS = 축구 결과
-
-# Multi-line format:
 Long news
 Headline here
 =
-긴 뉴스
-헤드라인
+Manchete
+em duas linhas
 ```
 
-**Categories:**
-- `day` - Day names
-- `kotimaa` - Domestic news
-- `ulkomaat` - Foreign news  
-- `talous` - Economy news
-- `urheilu` - Sports news
-- `ruoka` - Recipes
-- `ajatus` - Quotes
-- `kulttuuri` - Culture
+Sections organize the file. The plugin combines them into one lookup table, so use distinct keys across sections. It trims each source line and preserves internal line breaks. TV arrays check this table first and then try the global exact dictionary. Single-line patterns from this file join the global pattern list last.
 
-Please note that few TV lines might not 'look translated' due to the reason mentioned above.
+### Expanded audio subtitles
 
-### translate_msc.txt - My Summer Car Compatibility (Optional)
-
-You can reuse translation files from My Summer Car as a base. Many UI texts are shared between games.
-
-Contents from `translate.txt` (MWC-specific) will override `translate_msc.txt` entries.
-
-### expanded_subtitles.txt - Expanded Audio Subtitles (Optional)
-
-This file stores transcript segments synchronized to a game's audio clip. Each record
-uses the audio clip name and a timestamp in seconds. The duration can be `0` to keep
-the segment visible until the next timestamp, or until the audio clip ends for the
-last segment.
+Enable **Ativar legendas expandidas** to load `expanded_subtitles.txt`. Each caption uses one line with five fields. `CLIP` matches `AudioClip.name` and `OBJECT` matches the GameObject name of an `AudioSource`. The text after the fourth `|` is the caption.
 
 ```text
-# TYPE|name|timestamp|duration|localized text
-CLIP|example_audio_clip|0|2.5|First translated segment
-CLIP|example_audio_clip|2.5|0|Second translated segment
+# TYPE|name|start in seconds|duration in seconds|localized text
+CLIP|example_audio_clip|0|2.5|Primeira legenda
+CLIP|example_audio_clip|2.5|0|Segunda legenda
+
+OVERHEAD|OBJECT|example_speaker
+OBJECT|example_speaker|0|2|Olá!
 ```
 
-`CLIP` matches `AudioClip.name`; `OBJECT` matches the `AudioSource` GameObject name.
-Text after the fourth `|` is kept as the subtitle text.
+Use finite, nonnegative times with a decimal point. A duration of `0` keeps the caption visible until the next segment or the end of the clip. `OVERHEAD` selects a clip or object for captions above the source. It needs matching caption records.
 
-## Text Adjustments (Optional)
+## Text adjustments (optional)
 
-Fine-tune text placement, size, spacing, and width for better appearance without code changes.
+Add `[POSITION_ADJUSTMENTS]` to `config.txt` to change text placement, size, spacing and width. Use a decimal point regardless of your computer’s regional settings. Commas separate the fields. All numbers must be finite.
 
 ### Configuration
 
@@ -207,7 +155,7 @@ Fine-tune text placement, size, spacing, and width for better appearance without
 Conditions = X,Y,Z[,FontSize,LineSpacing,WidthScale]
 ```
 
-### Condition Syntax
+### Condition syntax
 
 | Condition | Matches When |
 |-----------|--------------|
@@ -215,34 +163,31 @@ Conditions = X,Y,Z[,FontSize,LineSpacing,WidthScale]
 | `EndsWith(path)` | Path ends with text |
 | `StartsWith(path)` | Path starts with text |
 | `Equals(path)` | Path exactly matches |
-| `!Contains(path)` | Path does NOT contain (negation) |
+| `!Contains(path)` | Path excludes this text |
+| `GameObjectEquals(path)` | Move the GameObject with this exact path. Only X, Y and Z apply. |
 
-**Tip:** Use the BepInEx console (F12) to see GameObject paths when text appears. This helps you write conditions.
+Use a Unity object inspector to find the full, case-sensitive path. Combine conditions with `&` to require all of them. Place the most specific TextMesh rule first. The first matching rule wins. An invalid condition rejects the entire rule to avoid moving unrelated objects. Use at most one `GameObjectEquals` per rule and keep it positive.
 
 ### Examples
 
 ```ini
-# Position adjustment only: Shift HUD labels down (Y = -0.05)
+# Shift HUD labels down by 0.05
 Contains(GUI/HUD/) & EndsWith(/HUDLabel) = 0,-0.05,0
 
-# Make text wider: Scale width to 1.2x (last parameter)
+# Increase the width by 20%
 Contains(Systems/Narrow/Text) = 0,0,0,,,1.2
 
-# Full adjustment: position + size + line spacing + width
+# Set position, size, line spacing and width
 Contains(GUI/Menu/Title) = 0,0.1,0,0.12,1.0,1.3
 
-# Skip parameters with commas: position + width scale (skip font size and line spacing)
-Contains(PERAPORTTI/ATMs/) & EndsWith(/Text) = 0,0.25,0,,,0.9
+# Adjust position and width while leaving row labels alone
+Contains(PERAPORTTI/ActiveFunctions/ATMs/) & !Contains(/Row) & EndsWith(/Text) = 0,0.25,0,,,0.9
 
-# Combine multiple conditions with negation
-Contains(PERAPORTTI/ATMs/) & !Contains(/Row) & EndsWith(/Text) = 0,0.25,0
+# Move the whole list once
+GameObjectEquals(Sheets/Magazine/List) = 0,-0.002,0
 ```
 
-### Parameter Format
-
-```
-X,Y,Z[,FontSize,LineSpacing,WidthScale]
-```
+### Parameter format
 
 | Parameter | Type | Purpose | Example Values |
 |-----------|------|---------|----------------|
@@ -253,66 +198,70 @@ X,Y,Z[,FontSize,LineSpacing,WidthScale]
 | **LineSpacing** | Optional | Line spacing multiplier | `1.0`, `1.2`, `0.8` |
 | **WidthScale** | Optional | Character width scale (transform.localScale.x) | `1.0`, `1.2` (wider), `0.8` (narrower) |
 
-**Tips:**
-- Leave optional parameters empty to skip: `0,0,0,,1.2` (skip FontSize, set LineSpacing)
-- Use `WidthScale > 1.0` to make text wider (good for narrow fonts)
-- Use `WidthScale < 1.0` to make text narrower (good for condensed layouts)
-- Combine with FontSize to control both height and width independently
+Leave optional parameters empty to retain their current values. For example, `0,0,0,,1.2` skips FontSize and sets LineSpacing.
 
 ### Testing position adjustments
 
 The mod records each adjusted object's original position. For text it also saves the original font size, line spacing and scale. Press **F8** after editing a rule to restore those values and apply the new offsets once. If a sheet moves after you open it, include its object path and the steps to reproduce the movement in your issue.
 
-## Creating Custom Fonts (Optional)
+## Creating custom fonts
 
-For languages requiring special font support (better readability, special characters, etc.):
+Import TrueType or OpenType fonts into Unity 5.0.0f4 and build an AssetBundle for the game's platform, typically Windows Standalone. Name the bundle `fonts.unity3d` and place it next to `config.txt`. Match each asset name to the right-hand value in `[FONTS]`. Restart the game after rebuilding the bundle because the loader keeps it in memory across F8 reloads.
 
-1. **Prepare fonts** - TrueType (.ttf) or OpenType (.otf)
-2. **Create Unity assets** - Use Unity 5.0.0f4 (same version as My Winter Car)
-3. **Build AssetBundle** - Name it `fonts.unity3d`
-4. **Match names** - Font asset names must match `config.txt` [FONTS] section values
-5. **Place in l10n_assets** - Put `fonts.unity3d` alongside other translation files
+## Testing and development
 
-**Unity Setup Notes:**
-- Unity 5.0.0f4 has broken licensing - install 5.6.7f1 first to activate, then run 5.0.0f4
-- AssetBundle build target must match game (typically Windows Standalone)
+### Live reload and logging
 
-## Testing & Development
+Press **F8** after saving the installed configuration and translation files. You can change the key under **Recarregar traduções** in MSCLoader.
 
-### Live Reload (F8 Key)
+- At startup the plugin applies the usable parts of the pack. Enable warnings and errors to see validation details in the console. You can fix the files and retry with F8.
+- During F8, the plugin reads and validates the candidate pack and font mappings before replacing the active translations. A read or validation error cancels the update. A warning allows it to proceed.
+- If a previously loaded optional translation file disappears, the loader treats that as a failed edit. Restore the file and press F8 again. To remove a file intentionally, start a new session with that file omitted.
+- The plugin reuses the original text of a label while it still displays the last translation. Editing `NEW GAME` can update an already translated menu label. Removing the translation restores the original if no other rule applies. If the game writes new text, the new text becomes the source.
+- A successful reload updates the scene in batches. Wait for the progress bar to finish. For text generated on demand, trigger the action again or reopen the screen.
 
-Press **F8** in-game to reload all configuration and translation files instantly:
-- Edit `config.txt`, translation files, etc.
-- No game restart needed
-- Perfect for iterative translation work
+Open the mod's settings in MSCLoader and enable the options you need. Look for `[MWC_LC]` in its console.
 
-### Debug Workflow
+| Option | What it shows |
+|---|---|
+| **Mostrar avisos / erros no console** | Details of conflicts, malformed entries and missing assets, including file and line where available |
+| **Mostrar mensagens de depuração no console** | Load counts, translation passes and integration status |
 
-1. Enable BepInEx console: Edit `BepInEx/config/BepInEx.cfg`
-   - Set `Enabled = true` under `[Logging.Console]`
-2. Launch game and press **F12** to open console
-3. Check for configuration errors and translation status
-4. Watch for GameObject paths when text appears (helps with position adjustments)
-5. Edit files and press **F8** to test changes
-6. Repeat until perfect
+The first time the main menu opens, the console shows the language, font mappings and position adjustment counts. Enable debug logging to see translation counts, the reload key and F8 reload status. If a reload fails, the progress bar shows the first error even when console logging is disabled.
 
-### Common Issues
+Check the console for file names and line numbers. After fixing any errors, press **F8** again. Check fonts, textures and text placement on the screens that use them.
 
-**Text not translating?**
-- Enable console messages via MSCLoader Mod settings
-- Check console (F12) for errors
-- Make sure key matches
-- For teletext, check if you're using the right category section
+### Integrating a community mod
 
-**Wrong font?**
-- Verify font names in `config.txt` [FONTS] section
-- Check if `fonts.unity3d` exists and loads successfully
-- Console will show "Loaded [font] for [original]" messages
+Start with a distinctive label in `translate_mod.txt`. A normal scene TextMesh may only need a file entry.
 
-**Text position off?**
-- Use `Developer Toolkit` or something else to find GameObject path
-- Add position adjustment in `config.txt`
-- Test with F8 reload
+```ini
+OPEN / CLOSE TRAILER = ABRIR / FECHAR REBOQUE
+```
+
+Test the label when the screen opens, when its state changes and again after F8. If a mod rewrites it every frame or uses a custom renderer, identify the code or PlayMaker action that produces the displayed text.
+
+- For a PlayMaker action, register its object path, FSM, state, action index and source text in [FsmTextHook.BuiltInTargets.cs](FsmTextHook.BuiltInTargets.cs). Use one `AddTargetRule` per source and include each translation in the pack.
+- For a C# method, follow `TryInstallSirkkaHook` in [ModTextTranslator.cs](ModTextTranslator.cs). Resolve the optional type and method signature, install the Harmony patch once, and track resolution in `InitialPass` and `IsComplete`. Keep the original output when the translation is missing.
+
+For example, SirkkaLegacy selects a language in `L(pl, en, fi)`. Its postfix looks up the English argument (`__1`) with a mod-specific prefix. The language method has no GameObject path.
+
+```csharp
+private static void AfterSirkkaLanguage(string __1, ref string __result)
+{
+    if (activeTranslations != null && !string.IsNullOrEmpty(__1)
+        && activeTranslations.TryGetExact("SirkkaLegacy:" + __1, null, out string translated))
+        __result = translated;
+}
+```
+
+Add the matching key to `translate_mod.txt`.
+
+```ini
+SirkkaLegacy:Check the mailbox at your apartment. = Confira a caixa de correio do seu apartamento.
+```
+
+The hook adds the prefix. An arbitrary prefix in the file alone will not scope a translation. Pass the actual object path to `TryGetExact` or `TryTranslate` whenever you have one. Rebuild the DLL after changing code. Test both with and without the optional mod installed.
 
 ### Building the Plugin
 
@@ -337,18 +286,18 @@ The second command updates only the build output and `dist/`. The equivalent Pow
 
 ### Publishing the Brazilian Portuguese pack
 
-`publish.ps1` builds Release with `-NoInstall`, leaves the game folder untouched and packages the DLL together with `Assets/MWC_Localization_Core_BR` for the [Brazilian Portuguese NexusMods page](https://www.nexusmods.com/mywintercar/mods/213). The `texture` subfolder is excluded from the ZIP. It uploads a new version of the existing active file; the first file must already be on the page.
+`publish.ps1` builds Release with `-NoInstall`, leaves the game folder untouched and packages the DLL together with `Assets/MWC_Localization_Core_BR` for the [Brazilian Portuguese NexusMods page](https://www.nexusmods.com/mywintercar/mods/213). The `texture` subfolder is excluded from the ZIP. Publishing uploads a new version of an existing active file. The first file must already be on the page.
 
-For a local packaging check that does not contact NexusMods:
+Run this local packaging check without contacting NexusMods.
 
 ```powershell
 ./publish.ps1 -PackageOnly
 ```
 
-The zip is written to the ignored `publish/` folder. To publish, create a [NexusMods API key](https://www.nexusmods.com/settings/api-keys), copy `.env.example` to `.env`, and fill in `NEXUSMODS_API_KEY`. The `.env` file is ignored by Git. Add a section for the release version from `MWC_Localization_Core.cs` to `CHANGELOG.md`, then review the target and package with:
+The zip is written to the ignored `publish/` folder. To publish, create a [NexusMods API key](https://www.nexusmods.com/settings/api-keys), copy `.env.example` to `.env`, and fill in `NEXUSMODS_API_KEY`. The `.env` file is ignored by Git. Add a section for the release version from `MWC_Localization_Core.cs` to `CHANGELOG.md`, then review the target and package with a dry run.
 
 ```powershell
 ./publish.ps1 -DryRun
 ```
 
-When the preview is correct, run `./publish.ps1`; the script asks for confirmation before uploading. `publish.config.json` controls the mod ID, package contents and output zip name. `-SkipBuild`, `-Only <key>`, `-Force`, and `-ArchivePreviousVersion` are available for maintainer recovery and release options; see `Get-Help ./publish.ps1 -Full`.
+When the preview is correct, run `./publish.ps1`. The script asks for confirmation before uploading. `publish.config.json` controls the mod ID, package contents and output zip name. `-SkipBuild`, `-Only <key>`, `-Force`, and `-ArchivePreviousVersion` are available for maintainer recovery and release options. See `Get-Help ./publish.ps1 -Full`.

@@ -7,9 +7,9 @@ CONTINUE = CONTINUAR
 NEW GAME = NOVO JOGO
 CREDITS = CRÉDITOS
 QUIT = SAIR
-IMPORT MUSIC FILES = IMPORTAR ARQUIVOS DE MUSICAS
+IMPORT MUSIC FILES = IMPORTAR ARQUIVOS DE MÚSICAS
 NOT IMPORTED = NÃO IMPORTADO
-RADIO NOT IMPORTED = RADIO NÃO IMPORTADO
+RADIO NOT IMPORTED = RÁDIO NÃO IMPORTADO
 CD NOT IMPORTED = CD NÃO IMPORTADO
 CD'S IMPORTED = CD'S IMPORTADO
 RADIO IMPORTED = RÁDIO IMPORTADO
@@ -208,12 +208,6 @@ N = N
 R = R
 
 //Fines
-Reckless or dangerous driving, using non-registered motor vehicle, without driving privileges. = Direção imprudente ou perigosa com \nveículo motorizado não registrado.
-Liikenteen vaarantaminen rekisteröimättömällä moottoriajoneuvolla ilman ajo-oikeutta. = Direção imprudente ou perigosa com \nveículo motorizado não registrado.
-Vehicle taxation offence. Tax sticker missing. = Violação do imposto veicular. Sem selo de imposto.
-Ajoneuvoverorikkomus. Tuulilasin verotarra puuttuu. = Violação do imposto veicular. Sem selo de imposto.
-Helmet usage infraction. = Infração por não usar capacete.
-Kypäräpakon noudattamatta jättäminen. = Infração por não usar capacete.
 Vehicle offence. Unregistered car, no plates. = Infração de veículo. Carro sem registro, sem placas.
 Ajoneuvorikkomus. Katsastamaton auto, ei kilpiä. = Infração de veículo. Carro sem registro, sem placas.
 Vehicle offence. Unregistered car. = Infração de veículo. Carro não registrado.

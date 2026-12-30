@@ -12,16 +12,16 @@ namespace MWC_Localization_Core
     {
         private readonly Dictionary<string, string> entries = new Dictionary<string, string>();
 
-        // Bounded recent-lookups cache. Key is raw source for global lookups, or
-        // scopeId + "\0" + source for scoped lookups, so on-scope and off-scope
-        // results for the same source coexist without colliding.
-        private readonly Dictionary<string, string> recentLookups = new Dictionary<string, string>(128);
+        // Keep a single budget across the global and scoped caches. Each uses
+        // the raw source directly, avoiding a concatenation on every scoped hit.
         private const int MaxRecentLookups = 128;
+        private readonly Dictionary<string, string> recentLookups = new Dictionary<string, string>(MaxRecentLookups);
+        private int recentCount;
 
         private readonly List<TranslationPattern> patterns = new List<TranslationPattern>();
         private readonly Dictionary<char, List<TranslationPattern>> patternsByInitial =
             new Dictionary<char, List<TranslationPattern>>();
-        private readonly HashSet<string> patternSignatures = new HashSet<string>();
+        private readonly Dictionary<string, string> buildStringPieces = new Dictionary<string, string>();
 
         // Path-scoped entry sets. Entries here are visible only when the lookup's
         // path starts with one of the scope's prefixes; otherwise they are invisible
@@ -31,6 +31,7 @@ namespace MWC_Localization_Core
             public readonly string Id;
             public readonly string[] Prefixes;
             public readonly Dictionary<string, string> Entries;
+            public readonly Dictionary<string, string> Recent = new Dictionary<string, string>();
 
             public TranslationScope(string id, string[] prefixes)
             {
@@ -47,10 +48,37 @@ namespace MWC_Localization_Core
         // independently of eviction from the bounded lookup cache.
         internal int Revision { get; private set; }
 
-        private void InvalidateLookups()
+        private void ClearRecent()
         {
             recentLookups.Clear();
+            foreach (var scope in scopes) scope.Recent.Clear();
+            recentCount = 0;
+        }
+
+        private void InvalidateLookups()
+        {
+            ClearRecent();
             Revision++;
+        }
+
+        // HUD actions and Harmony hooks retain the live dictionary across F8.
+        // Copy only validated data, excluding transient caches.
+        internal void ReplaceWith(TranslationDictionary staged)
+        {
+            if (staged == null) throw new ArgumentNullException("staged");
+            if (ReferenceEquals(this, staged)) return;
+            entries.Clear();
+            foreach (var pair in staged.entries) entries.Add(pair.Key, pair.Value);
+            scopes.Clear();
+            scopesById.Clear();
+            foreach (var scope in staged.scopes)
+                RegisterScope(scope.Id, scope.Prefixes, scope.Entries);
+            patterns.Clear();
+            patterns.AddRange(staged.patterns);
+            patternsByInitial.Clear();
+            buildStringPieces.Clear();
+            foreach (var pair in staged.buildStringPieces) buildStringPieces.Add(pair.Key, pair.Value);
+            InvalidateLookups();
         }
 
         public int Count { get { return entries.Count; } }
@@ -69,15 +97,22 @@ namespace MWC_Localization_Core
         /// <summary>Bulk-import entries whose keys have already been normalized (e.g., from TranslationFileParser).</summary>
         public void AddAll(Dictionary<string, string> normalizedEntries)
         {
+            AddAll(normalizedEntries, true);
+        }
+
+        internal void AddAll(Dictionary<string, string> normalizedEntries, bool overwriteExisting)
+        {
             if (normalizedEntries == null) return;
             foreach (KeyValuePair<string, string> pair in normalizedEntries)
-                entries[pair.Key] = pair.Value;
+                if (overwriteExisting || !entries.ContainsKey(pair.Key))
+                    entries[pair.Key] = pair.Value;
             InvalidateLookups();
         }
 
         public void Clear()
         {
             entries.Clear();
+            buildStringPieces.Clear();
             scopes.Clear();
             scopesById.Clear();
             InvalidateLookups();
@@ -92,7 +127,12 @@ namespace MWC_Localization_Core
         public void AddScoped(string scopeId, IList<string> pathPrefixes, Dictionary<string, string> normalizedEntries)
         {
             if (string.IsNullOrEmpty(scopeId)) return;
+            RegisterScope(scopeId, pathPrefixes, normalizedEntries);
+            InvalidateLookups();
+        }
 
+        private void RegisterScope(string scopeId, IList<string> pathPrefixes, Dictionary<string, string> normalizedEntries)
+        {
             string[] prefixes;
             if (pathPrefixes == null || pathPrefixes.Count == 0)
                 prefixes = new string[0];
@@ -119,8 +159,6 @@ namespace MWC_Localization_Core
                 foreach (KeyValuePair<string, string> pair in normalizedEntries)
                     scope.Entries[pair.Key] = pair.Value;
             }
-
-            InvalidateLookups();
         }
 
         /// <summary>
@@ -140,12 +178,12 @@ namespace MWC_Localization_Core
         {
             patterns.Clear();
             patternsByInitial.Clear();
-            patternSignatures.Clear();
+            buildStringPieces.Clear();
             InvalidateLookups();
         }
 
         /// <summary>
-        /// Dictionary-only lookup with the bounded LRU + already-normalized fast path.
+        /// Dictionary-only lookup with a bounded cache and an already-normalized fast path.
         /// Most callers want this; combine with TryMatchPattern for pattern fallback.
         /// </summary>
         /// <param name="path">
@@ -164,10 +202,10 @@ namespace MWC_Localization_Core
                 ? null
                 : FindMatchingScope(path);
 
-            string cacheKey = matched == null ? source : (matched.Id + "\0" + source);
+            var cache = matched == null ? recentLookups : matched.Recent;
 
             string cached;
-            if (recentLookups.TryGetValue(cacheKey, out cached))
+            if (cache.TryGetValue(source, out cached))
             {
                 result = cached;
                 return cached != null;
@@ -177,17 +215,17 @@ namespace MWC_Localization_Core
 
             if (matched != null && matched.Entries.TryGetValue(key, out result))
             {
-                Remember(cacheKey, result);
+                Remember(cache, source, result);
                 return true;
             }
 
             if (entries.TryGetValue(key, out result))
             {
-                Remember(cacheKey, result);
+                Remember(cache, source, result);
                 return true;
             }
 
-            Remember(cacheKey, null);
+            Remember(cache, source, null);
             result = null;
             return false;
         }
@@ -207,8 +245,7 @@ namespace MWC_Localization_Core
         }
 
         /// <summary>
-        /// Direct access to the normalized-key dictionary. Used by TranslationPattern's
-        /// inner-parameter translation; do not call from hot paths without normalizing first.
+        /// Compatibility lookup for normalized global keys only.
         /// </summary>
         public bool TryGetByNormalizedKey(string normalizedKey, out string value)
         {
@@ -244,7 +281,7 @@ namespace MWC_Localization_Core
 
         private List<TranslationPattern> GetCandidates(char initial)
         {
-            // Non-ASCII starts can compare equal across different characters under Mono.
+            // Bound the number of candidate lists even for arbitrary Unicode input.
             if (initial < ' ' || initial > '~') return patterns;
             if (patternsByInitial.TryGetValue(initial, out var candidates)) return candidates;
 
@@ -275,132 +312,138 @@ namespace MWC_Localization_Core
             LoadPatterns(filePath, TranslationFileParser.ReadLines(filePath));
         }
 
-        internal void LoadPatterns(string filePath, string[] lines)
+        internal void LoadPatterns(string filePath, string[] lines, bool overwriteExisting = true)
         {
-            if (lines == null)
+            if (lines == null) return;
+            var loaded = new Dictionary<string, TranslationPattern>();
+            for (int i = 0; i < lines.Length; i++)
             {
-                CoreConsole.Print("[TranslationDictionary] Nenhum arquivo de padrões encontrado; nenhum padrão de arquivo carregado");
-                return;
-            }
+                string line = lines[i];
+                if (string.IsNullOrEmpty(line) || (line.IndexOf('{') < 0 && line.IndexOf('}') < 0))
+                    continue;
+                line = line.Trim();
+                if (line.StartsWith("#", StringComparison.Ordinal) || line.StartsWith("//", StringComparison.Ordinal)
+                    || (line[0] == '[' && line[line.Length - 1] == ']'))
+                    continue;
 
-            try
-            {
-                int loadedCount = 0;
+                int separator = TranslationFileParser.FindKeyValueSeparator(line);
+                if (separator <= 0) continue; // The file parser diagnoses missing separators.
+                string source = TranslationFileParser.UnescapeString(line.Substring(0, separator).Trim()).ToUpperInvariant();
+                string template = TranslationFileParser.UnescapeString(line.Substring(separator + 1).Trim());
 
-                foreach (string line in lines)
+                // Empty translations still validate the source and override lower-priority patterns.
+                var pattern = new TranslationPattern(null, TranslationMode.FsmPatternWithTranslation, source, template)
                 {
-                    if (line.IndexOf('{') < 0) continue;
-                    string trimmed = line.Trim();
-                    if (string.IsNullOrEmpty(trimmed) || trimmed.StartsWith("#"))
-                        continue;
-
-                    if (trimmed.StartsWith("[") && trimmed.EndsWith("]"))
-                        continue;
-
-                    TranslationPattern pattern;
-                    if (TryParseFsmPattern(trimmed, out pattern) && AddPattern(pattern))
-                    {
-                        loadedCount++;
-                        DerivePieceEntries(pattern.OriginalPattern, pattern.TranslatedTemplate);
-                    }
+                    LineNumber = i + 1
+                };
+                if (pattern.ValidationError != null)
+                {
+                    TranslationDiagnostics.Error(filePath, i + 1, pattern.ValidationError);
+                    continue;
                 }
-
-                CoreConsole.Print($"[TranslationDictionary] Carregou {loadedCount} padrões de {Path.GetFileName(filePath)}");
+                if (pattern.LiteralLength == 0)
+                {
+                    TranslationDiagnostics.Warn(filePath, i + 1, "Padrão sem texto fixo aceita qualquer entrada.");
+                }
+                if (loaded.TryGetValue(source, out var previous))
+                    TranslationDiagnostics.Warn(filePath, i + 1, $"O padrão da linha {previous.LineNumber} foi substituído.");
+                loaded[source] = pattern;
             }
-            catch (Exception ex)
+
+            // Resolve identical templates separately from overlapping ones. For example,
+            // a mod's "Rear Axle {0} - {1}" still needs both captures before "Rear Axle {0}".
+            if (!overwriteExisting)
+                foreach (var existing in patterns) loaded.Remove(existing.OriginalPattern);
+            if (loaded.Count == 0) return;
+            // Within each file prefer more literal text, then the last declared rule.
+            var batch = new List<TranslationPattern>(loaded.Values);
+            batch.Sort((a, b) =>
             {
-                CoreConsole.Error($"[TranslationDictionary] Falha ao carregar padrões: {ex.Message}");
-            }
-        }
+                int length = b.LiteralLength.CompareTo(a.LiteralLength);
+                return length != 0 ? length : b.LineNumber.CompareTo(a.LineNumber);
+            });
+            WarnOverlappingPatterns(filePath, batch);
 
-        private bool TryParseFsmPattern(string line, out TranslationPattern pattern)
-        {
-            pattern = null;
-
-            int equalsIndex = TranslationFileParser.FindKeyValueSeparator(line);
-            if (equalsIndex <= 0)
-                return false;
-
-            string original = TranslationFileParser.UnescapeString(line.Substring(0, equalsIndex).Trim()).ToUpperInvariant();
-            string translation = TranslationFileParser.UnescapeString(line.Substring(equalsIndex + 1).Trim());
-
-            if (string.IsNullOrEmpty(original) || string.IsNullOrEmpty(translation))
-                return false;
-
-            if (!original.Contains("{0}") && !original.Contains("{1}") && !original.Contains("{2}"))
-                return false;
-
-            bool translationHasPlaceholders = translation.Contains("{0}") || translation.Contains("{1}") || translation.Contains("{2}");
-
-            pattern = new TranslationPattern(
-                null,
-                translationHasPlaceholders ? TranslationMode.FsmPatternWithTranslation : TranslationMode.FsmPattern,
-                original,
-                translation
-            );
-            return true;
-        }
-
-        // For single-slot patterns like "A {0} B = X {0} Y", also store the pieces as
-        // plain dictionary entries ("A" -> "X", "B" -> "Y"). The FSM hook substitutes
-        // BuildString StringParameters one piece at a time and never sees the assembled
-        // string, so without this the {0} pattern alone would never fire.
-        private void DerivePieceEntries(string source, string translation)
-        {
-            if (string.IsNullOrEmpty(source) || translation == null) return;
-            if (CountOccurrences(source, "{0}") != 1) return;
-            if (CountOccurrences(translation, "{0}") != 1) return;
-            if (source.IndexOf("{1}", StringComparison.Ordinal) >= 0) return;
-            if (source.IndexOf("{2}", StringComparison.Ordinal) >= 0) return;
-            if (translation.IndexOf("{1}", StringComparison.Ordinal) >= 0) return;
-            if (translation.IndexOf("{2}", StringComparison.Ordinal) >= 0) return;
-
-            int srcSlot = source.IndexOf("{0}", StringComparison.Ordinal);
-            string srcLeft = source.Substring(0, srcSlot).Trim();
-            string srcRight = source.Substring(srcSlot + 3).Trim();
-
-            int tSlot = translation.IndexOf("{0}", StringComparison.Ordinal);
-            string tLeft = translation.Substring(0, tSlot).Trim();
-            string tRight = translation.Substring(tSlot + 3).Trim();
-
-            if (srcLeft.Length > 0) Add(srcLeft, tLeft);
-            if (srcRight.Length > 0) Add(srcRight, tRight);
-        }
-
-        private static int CountOccurrences(string haystack, string needle)
-        {
-            int count = 0;
-            int idx = 0;
-            while ((idx = haystack.IndexOf(needle, idx, StringComparison.Ordinal)) >= 0)
-            {
-                count++;
-                idx += needle.Length;
-            }
-            return count;
-        }
-
-        private bool AddPattern(TranslationPattern pattern)
-        {
-            if (pattern == null) return false;
-
-            string signature = ((int)pattern.Mode).ToString()
-                + "|" + (pattern.OriginalPattern ?? string.Empty)
-                + "|" + (pattern.TranslatedTemplate ?? string.Empty);
-            if (!patternSignatures.Add(signature))
-                return false;
-
-            // Prepend file-loaded patterns so later files win when patterns overlap.
-            patterns.Insert(0, pattern);
+            if (overwriteExisting) patterns.RemoveAll(p => loaded.ContainsKey(p.OriginalPattern));
+            patterns.InsertRange(0, batch);
             patternsByInitial.Clear();
+            buildStringPieces.Clear();
+            var warned = new HashSet<string>();
+            for (int i = patterns.Count - 1; i >= 0; i--)
+                DerivePieceEntries(patterns[i], filePath, i < batch.Count ? warned : null);
             Revision++;
-            return true;
+            CoreConsole.Print($"[TranslationDictionary] Carregou {batch.Count} padrões de {Path.GetFileName(filePath)}");
         }
 
-        private void Remember(string source, string result)
+        private static void WarnOverlappingPatterns(string filePath, List<TranslationPattern> batch)
         {
-            if (recentLookups.Count >= MaxRecentLookups)
-                recentLookups.Clear();
-            recentLookups[source] = result;
+            // Check for later, more general rules that would swallow an earlier
+            // template under last-line-wins ordering. Matching here allocates no captures.
+            for (int i = 1; i < batch.Count; i++)
+            {
+                var general = batch[i];
+                for (int j = 0; j < i; j++)
+                {
+                    var specific = batch[j];
+                    if (general.LineNumber <= specific.LineNumber || general.LiteralLength == specific.LiteralLength
+                        || (general.Initial != '\0' && general.Initial != specific.Initial)
+                        || !general.Matches(specific.OriginalPattern, null))
+                        continue;
+                    TranslationDiagnostics.Warn(filePath, general.LineNumber,
+                        $"Padrões sobrepostos. A regra mais específica da linha {specific.LineNumber} tem prioridade.");
+                    break;
+                }
+            }
+        }
+
+        // Single-slot patterns can supply BuildString literals. Keep them out
+        // of exact lookups, particularly short pieces such as "left" and "mm".
+        private void DerivePieceEntries(TranslationPattern pattern, string filePath, HashSet<string> warned)
+        {
+            if (!pattern.HasSingleSlot) return;
+            for (int i = 0; i < 2; i++)
+            {
+                string source = pattern.SourcePiece(i);
+                if (source.Length == 0) continue;
+                string key = LocalizationUtils.FormatUpperKey(source);
+                string piece = pattern.TargetPiece(i);
+                if (warned != null)
+                {
+                    if (entries.TryGetValue(key, out string original) && original != piece && warned.Add(key))
+                        TranslationDiagnostics.Warn(filePath, pattern.LineNumber,
+                            $"Fragmento '{source}' difere da tradução explícita. Uso restrito ao BuildString.");
+                    if (buildStringPieces.TryGetValue(key, out string previous) && previous != piece && warned.Add(key))
+                        TranslationDiagnostics.Warn(filePath, pattern.LineNumber,
+                            $"Fragmento '{source}' possui traduções diferentes em padrões de BuildString.");
+                }
+                buildStringPieces[key] = piece;
+            }
+        }
+
+        // Resolve both rules in one pass while registering a target. Scoped
+        // entries (e.g. magazine tokens) take precedence in both contexts.
+        internal bool TryGetBuildStringPiece(string source, string path, out string piece, out string exact)
+        {
+            piece = exact = null;
+            if (string.IsNullOrEmpty(source)) return false;
+            string key = IsAlreadyNormalized(source) ? source : LocalizationUtils.FormatUpperKey(source);
+            var scope = string.IsNullOrEmpty(path) ? null : FindMatchingScope(path);
+            if (scope != null && scope.Entries.TryGetValue(key, out exact))
+                piece = exact;
+            else
+            {
+                entries.TryGetValue(key, out exact);
+                if (!buildStringPieces.TryGetValue(key, out piece)) piece = exact;
+            }
+            return piece != null;
+        }
+
+        private void Remember(Dictionary<string, string> cache, string source, string result)
+        {
+            if (recentCount >= MaxRecentLookups)
+                ClearRecent();
+            cache[source] = result;
+            recentCount++;
         }
 
         /// <summary>
