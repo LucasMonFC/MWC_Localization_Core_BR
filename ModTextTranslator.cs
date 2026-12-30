@@ -24,6 +24,7 @@ namespace MWC_Localization_Core
         private const string BillsOnlineTypeName = "BillsOnline.Bills";
         private const string ClassifiedsOnlineTypeName = "ClassifiedsOnlineCatalogue.Cat";
         private const string I386TypeName = "I386API.I386";
+        private const string CardPaymentsBankTypeName = "CardPayments.Bank";
         private static readonly string HarmonyId = "MWC_Localization_Core_BR.ModTextTranslator";
         private static TranslationDictionary activeTranslations;
         private static FieldInfo displayNameField;
@@ -58,6 +59,7 @@ namespace MWC_Localization_Core
         private static bool rivettResolved;
         private static bool billsOnlineResolved;
         private static bool classifiedsOnlineResolved;
+        private static bool cardPaymentsResolved;
         private static bool i386OutputHooksInstalled;
         private static bool rivettTerminalCatalogBuilding;
         private static bool magazineApiHookFailureLogged;
@@ -68,7 +70,7 @@ namespace MWC_Localization_Core
         public SurfaceCadence Cadence { get { return SurfaceCadence.Fast; } }
         // Harmony hooks keep translating future writes after this polling surface retires.
         public bool IsComplete { get { return magazineApiResolved && karhuResolved && sirkkaResolved && rusckoResolved && rivettResolved
-            && billsOnlineResolved && classifiedsOnlineResolved; } }
+            && billsOnlineResolved && classifiedsOnlineResolved && cardPaymentsResolved; } }
 
         public void Initialize(TranslationContext ctx)
         {
@@ -85,7 +87,8 @@ namespace MWC_Localization_Core
             return TryInstallMagazineApiHooks(assemblies) + TryInstallKarhuHooks(assemblies)
                 + TryInstallSirkkaHook(assemblies)
                 + TryInstallRusckoHooks(assemblies) + TryInstallRivettHooks(assemblies)
-                + TryInstallBillsOnlineHooks(assemblies) + TryInstallClassifiedsOnlineHooks(assemblies);
+                + TryInstallBillsOnlineHooks(assemblies) + TryInstallClassifiedsOnlineHooks(assemblies)
+                + TryInstallCardPaymentsStatementHook(assemblies);
         }
 
         public int MonitorTick(float deltaTime)
@@ -196,8 +199,49 @@ namespace MWC_Localization_Core
         private static void AfterSirkkaLanguage(string __1, ref string __result)
         {
             if (activeTranslations != null && !string.IsNullOrEmpty(__1)
-                && activeTranslations.TryGetExact("SirkkaLegacy:" + __1, null, out string translated))
+                && activeTranslations.TryGetExact(__1, null, out string translated))
                 __result = translated;
+        }
+
+        private static int TryInstallCardPaymentsStatementHook(Assembly[] assemblies)
+        {
+            if (cardPaymentsResolved)
+                return 0;
+
+            Type bank = FindLoadedType(assemblies, CardPaymentsBankTypeName);
+            if (bank == null)
+                return ResolveMissingMod(ref cardPaymentsResolved, "CardPayments não está carregado.");
+
+            cardPaymentsResolved = true;
+            try
+            {
+                MethodInfo addStatement = bank.GetMethod("AddStatement",
+                    BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic,
+                    null, new[] { typeof(string), typeof(float) }, null);
+                if (addStatement == null)
+                {
+                    CoreConsole.Warning("[ModTextTranslator] Método do extrato do CardPayments não encontrado.");
+                    return 0;
+                }
+
+                MethodInfo translate = typeof(ModTextTranslator).GetMethod(
+                    nameof(BeforeCardPaymentsStatement), BindingFlags.Static | BindingFlags.NonPublic);
+                EnsureHarmony().Patch(addStatement, prefix: new HarmonyMethod(translate));
+                CoreConsole.Print("[ModTextTranslator] Hook instalado no extrato do CardPayments");
+                return 1;
+            }
+            catch (Exception ex)
+            {
+                CoreConsole.Warning("[ModTextTranslator] Falha ao traduzir o extrato do CardPayments: " + ex.Message);
+                return 0;
+            }
+        }
+
+        private static void BeforeCardPaymentsStatement(ref string __0)
+        {
+            if (activeTranslations != null && !string.IsNullOrEmpty(__0)
+                && activeTranslations.TryGetExact(__0, null, out string translated))
+                __0 = translated;
         }
 
         private static int TryInstallKarhuHooks(Assembly[] assemblies)

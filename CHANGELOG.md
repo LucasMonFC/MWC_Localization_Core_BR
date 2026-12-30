@@ -5,6 +5,12 @@ Add one "## <version>" heading per release, newest first, with one entry per lin
 publish.ps1 sends the section matching the version in MWC_Localization_Core.cs to NexusMods.
 -->
 
+## 1.7.3
+
+- Traduzidas as sete descrições que o CardPayments 1.4.3 usa para registrar novos pagamentos no extrato bancário.
+- As traduções do SirkkaLegacy e do extrato do CardPayments agora usam o texto original como chave em `translate_mod.txt`. Ao atualizar um pacote personalizado, remova os prefixos `SirkkaLegacy:` e `CardPayments:` das chaves desses mods.
+- O pacote brasileiro reaproveita as traduções de “Dinheiro insuficiente” e “Pagamento auto PSK” dos dicionários do jogo.
+
 ## 1.7.2
 
 - Restauradas as 16 fontes originais do jogo, com acentos e cedilha nas seis que precisavam desses caracteres.

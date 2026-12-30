@@ -244,24 +244,24 @@ Test the label when the screen opens, when its state changes and again after F8.
 - For a PlayMaker action, register its object path, FSM, state, action index and source text in [FsmTextHook.BuiltInTargets.cs](FsmTextHook.BuiltInTargets.cs). Use one `AddTargetRule` per source and include each translation in the pack.
 - For a C# method, follow `TryInstallSirkkaHook` in [ModTextTranslator.cs](ModTextTranslator.cs). Resolve the optional type and method signature, install the Harmony patch once, and track resolution in `InitialPass` and `IsComplete`. Keep the original output when the translation is missing.
 
-For example, SirkkaLegacy selects a language in `L(pl, en, fi)`. Its postfix looks up the English argument (`__1`) with a mod-specific prefix. The language method has no GameObject path.
+For example, SirkkaLegacy selects a language in `L(pl, en, fi)`. Its postfix looks up the English argument (`__1`) in the global dictionary. The language method has no GameObject path.
 
 ```csharp
 private static void AfterSirkkaLanguage(string __1, ref string __result)
 {
     if (activeTranslations != null && !string.IsNullOrEmpty(__1)
-        && activeTranslations.TryGetExact("SirkkaLegacy:" + __1, null, out string translated))
+        && activeTranslations.TryGetExact(__1, null, out string translated))
         __result = translated;
 }
 ```
 
-Add the matching key to `translate_mod.txt`.
+SirkkaLegacy and CardPayments reuse entries from `translate.txt` and `translate_msc.txt`. Add missing keys to `translate_mod.txt` using the original text.
 
 ```ini
-SirkkaLegacy:Check the mailbox at your apartment. = Confira a caixa de correio do seu apartamento.
+Check the mailbox at your apartment. = Confira a caixa de correio do seu apartamento.
 ```
 
-The hook adds the prefix. An arbitrary prefix in the file alone will not scope a translation. Pass the actual object path to `TryGetExact` or `TryTranslate` whenever you have one. Rebuild the DLL after changing code. Test both with and without the optional mod installed.
+Pass the actual object path to `TryGetExact` or `TryTranslate` whenever you have one. Rebuild the DLL after changing code. Test both with and without the optional mod installed.
 
 ### Building the Plugin
 
