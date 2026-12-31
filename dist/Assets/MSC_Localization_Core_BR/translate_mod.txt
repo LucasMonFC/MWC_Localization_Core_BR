@@ -2438,14 +2438,6 @@ SOCKET 15MM = SOQUETE (15)
 AKKU ISKUAVAIN = CHAVE DE IMPACTO NOKKA
 NOKKA BATTERY PACK = BATERIA NOKKA
 
-//Final Lista de MODs
-
-//Tradução de pagamentos
-BUY {0} MK = COMPRAR {0} MK
-PAY {0} MK = PAGAR {0} MK
-TAKE MONEY {0} MK  = PEGUE O DINHEIRO {0} MK
-PRICE TOTAL: {0} MK = PREÇO TOTAL: {0} MK
-
 // My Summer Go-Cart (GoKart 1.0.2)
 Did you come to race or did your kart finally die here? = Veio correr ou foi aqui que seu kart morreu de vez?
 The entry fee is five hundred. Pushing your kart is free. = A inscrição custa quinhentos. Empurrar o kart sai de graça.
@@ -2707,3 +2699,11 @@ PART REPAIRS ON LIFT = REPAROS NO ELEVADOR
 1-{0} MK / PART = 1-{0} MK POR PECA
 BRING BROKEN HEAD/BLOCK HERE = TRAGA O CABECOTE OU BLOCO
 RATCHET SET 10 MK / 30 MIN = CHAVE CATRACA: 10 MK / 30 MIN
+
+//Final Lista de MODs
+
+//Tradução de pagamentos
+BUY {0} MK = COMPRAR {0} MK
+PAY {0} MK = PAGAR {0} MK
+TAKE MONEY {0} MK  = PEGUE O DINHEIRO {0} MK
+PRICE TOTAL: {0} MK = PREÇO TOTAL: {0} MK
