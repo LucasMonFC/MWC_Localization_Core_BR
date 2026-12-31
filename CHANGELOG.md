@@ -5,6 +5,16 @@ Add one "## <version>" heading per release, newest first, with one entry per lin
 publish.ps1 sends the section matching the version in MSC_Localization_Core.cs to NexusMods.
 -->
 
+## 1.2.7
+
+- Atualiza as fontes com acentos e cedilha no menu e no jogo. As duas variantes Dosis do MSC mantêm maiúsculas e minúsculas.
+- Evita avisos da Unity ao substituir fontes estáticas em textos que tinham tamanho ou estilo definido para fontes dinâmicas.
+- O F8 valida os arquivos e as fontes antes de aplicar as alterações. Se houver erro, mantém o pacote em uso e indica o arquivo e a linha quando disponíveis.
+- O F8 reaplica traduções a textos já traduzidos e restaura o texto e a fonte originais quando uma entrada ou um mapeamento é removido.
+- Corrige a leitura de valores decimais nos ajustes de posição e tamanho, independentemente do idioma do sistema.
+- Corrige quebras de linha, parâmetros de mensagens dinâmicas e traduções de trechos de frases que podiam substituir textos de controles.
+- Remove entradas repetidas e dá prioridade a `translate.txt` quando a mesma chave ou o mesmo padrão aparece em `translate_mod.txt`.
+
 ## 1.2.6
 
 - Reduz as consultas de áudio das legendas expandidas e mantém o limite de 7 metros para falas em 3D.

@@ -30,6 +30,10 @@ namespace MSC_Localization_Core
         public TextMeshTranslator Translator { get; private set; }
         public string AssetsFolder { get; private set; }
 
+        // Transient, validated data. Only used during Initialize, never by the scheduler.
+        internal Dictionary<string, string> PreparedTeletext { get; set; }
+        internal SubtitleData PreparedSubtitles { get; set; }
+
         public TranslationContext(
             TranslationDictionary translations,
             Dictionary<string, Font> customFonts,

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -34,11 +35,8 @@ namespace MSC_Localization_Core
         public float? LineSpacing { get; private set; }
         public float? WidthScale { get; private set; }
 
-        // Track which TextMesh objects have been adjusted to prevent duplicate adjustments
-        private HashSet<TextMesh> adjustedTextMeshes = new HashSet<TextMesh>();
-
-        // Store original state of adjusted TextMesh objects for restoration
-        private Dictionary<TextMesh, OriginalTextMeshState> originalStates = new Dictionary<TextMesh, OriginalTextMeshState>();
+        // Presence also marks the mesh as adjusted, so the early and late passes cannot stack offsets.
+        private readonly Dictionary<TextMesh, OriginalTextMeshState> originalStates = new Dictionary<TextMesh, OriginalTextMeshState>();
 
         /// <summary>
         /// True when any condition is GameObjectEquals — the adjustment targets a parent
@@ -55,7 +53,12 @@ namespace MSC_Localization_Core
             FontSize = fontSize;
             LineSpacing = lineSpacing;
             WidthScale = widthScale;
-            ParseConditions(conditionsString);
+            // A malformed restriction must never widen the match to the remaining conditions.
+            if (!ParseConditions(conditionsString))
+            {
+                Conditions.Clear();
+                TargetsGameObject = false;
+            }
         }
 
         /// <summary>
@@ -68,33 +71,27 @@ namespace MSC_Localization_Core
             if (go == null || originalGOPositions.ContainsKey(go))
                 return false;
 
-            originalGOPositions[go] = go.transform.localPosition;
-            go.transform.localPosition += Offset;
+            var transform = go.transform;
+            var position = transform.localPosition;
+            originalGOPositions[go] = position;
+            transform.localPosition = position + Offset;
             return true;
         }
 
+        internal bool IsApplied(TextMesh textMesh) => originalStates.ContainsKey(textMesh);
+
         /// <summary>
         /// Apply position adjustment to TextMesh if not already adjusted
-        /// Uses HashSet to prevent duplicate adjustments
         /// </summary>
         /// <returns>True if adjustment was applied, false if already adjusted</returns>
         public bool ApplyAdjustment(TextMesh textMesh)
         {
-            if (textMesh == null)
+            if (textMesh == null || IsApplied(textMesh))
                 return false;
 
-            // Skip if already adjusted
-            if (adjustedTextMeshes.Contains(textMesh))
-                return false;
-
-            // Store original state before applying adjustments (only once, on first application)
-            if (!originalStates.ContainsKey(textMesh))
-                originalStates[textMesh] = new OriginalTextMeshState(textMesh);
-
-            // Apply the position offset
-            Vector3 currentPosition = textMesh.transform.localPosition;
-            Vector3 newPosition = currentPosition + Offset;
-            textMesh.transform.localPosition = newPosition;
+            var original = new OriginalTextMeshState(textMesh);
+            originalStates.Add(textMesh, original);
+            textMesh.transform.localPosition = original.LocalPosition + Offset;
 
             // Apply font size if specified
             if (FontSize.HasValue)
@@ -116,12 +113,6 @@ namespace MSC_Localization_Core
                 textMesh.transform.localScale = scale;
             }
 
-            // Note: Unity 5.x TextMesh supports: characterSize, fontSize, lineSpacing, transform.localScale
-            // Character width is controlled via transform.localScale.x
-
-            // Mark as adjusted
-            adjustedTextMeshes.Add(textMesh);
-
             return true;
         }
 
@@ -131,11 +122,16 @@ namespace MSC_Localization_Core
         /// <returns>True if restored, false if no original state exists</returns>
         public bool RestoreOriginal(TextMesh textMesh)
         {
-            if (textMesh == null || !originalStates.ContainsKey(textMesh))
+            if (textMesh == null || !originalStates.TryGetValue(textMesh, out var original))
                 return false;
 
-            OriginalTextMeshState originalState = originalStates[textMesh];
+            Restore(textMesh, original);
+            originalStates.Remove(textMesh);
+            return true;
+        }
 
+        private static void Restore(TextMesh textMesh, OriginalTextMeshState originalState)
+        {
             // Restore original values
             textMesh.transform.localPosition = originalState.LocalPosition;
             textMesh.characterSize = originalState.CharacterSize;
@@ -144,11 +140,6 @@ namespace MSC_Localization_Core
             Vector3 scale = textMesh.transform.localScale;
             scale.x = originalState.WidthScale;
             textMesh.transform.localScale = scale;
-
-            // Remove from adjusted set so it can be re-adjusted
-            adjustedTextMeshes.Remove(textMesh);
-
-            return true;
         }
 
         /// <summary>
@@ -158,12 +149,11 @@ namespace MSC_Localization_Core
         public void ClearCache()
         {
             // Restore all adjusted TextMeshes to their original state before clearing
-            foreach (var textMesh in originalStates.Keys)
+            foreach (var entry in originalStates)
             {
-                if (textMesh != null)
-                    RestoreOriginal(textMesh);
+                if (entry.Key != null)
+                    Restore(entry.Key, entry.Value);
             }
-            adjustedTextMeshes.Clear(); // Destroyed Unity objects cannot be restored.
             originalStates.Clear();
 
             // Restore adjusted GameObjects
@@ -178,50 +168,46 @@ namespace MSC_Localization_Core
         /// <summary>
         /// Parse condition string (e.g., "Contains(GUI/HUD) & EndsWith(/HUDLabel)")
         /// </summary>
-        private void ParseConditions(string conditionsString)
+        private bool ParseConditions(string conditionsString)
         {
-            string[] parts = conditionsString.Split('&');
-
-            foreach (string part in parts)
+            if (string.IsNullOrEmpty(conditionsString)) return false;
+            foreach (string part in conditionsString.Split('&'))
             {
-                string trimmed = part.Trim();
+                string text = part.Trim();
+                bool negate = text.StartsWith("!", StringComparison.Ordinal);
+                if (negate) text = text.Substring(1).TrimStart();
 
-                if (string.IsNullOrEmpty(trimmed))
-                    continue;
+                int start = text.IndexOf('(');
+                if (start <= 0 || !text.EndsWith(")", StringComparison.Ordinal)) return false;
+                string value = text.Substring(start + 1, text.Length - start - 2);
+                if (value.Trim().Length == 0) return false;
 
-                // Check for negation
-                bool negate = trimmed.StartsWith("!");
-                if (negate)
-                    trimmed = trimmed.Substring(1).Trim();
+                // Game paths can include "(Clone)". A stray ')' may instead hide a missing '&'.
+                int depth = 0;
+                foreach (char c in value)
+                {
+                    if (c == '(') depth++;
+                    if (c == ')' && --depth < 0) return false;
+                }
+                if (depth != 0) return false;
 
-                // Parse condition type and value
-                if (trimmed.StartsWith("Contains(") && trimmed.EndsWith(")"))
+                ConditionType type;
+                switch (text.Substring(0, start))
                 {
-                    string value = trimmed.Substring(9, trimmed.Length - 10);
-                    Conditions.Add(new PathCondition(ConditionType.Contains, value, negate));
+                    case "Contains": type = ConditionType.Contains; break;
+                    case "EndsWith": type = ConditionType.EndsWith; break;
+                    case "StartsWith": type = ConditionType.StartsWith; break;
+                    case "Equals": type = ConditionType.Equals; break;
+                    case "GameObjectEquals":
+                        if (negate || TargetsGameObject) return false;
+                        type = ConditionType.GameObjectEquals;
+                        TargetsGameObject = true;
+                        break;
+                    default: return false;
                 }
-                else if (trimmed.StartsWith("EndsWith(") && trimmed.EndsWith(")"))
-                {
-                    string value = trimmed.Substring(9, trimmed.Length - 10);
-                    Conditions.Add(new PathCondition(ConditionType.EndsWith, value, negate));
-                }
-                else if (trimmed.StartsWith("StartsWith(") && trimmed.EndsWith(")"))
-                {
-                    string value = trimmed.Substring(11, trimmed.Length - 12);
-                    Conditions.Add(new PathCondition(ConditionType.StartsWith, value, negate));
-                }
-                else if (trimmed.StartsWith("Equals(") && trimmed.EndsWith(")"))
-                {
-                    string value = trimmed.Substring(7, trimmed.Length - 8);
-                    Conditions.Add(new PathCondition(ConditionType.Equals, value, negate));
-                }
-                else if (trimmed.StartsWith("GameObjectEquals(") && trimmed.EndsWith(")"))
-                {
-                    string value = trimmed.Substring(17, trimmed.Length - 18);
-                    Conditions.Add(new PathCondition(ConditionType.GameObjectEquals, value, negate));
-                    TargetsGameObject = true;
-                }
+                Conditions.Add(new PathCondition(type, value, negate));
             }
+            return true;
         }
 
         /// <summary>
@@ -272,11 +258,11 @@ namespace MSC_Localization_Core
                     break;
 
                 case ConditionType.EndsWith:
-                    result = path.EndsWith(Value);
+                    result = path.EndsWith(Value, StringComparison.Ordinal);
                     break;
 
                 case ConditionType.StartsWith:
-                    result = path.StartsWith(Value);
+                    result = path.StartsWith(Value, StringComparison.Ordinal);
                     break;
 
                 case ConditionType.Equals:

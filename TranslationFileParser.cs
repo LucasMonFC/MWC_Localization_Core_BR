@@ -5,6 +5,40 @@ using System.Text;
 
 namespace MSC_Localization_Core
 {
+    // A load is synchronous on the Unity main thread. Only the current summary is retained.
+    internal static class TranslationDiagnostics
+    {
+        internal static int Errors { get; private set; }
+        internal static int Warnings { get; private set; }
+        internal static string FirstError { get; private set; }
+
+        internal static void Begin()
+        {
+            Errors = Warnings = 0;
+            FirstError = null;
+        }
+
+        private static string Format(string filePath, int line, string message)
+        {
+            string file = string.IsNullOrEmpty(filePath) ? "traduções" : Path.GetFileName(filePath);
+            return file + (line > 0 ? ":" + line : "") + " — " + message;
+        }
+
+        internal static void Warn(string filePath, int line, string message)
+        {
+            Warnings++;
+            CoreConsole.Warning(Format(filePath, line, message));
+        }
+
+        internal static void Error(string filePath, int line, string message)
+        {
+            Errors++;
+            string detail = Format(filePath, line, message);
+            if (FirstError == null) FirstError = detail;
+            CoreConsole.Error(detail);
+        }
+    }
+
     /// <summary>
     /// Unified translation file parser - eliminates code duplication
     /// Supports both simple KEY=VALUE files and category-based INI-style files
@@ -16,11 +50,11 @@ namespace MSC_Localization_Core
             if (string.IsNullOrEmpty(filePath) || !File.Exists(filePath)) return null;
             try
             {
-                return File.ReadAllLines(filePath, Encoding.UTF8);
+                return File.ReadAllLines(filePath, new UTF8Encoding(false, true));
             }
             catch (Exception ex)
             {
-                CoreConsole.Error($"[TranslationFileParser] Falha ao ler {filePath}: {ex.Message}");
+                TranslationDiagnostics.Error(filePath, 0, "Falha na leitura. " + ex.Message);
                 return null;
             }
         }
@@ -31,56 +65,55 @@ namespace MSC_Localization_Core
         /// </summary>
         public static Dictionary<string, string> ParseKeyValueFile(string filePath, bool normalizeKeys = true, bool overwriteExisting = false)
         {
-            return ParseKeyValueLines(ReadLines(filePath), normalizeKeys, overwriteExisting);
+            return ParseKeyValueLines(ReadLines(filePath), normalizeKeys, overwriteExisting, filePath);
         }
 
-        internal static Dictionary<string, string> ParseKeyValueLines(string[] lines, bool normalizeKeys, bool overwriteExisting)
+        internal static Dictionary<string, string> ParseKeyValueLines(string[] lines, bool normalizeKeys, bool overwriteExisting, string filePath = null)
         {
             var result = new Dictionary<string, string>();
             if (lines == null) return result;
 
-            try
+            var origins = new Dictionary<string, int>();
+            for (int i = 0; i < lines.Length; i++)
             {
-                foreach (string line in lines)
+                string line = lines[i];
+                if (string.IsNullOrEmpty(line)) continue;
+                string start = line.TrimStart();
+                if (start.Length == 0 || start.StartsWith("#", StringComparison.Ordinal)
+                    || start.StartsWith("//", StringComparison.Ordinal)) continue;
+
+                int separator = FindKeyValueSeparatorIndex(line);
+                if (separator < 0)
                 {
-                    if (string.IsNullOrEmpty(line) || line.TrimStart().StartsWith("#"))
-                        continue;
-
-                    // Find the first UNESCAPED '=' character
-                    int separatorIndex = FindKeyValueSeparatorIndex(line);
-                    if (separatorIndex <= 0)
-                        continue;
-
-                    // Extract key and value, unescape authoring escapes.
-                    string key = UnescapeString(line.Substring(0, separatorIndex).Trim());
-                    // Preserve intentional leading AND trailing spaces in translation values.
-                    // Spaces are needed for proper formatting in concatenated strings
-                    string value = line.Substring(separatorIndex + 1).Replace("\\=", "=");
-
-                    // Common authoring style is: "key = value".
-                    // In that specific case, drop only the single separator space.
-                    if (line.Length > separatorIndex + 1 && line[separatorIndex + 1] == ' ')
-                    {
-                        bool hasSecondSpace = (line.Length > separatorIndex + 2 && line[separatorIndex + 2] == ' ');
-                        if (!hasSecondSpace && value.Length > 0 && value[0] == ' ')
-                            value = value.Substring(1);
-                    }
-
-                    if (string.IsNullOrEmpty(key))
-                        continue;
-
-                    if (normalizeKeys)
-                        key = LocalizationUtils.FormatUpperKey(key);
-
-                    string processedValue = value.Replace("\\n", "\n");
-
-                    if (overwriteExisting || !result.ContainsKey(key))
-                        result[key] = processedValue;
+                    TranslationDiagnostics.Error(filePath, i + 1, "Falta o separador '='.");
+                    continue;
                 }
-            }
-            catch (Exception ex)
-            {
-                CoreConsole.Error($"[TranslationFileParser] Erro ao analisar arquivo KEY=VALUE: {ex.Message}");
+
+                string rawKey = UnescapeString(line.Substring(0, separator).Trim());
+                string key = normalizeKeys ? LocalizationUtils.FormatUpperKey(rawKey) : rawKey;
+                if (key.Length == 0)
+                {
+                    TranslationDiagnostics.Error(filePath, i + 1, "Chave vazia.");
+                    continue;
+                }
+
+                // Drop the one space in "key = value". Preserve two or more spaces
+                // and trailing whitespace, which can be part of a BuildString.
+                int begin = separator + 1;
+                if (begin < line.Length && line[begin] == ' '
+                    && (begin + 1 == line.Length || line[begin + 1] != ' ')) begin++;
+                string value = UnescapeString(line.Substring(begin));
+                if (value.Length == 0)
+                    TranslationDiagnostics.Warn(filePath, i + 1, "Tradução vazia para " + rawKey);
+                if (origins.TryGetValue(key, out int previous))
+                {
+                    if (result[key] != value)
+                        TranslationDiagnostics.Warn(filePath, i + 1, "Chave repetida com valor diferente na linha "
+                            + previous + ". Prevalece a linha " + (overwriteExisting ? i + 1 : previous) + ".");
+                    if (!overwriteExisting) continue;
+                }
+                origins[key] = i + 1;
+                result[key] = value;
             }
 
             return result;
@@ -134,140 +167,115 @@ namespace MSC_Localization_Core
         }
 
         /// <summary>
-        /// Parse INI-style category-based file with [categoryName] sections
-        /// Used for teletext translations with category-based + index-based lookups
-        /// Returns both dictionary-based and list-based (index-based) translations
+        /// Parse INI-style category-based file with [categoryName] sections.
+        /// Multi-line keys/values are normalized via NormalizeMultiLineKey so that
+        /// per-line trailing whitespace authored in the file does not break exact-match
+        /// lookups against the game's runtime strings.
         /// </summary>
         public static void ParseCategoryBasedFile(
             string filePath,
             out Dictionary<string, Dictionary<string, string>> categoryTranslations,
             out Dictionary<string, List<string>> indexBasedTranslations)
         {
-            ParseCategoryLines(ReadLines(filePath), out categoryTranslations, out indexBasedTranslations);
+            indexBasedTranslations = new Dictionary<string, List<string>>();
+            ParseCategoryLines(ReadLines(filePath), out categoryTranslations, filePath, indexBasedTranslations);
         }
 
         internal static void ParseCategoryLines(string[] lines,
             out Dictionary<string, Dictionary<string, string>> categoryTranslations,
-            out Dictionary<string, List<string>> indexBasedTranslations)
+            string filePath = null, Dictionary<string, List<string>> indexed = null)
         {
             categoryTranslations = new Dictionary<string, Dictionary<string, string>>();
-            indexBasedTranslations = new Dictionary<string, List<string>>();
             if (lines == null) return;
 
-            try
+            Dictionary<string, string> current = null;
+            List<string> currentIndex = null;
+            var keys = new List<string>();
+            var values = new List<string>();
+            var origins = new Dictionary<string, int>();
+            int firstLine = 0;
+            bool readingValue = false;
+
+            // The extra empty line flushes a final multi-line entry without a trailing newline.
+            for (int i = 0; i <= lines.Length; i++)
             {
-                string currentCategory = null;
-                Dictionary<string, string> currentDict = null;
-                List<string> currentIndexList = null;
-                int loadedCount = 0;
-
-                List<string> keyLines = new List<string>();
-                List<string> valueLines = new List<string>();
-                bool readingValue = false;
-
-                for (int i = 0; i < lines.Length; i++)
+                string line = i < lines.Length ? lines[i] : "";
+                string trimmed = line.Trim();
+                if (trimmed.StartsWith("#", StringComparison.Ordinal)
+                    || trimmed.StartsWith("//", StringComparison.Ordinal)) continue;
+                bool header = trimmed.StartsWith("[", StringComparison.Ordinal)
+                    && trimmed.EndsWith("]", StringComparison.Ordinal);
+                if (header || trimmed.Length == 0)
                 {
-                    string line = lines[i];
-                    string trimmed = line.Trim();
-
-                    // Skip comments
-                    if (trimmed.StartsWith("#"))
-                        continue;
-
-                    // Check for category header [categoryName]
-                    if (trimmed.StartsWith("[") && trimmed.EndsWith("]"))
+                    if (keys.Count > 0)
                     {
-                        // Save previous entry if exists
-                        if (keyLines.Count > 0 && currentDict != null)
-                        {
-                            SaveEntry(currentDict, currentIndexList, keyLines, valueLines, ref loadedCount);
-                        }
-
-                        keyLines.Clear();
-                        valueLines.Clear();
-                        readingValue = false;
-
-                        currentCategory = trimmed.Substring(1, trimmed.Length - 2);
-
-                        if (!categoryTranslations.ContainsKey(currentCategory))
-                            categoryTranslations[currentCategory] = new Dictionary<string, string>();
-
-                        if (!indexBasedTranslations.ContainsKey(currentCategory))
-                            indexBasedTranslations[currentCategory] = new List<string>();
-
-                        currentDict = categoryTranslations[currentCategory];
-                        currentIndexList = indexBasedTranslations[currentCategory];
-                        continue;
-                    }
-
-                    // Skip empty lines outside of key/value context
-                    if (string.IsNullOrEmpty(trimmed))
-                    {
-                        // Empty line between entries - save current entry
-                        if (keyLines.Count > 0 && currentDict != null)
-                        {
-                            SaveEntry(currentDict, currentIndexList, keyLines, valueLines, ref loadedCount);
-                            keyLines.Clear();
-                            valueLines.Clear();
-                            readingValue = false;
-                        }
-                        continue;
-                    }
-
-                    // Check if this line is just "=" (separator)
-                    if (trimmed == "=")
-                    {
-                        readingValue = true;
-                        continue;
-                    }
-
-                    // Check if line contains unescaped "=" (single-line format)
-                    int equalsIndex = FindKeyValueSeparatorIndex(line);
-                    if (equalsIndex > 0 && !readingValue)
-                    {
-                        // Single-line teletext entries do not carry meaningful boundary
-                        // whitespace. Normalize keys the same way runtime lookups do.
-                        string key = NormalizeMultiLineKey(UnescapeString(line.Substring(0, equalsIndex)));
-                        string value = UnescapeString(line.Substring(equalsIndex + 1)).Trim();
-
-                        if (!string.IsNullOrEmpty(key) && currentDict != null)
-                        {
-                            currentDict[key] = value;
-                            currentIndexList.Add(value); // Add to index list in order
-                            loadedCount++;
-                        }
-                        continue;
-                    }
-
-                    // Accumulate lines for multi-line key or value
-                    if (currentDict != null)
-                    {
-                        if (readingValue)
-                        {
-                            valueLines.Add(line);
-                        }
+                        if (!readingValue)
+                            TranslationDiagnostics.Error(filePath, firstLine, "Falta uma linha com '=' no bloco de teletexto.");
                         else
-                        {
-                            keyLines.Add(line);
-                        }
+                            StoreCategoryEntry(current, currentIndex, string.Join("\n", keys.ToArray()),
+                                string.Join("\n", values.ToArray()), origins, filePath, firstLine);
+                        keys.Clear();
+                        values.Clear();
+                        readingValue = false;
                     }
+                    if (header)
+                    {
+                        string category = trimmed.Substring(1, trimmed.Length - 2).Trim();
+                        if (category.Length == 0)
+                            TranslationDiagnostics.Error(filePath, i + 1, "Categoria vazia.");
+                        if (!categoryTranslations.TryGetValue(category, out current))
+                            categoryTranslations[category] = current = new Dictionary<string, string>();
+                        if (indexed != null && !indexed.TryGetValue(category, out currentIndex))
+                            indexed[category] = currentIndex = new List<string>();
+                    }
+                    continue;
                 }
 
-                // Save last entry if exists
-                if (keyLines.Count > 0 && currentDict != null)
+                if (current == null)
                 {
-                    SaveEntry(currentDict, currentIndexList, keyLines, valueLines, ref loadedCount);
+                    TranslationDiagnostics.Error(filePath, i + 1, "Falta a categoria do teletexto.");
+                    continue;
                 }
-
-                CoreConsole.Print($"[TranslationFileParser] Carregou {loadedCount} traduções por categoria de {categoryTranslations.Count} categorias");
-            }
-            catch (Exception ex)
-            {
-                CoreConsole.Error($"[TranslationFileParser] Erro ao analisar arquivo por categoria: {ex.Message}");
+                if (readingValue)
+                {
+                    values.Add(line);
+                    continue;
+                }
+                if (trimmed == "=")
+                {
+                    if (keys.Count == 0) TranslationDiagnostics.Error(filePath, i + 1, "Bloco sem chave.");
+                    else readingValue = true;
+                    continue;
+                }
+                int separator = FindKeyValueSeparatorIndex(line);
+                if (separator >= 0 && keys.Count == 0)
+                {
+                    StoreCategoryEntry(current, currentIndex, line.Substring(0, separator), line.Substring(separator + 1),
+                        origins, filePath, i + 1);
+                    continue;
+                }
+                if (keys.Count == 0) firstLine = i + 1;
+                keys.Add(line);
             }
         }
 
-
+        private static void StoreCategoryEntry(Dictionary<string, string> current, List<string> index, string key, string value,
+            Dictionary<string, int> origins, string filePath, int line)
+        {
+            key = NormalizeMultiLineKey(UnescapeString(key));
+            value = UnescapeString(value).Trim();
+            if (key.Length == 0)
+            {
+                TranslationDiagnostics.Error(filePath, line, "Chave vazia no teletexto.");
+                return;
+            }
+            if (value.Length == 0) TranslationDiagnostics.Warn(filePath, line, "Tradução vazia no teletexto.");
+            if (origins.TryGetValue(key, out int previous))
+                TranslationDiagnostics.Warn(filePath, line, "Chave de teletexto repetida da linha " + previous + ".");
+            origins[key] = line;
+            current[key] = value;
+            index?.Add(value);
+        }
 
         /// <summary>
         /// Unescape special characters: \= -> =, \n -> newline
@@ -281,58 +289,29 @@ namespace MSC_Localization_Core
             return input.Replace("\\=", "=").Replace("\\n", "\n");
         }
 
-        // Normalize a possibly multi-line teletext key for matching: trim each
-        // line, drop empty spacer lines, and rejoin with '\n'. This makes authored
-        // keys resilient to positioning spaces and trailing whitespace in runtime
-        // strings while preserving the index fallback order separately.
+        // Normalize a (possibly multi-line) key for matching: trim each line, drop
+        // whitespace-only lines, rejoin with '\n'. This lets multi-line authored keys
+        // match the game's runtime strings even when the game adds positioning tabs/
+        // leading spaces (e.g. ajatus poems) or stray inner-line trailing whitespace
+        // (e.g. ulkomaat news pages).
         public static string NormalizeMultiLineKey(string input)
         {
             if (string.IsNullOrEmpty(input))
                 return input;
-
             if (input.IndexOf('\n') < 0)
                 return input.Trim();
-
             string[] parts = input.Split('\n');
-            StringBuilder builder = new StringBuilder(input.Length);
+            StringBuilder sb = new StringBuilder(input.Length);
             for (int i = 0; i < parts.Length; i++)
             {
                 string trimmed = parts[i].Trim();
                 if (trimmed.Length == 0)
                     continue;
-
-                if (builder.Length > 0)
-                    builder.Append('\n');
-                builder.Append(trimmed);
+                if (sb.Length > 0)
+                    sb.Append('\n');
+                sb.Append(trimmed);
             }
-
-            return builder.ToString();
+            return sb.ToString();
         }
-
-        /// <summary>
-        /// Helper method to save a multi-line entry
-        /// </summary>
-        private static void SaveEntry(Dictionary<string, string> dict, List<string> indexList, List<string> keyLines, List<string> valueLines, ref int count)
-        {
-            if (keyLines.Count == 0) return;
-
-            // Join lines with newlines, preserving original formatting
-            string key = string.Join("\n", keyLines.ToArray());
-            string value = valueLines.Count > 0 ? string.Join("\n", valueLines.ToArray()) : "";
-
-            // Keys get per-line normalization so multi-line runtime strings match even
-            // when the game adds positioning whitespace. Values keep authored line
-            // breaks with only outer whitespace stripped.
-            key = NormalizeMultiLineKey(UnescapeString(key));
-            value = UnescapeString(value).Trim();
-
-            if (!string.IsNullOrEmpty(key))
-            {
-                dict[key] = value;
-                indexList.Add(value); // Add to index list in order
-                count++;
-            }
-        }
-
     }
 }

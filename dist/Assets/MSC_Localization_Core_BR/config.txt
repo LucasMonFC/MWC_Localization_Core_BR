@@ -5,17 +5,18 @@ LANGUAGE_CODE = pt-BR
 FugazOne-Regular = FugazOne-Regular
 Heebo-Black = Heebo-Black
 AlfaSlabOne-Regular = AlfaSlabOne-Regular
-ArchivoBlack-Regular = ArchivoBlack-Regular
 Cour10Bd = Cour10Bd
 RAGE = RAGE
-Alphabetized = Alphabetized
-Dosis-SemiBold = Dosis-SemiBold
-Dosis-SemiBold LowCase = Dosis-SemiBold
+Dosis-SemiBold = Dosis-SemiBold LowCase
+Dosis-SemiBold LowCase = Dosis-SemiBold LowCase
 VT323-Regular = VT323-Regular
 DroidSerif-Bold = DroidSerif-Bold
 PlayfairDisplay-Bold = PlayfairDisplay-Bold
 WalterTurncoat-Regular = WalterTurncoat-Regular
-BLUEHIGD = Blue-Highway-D
+BLUEHIGD = BLUEHIGD
+LCD = LCD
+LCDM2B__ = LCDM2B__
+LiquidCrystal-BoldItalic = LiquidCrystal-BoldItalic
 
 [POSITION_ADJUSTMENTS]
 ## Options

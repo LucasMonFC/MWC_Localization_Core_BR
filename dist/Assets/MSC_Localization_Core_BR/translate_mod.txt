@@ -50,11 +50,11 @@ LCD DISPLAY = TELA DE LCD
 OPEN SHOP CATALOG = ABRIR CATÁLOGO DE LOJA
 DONNERTECH INFO PANEL = DONNERTECH INFO PANEL
 CHIPO = CHIPO
-INSERT CHIP = INSERT CHIP
+INSERT CHIP = INSERIR CHIP
 PRESS [F] TO OPEN PROGRAMMER = PRESSIONE [F] PARA ABRIR O PROGRAMADOR
 PRESS [RIGHT MOUSE] TO REMOVE CHIP = PRESSIONE [MOUSE DIREITO] PARA REMOVER CHIP
-PRESS [F] TO UNPACK FUEL INJECTOR = PRESSIONE [F] PARA DESEMBALAR O INJETOR DE COMBUSTÍVEL}
-PRESS [F] TO UNPACK THROTTLE BODY = PRESSIONE [F] PARA DESEMBALAR O CORPO DO ACELERADOR
+PRESS [F] TO UNPACK FUEL INJECTOR = PRESSIONE [F] PARA DESEMBALAR O INJETOR DE COMBUSTÍVEL
+PRESS [F] TO UNPACK THROTTLE BODY = PRESSIONE [F] PARA DESEMBALAR O CORPO DE ACELERAÇÃO
 PORTABLE TV = TV PORTAVEL
 PORTABLE TV REMOTE = TV PORTAVEL CONTROLE REMOTO
 BACKPACK 499 MK = MOCHILA 499 МК
@@ -67,7 +67,6 @@ VAN BODY = CORPO DA VAN
 FUEL TANK HATCH = PORTA DO TANQUE DE COMBUSTÍVEL
 REAR DOOR = PORTA DE TRÁS
 MOP = MOP
-CAMPINGSTOVE = FOGÃO DE CAMPISMO
 RUSCKO RESTORATION: 29 999 MK = RESTAURAÇÃO DO RUSCKO: 29 999 МК 
 PICK UP RUSCKO KEY = PEGUE A CHAVE RUSCKO
 DETONATOR = DETONADOR
@@ -89,8 +88,6 @@ BUY SHED - 1999MK = COMPRAR GALPÃO 1999 MK
 ROOF RACK = BAGAGEIRO DE TETO
 TRUNK RACK = SUPORTE DE BAGAGEIRO
 LARGE ROOF RACK = BAGAGEIRO DE TETO
-TURN ON = LIGAR
-TURN OFF = DESLIGAR
 rear right door = PORTA DIREITA
 rear left door = PORTA ESQUERDA
 fold seat = ASSENTO DOBRÁVEL
@@ -173,11 +170,11 @@ Damage: <b><color\=red>{0}</color>%</b> = Dano: <b><color=red>{0}</color>%</b>
 Fine: <color\=Red>-{0}</color> MK (Missing Boxes) = Multa: <color=Red>-{0}</color> MK (Caixas faltando)
 Fine: <color\=Red>-{0}</color> MK (Damage) = Multa: <color=Red>-{0}</color> MK (Dano)
 Fine: <color\=Red>-{0}</color> MK (P. Tax) = Multa: <color=Red>-{0}</color> MK (Taxa postal)
+Payment: {0} MK = Pagamento: {0} MK
+Est. Payment: {0} MK = Pagamento estimado: {0} MK
 Payment: <color\=green>{0}</color> MK = Pagamento: <color=green>{0}</color> MK
 Payment: <color\=red>{0}</color> MK = Pagamento: <color=red>{0}</color> MK
 Est. Payment: <color\=green>{0}</color> MK = Pagamento estimado: <color=green>{0}</color> MK
-Payment: {0} MK = Pagamento: {0} MK
-Est. Payment: {0} MK = Pagamento estimado: {0} MK
 Good job = Bom trabalho
 <color\=orange>Be a little more careful next time</color> = <color=orange>Tenha um pouco mais de cuidado da próxima vez</color>
 <color\=red>Start taking out the money, you're paying for that.</color> = <color=red>Vá tirando o dinheiro, você vai pagar por isso.</color>
@@ -294,7 +291,7 @@ Slot: Bedroom, bathroom = QUARTO, BANHEIRO
 //CD Player Enhanced
 Rack for 10 CDs - 50 MK = RACK PARA 10 CDS - 50 MK
 Rack for 10 CDs = RACK PARA 10 CDS
-cd case ({0}) = CD {0}
+cd case ({0}) = ESTOJO DE CD ({0})
 cd case (7) = CD 6
 cd case (8) = CD 7
 cd case (9) = CD 7
@@ -637,7 +634,6 @@ chromed hubcap = CALOTA CROMADA
 wheel hub = CUBO DE RODA
 lx hubcap = CALOTA LX
 WINDOW DEFROST = DESCONGELAMENTO DE JANELA
-CLOSE WINDOW = FECHAR A JANELA
 DISCONNECT DOOR LIGHT WIRE = DESCONECTE O FIO DA LUZ DA PORTA
 CONNECT DOOR LIGHT WIRE = CONECTE O FIO DA LUZ DA PORTA
 ashtray amp = AMPLIFICADOR DE CINZEIRO
@@ -903,7 +899,6 @@ DonnerTechRacing Turbocharger = TURBOCOMPRESSOR DONNERTECHRACING
 Buy = COMPRAR
 Checkout = FINALIZAR COMPRA
 Back = VOLTAR
-Close = FECHAR
 Cart = CARRINHO
 Parts = PECAS
 Money: = DINHEIRO:
@@ -1089,8 +1084,8 @@ canned beer = CERVEJA EM LATA
 Empty Can = LATA VAZIA
 waste = FUNDO DA LATA
 can carrier = Porta-latas
-Can Carrier {0} mk = Porta-latas {0} mk
-Sell aluminium scrap - {0} mk = Venda de sucata de alumínio - {0} mk
+Can Carrier {0} mk = Porta-latas {0} MK
+Sell aluminium scrap - {0} mk = Venda de sucata de alumínio - {0} MK
 Cooler Box = Caixa refrigeradora
 Cooler Box 50 mk = CAIXA REFRIGERADORA 50 MK
 Cooler = CAIXA REFRIGERADORA
@@ -1107,13 +1102,11 @@ UNLOCK = DESTRANCAR
 OPEN/CLOSE WINDOW = ABRIR/FECHAR JANELA
 REPAIR DENT = REPARAR AMASSADO
 REPLACE HEADLIGHT = TROCAR FAROL
-UNBUCKLE LAPBELT = SOLTAR CINTO
 BLOWER MODE = MODO DO VENTILADOR
 BRIBE LINDELL 1000MK\n(73' FERNDALE SUBURBAN) = SUBORNAR LINDELL 1000 MK\n(73' FERNDALE SUBURBAN)
 "DOOROPEN" | ON | OFF = PORTA ABERTA
 DOOROPEN | "ON" | OFF = LIGADO
 DOOROPEN | ON | "OFF" = DESLIGADO
-wheel steel = RODA DE AÇO
 wheel steel = RODA DE AÇO
 wheel fivestar = RODA CINCO PONTAS
 wheel drag (front) = RODA DRAG DIANTEIRA
@@ -1207,7 +1200,7 @@ Unpack Items = DESEMPACOTAR
 PERAJARVI ELECTRICITY = ELETRICIDADE
 
 //Stock Hayosiko
-shelf = PRATELEIRA
+shelf = ESTANTE
 bed = CAMA
 Stove = FOGÃO
 WIRE STOVE = COLOCAR FIO DA FORÇA NO FOGÃO
@@ -1227,7 +1220,6 @@ WIRE STOVE = COLOCAR FIO DA FORÇA NO FOGÃO
 "You're in no condition to drive." = "Você não está em condições de dirigir."
 "Well, fuck you then." = "Bom, então vai se ferrar."
 PAY 9500MK FOR REHABILITATION. = PAGUE 9500MK PARA REABILITAÇÃO DO SEU TIO-AVÓ
-TAKE KEYS = PEGUE A CHAVE
 rear seat = BANCO TRASEIRO
 FOLD SEAT BACK = ASSENTO DOBRÁVEL PARA TRÁS
 FOLDING SEAT BACK... = DOBRANDO ASSENTO PARA TRÁS...
@@ -1330,7 +1322,6 @@ KURJALA WHEEL COVER = CAPA DO VOLANTE KURJALA
 NIVALAN DASH COVER = CAPA DO PAINEL NIVALAN
 KURJALA DASH COVER = CAPA DO PAINEL KURJALA
 LOPELA WINE (200 MK) = VINHO LOPELA (200 MK)
-WINE BOTTLE = GARRAFA DE VINHO
 VIINA BOOZE (500 MK) = BEBIDA VIINA (500 MK)
 BOOZE BOTTLE = GARRAFA DE VIINA
 BEREZNIK SPIRIT (999 MK) = ESPÍRITO BEREZNIK (999 MK)
@@ -1465,7 +1456,6 @@ hayosiko square light left = FAROL QUADRADO ESQUERDO DO HAYOSIKO
 hayosiko round light right = FAROL REDONDO DIREITO DO HAYOSIKO
 hayosiko round light left = FAROL REDONDO ESQUERDO DO HAYOSIKO
 hayosiko front lip = SAIA DIANTEIRA DO HAYOSIKO
-xmas lights = LUZES DE NATAL
 highroof = TETO ALTO
 
 //Cassette Tapes
@@ -1473,7 +1463,7 @@ RACK FOR 12 CASSETTES - 60 MK = RACK PARA 12 CASSETES - 60 MK
 RACK FOR 24 CASSETTES - 120 MK = RACK PARA 24 CASSETES - 120 MK
 Cassette Rack ({0} tapes) = Porta-cassetes ({0} fitas)
 Put casette into rack = Coloque a fita no suporte
-Cassette Box ({0}) = CASSETE {0}
+Cassette Box ({0}) = CAIXA DE FITA CASSETE ({0})
 
 //ForestAddon
 TURN LIGHT ON = LIGAR A LUZ
@@ -1953,7 +1943,7 @@ Oh shit! What now? = Putz! E agora?
 That's enough for now. = Por enquanto já é o bastante.
 I don't feel like sitting in the pool. = Eu não estou com vontade de ficar sentado na piscina.
 You promised you'd get me home before {0}:00. = Você prometeu que me levaria para casa antes das {0}:00.
-You promised you'd get me home before {0}:00. If I could, I would go home alone. = Você prometeu me levar pra casa antes das {0}:00. Se eu pudesse… eu ia pra casa sozinha.
+You promised you'd get me home before {0}:00. If I could, I would go home alone. = Você prometeu que me levaria para casa antes das {0}:00. Se eu pudesse… eu ia pra casa sozinha.
 You were supposed to take me home before {0}:00. If I could, I would go home alone. = Você devia ter me levado pra casa antes das {0}:00. Se eu pudesse… eu ia pra casa sozinha.
 I earned {0} mk for filling {1} boxes. It's a pretty unprofitable job, don't you think? =  Eu ganhei {0} mk por encher {1} caixas. É um trabalho bem pouco lucrativo, você não acha?
 I earned {0} mk for filling 1 box. It's a pretty unprofitable job, don't you think? =  Eu ganhei {0} mk por encher 1 caixa. É um trabalho bem pouco lucrativo, você não acha?
@@ -2088,8 +2078,6 @@ Pike = PEIXE
 Trout = TRUTA
 Salmon = SALMÃO
 Bottle = GARRAFA
-Empty Bottle = GARRAFA VAZIA
-Empty bottle = GARRAFA VAZIA
 empty bottle(Clone) = GARRAFA VAZIA
 perch = PERCA
 trout = TRUTA
@@ -2151,7 +2139,6 @@ Trophy Perch[{0}kg] did not win the derby. Got {1}MK = A perca troféu de {0} kg
 Trophy Pike[{0}kg] did not win the derby. Got {1}MK = O peixe troféu de {0} kg não venceu o derby. Recebeu {1} MK
 Trophy Trout[{0}kg] did not win the derby. Got {1}MK = A truta troféu de {0} kg não venceu o derby. Recebeu {1} MK
 Trophy Salmon[{0}kg] did not win the derby. Got {1}MK = O salmão troféu de {0} kg não venceu o derby. Recebeu {1} MK
-OPEN = ABRIR
 CLOSED = FECHADO
 Fish Market = Mercado Peixes
 Mon-Sat 8am-7pm = Seg-Sáb 8h-19h
@@ -2190,7 +2177,7 @@ ROAD DRIVER = MOTORISTA DA ESTRADA
 
 // [DonnerTechRacing ECUs]
 PRESS [F] TO OPEN PROGRAMMER PRESS [RIGHT MOUSE] TO REMOVE CHIP = PRESSIONE [F] PARA ABRIR O PROGRAMADOR DE CHIP \nPRESSIONE [BOTÃO DIREITO] PARA REMOVER O CHIP
-PRESS [F] TO UNPACK FUEL INJECTOR {0} = PRESSIONE [F] PARA DESEMBALAR INJETOR DE COMBUSTÍVEL {0}
+PRESS [F] TO UNPACK FUEL INJECTOR {0} = PRESSIONE [F] PARA DESEMBALAR O INJETOR DE COMBUSTÍVEL {0}
 PRESS [F] TO UNPACK THROTTLE BODY {0} = PRESSIONE [F] PARA DESEMBALAR O CORPO DE ACELERAÇÃO {0}
 UP = CIMA
 DOWN = BAIXO
@@ -2450,7 +2437,6 @@ SOCKET 14MM = SOQUETE (14)
 SOCKET 15MM = SOQUETE (15)
 AKKU ISKUAVAIN = CHAVE DE IMPACTO NOKKA
 NOKKA BATTERY PACK = BATERIA NOKKA
-REMOVE BATTERY = REMOVER BATERIA
 
 //Final Lista de MODs
 
@@ -2661,7 +2647,7 @@ NOT ENOUGH MONEY - {0} MK = DINHEIRO INSUFICIENTE - {0} MK
 GIVE BEER CASE ({0}/3) = ENTREGAR CAIXA DE CERVEJA ({0}/3)
 BEER CASES {0}/3 = CAIXAS DE CERVEJA: {0}/3
 KARTPARTS - ON BREAK ({0} S) = KARTPARTS - INTERVALO ({0} S)
-PAID {0} MK - SOCKETS RENTED = SOQUETES ALUGADOS POR {0} MK
+PAID {0} MK - SOCKETS RENTED = PAGOU {0} MK PELO ALUGUEL DOS SOQUETES
 PAID {0} MK = PAGOU {0} MK
 UNTO - KARTPARTS - {0} MK = UNTO - KARTPARTS - TOTAL: {0} MK
 RESURFACE {0} / {1} MK = RETIFICAR {0} / {1} MK

@@ -169,12 +169,12 @@ namespace MSC_Localization_Core
             }
 
             // Translate array contents using existing translation dictionaries
-            int translatedCount = 0;
-            translatedCount += TranslatePreFillStringList(proxy);
-
+            int prefilled = TranslatePreFillStringList(proxy);
             ArrayList arrayList = proxy.arrayList;
             if (arrayList == null)
-                return translatedCount;
+                return prefilled;
+
+            int translatedCount = 0;
 
             for (int i = 0; i < arrayList.Count; i++)
             {
@@ -193,12 +193,10 @@ namespace MSC_Localization_Core
                 }
             }
 
-            if (translatedCount > 0)
-            {
-                CoreConsole.Print($"[ArrayListProxyHandler] Traduziu {translatedCount}/{arrayList.Count} itens em {arrayKey}");
-            }
+            if (translatedCount > 0 || prefilled > 0)
+                CoreConsole.Print($"[ArrayListProxyHandler] Traduziu {translatedCount}/{arrayList.Count} itens e {prefilled} valores iniciais em {arrayKey}");
 
-            return translatedCount;
+            return translatedCount + prefilled;
         }
 
         // Monitor configured arrays that may appear or populate after scene initialization.

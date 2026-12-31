@@ -1,6 +1,5 @@
 using System.Collections;
 using System.Collections.Generic;
-using System.IO;
 using System.Reflection;
 using UnityEngine;
 
@@ -20,7 +19,6 @@ namespace MSC_Localization_Core
         public bool IsComplete { get { return processedPaths.Count >= targetPaths.Count; } }
 
         private TranslationDictionary sharedTranslations;
-        private string teletextFilePath;
 
         // Stable reference used by injected actions. F8 reload clears/refills it in place.
         private readonly Dictionary<string, string> teletextTranslations = new Dictionary<string, string>();
@@ -36,11 +34,10 @@ namespace MSC_Localization_Core
         public void Initialize(TranslationContext ctx)
         {
             sharedTranslations = ctx.Translations;
-            teletextFilePath = Path.Combine(ctx.AssetsFolder, "translate_teletext.txt");
-            var lines = TranslationFileParser.ReadLines(teletextFilePath);
-            LoadTeletextLines(lines);
-            // Teletext file also carries placeholder FSM patterns shared across the dictionary.
-            sharedTranslations.LoadPatterns(teletextFilePath, lines);
+            teletextTranslations.Clear();
+            if (ctx.PreparedTeletext == null) return;
+            foreach (var entry in ctx.PreparedTeletext)
+                teletextTranslations[entry.Key] = entry.Value;
         }
 
         public int InitialPass()
@@ -66,18 +63,8 @@ namespace MSC_Localization_Core
 
         public void LoadTeletextTranslations(string filePath)
         {
-            LoadTeletextLines(TranslationFileParser.ReadLines(filePath));
-        }
-
-        private void LoadTeletextLines(string[] lines)
-        {
-            Dictionary<string, Dictionary<string, string>> loadedCategoryTranslations;
-            Dictionary<string, List<string>> ignoredIndexTranslations;
-            TranslationFileParser.ParseCategoryLines(
-                lines,
-                out loadedCategoryTranslations,
-                out ignoredIndexTranslations);
-
+            TranslationFileParser.ParseCategoryLines(TranslationFileParser.ReadLines(filePath),
+                out var loadedCategoryTranslations, filePath);
             teletextTranslations.Clear();
             foreach (Dictionary<string, string> category in loadedCategoryTranslations.Values)
             {

@@ -77,8 +77,10 @@
     <Compile Include="CoreConsole.cs" />
     <Compile Include="LateUpdateHandler.cs" />
     <Compile Include="LocalizationConfig.cs" />
+    <Compile Include="LocalizationConstants.cs" />
     <Compile Include="LocalizationUtils.cs" />
     <Compile Include="FsmGuiTranslator.cs" />
+    <Compile Include="FsmUtils.cs" />
     <Compile Include="ModTextTranslator.cs" />
     <Compile Include="FsmTextHook.cs" />
     <Compile Include="FsmTextHook.BuiltInTargets.cs" />
@@ -91,6 +93,7 @@
     <Compile Include="TextureReplacementSurface.cs" />
     <Compile Include="TranslationDictionary.cs" />
     <Compile Include="TranslationFileParser.cs" />
+    <Compile Include="TranslationPack.cs" />
     <Compile Include="TranslationPattern.cs" />
     <Compile Include="TranslationSurface.cs" />
   </ItemGroup>

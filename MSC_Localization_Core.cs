@@ -2,7 +2,6 @@ using MSCLoader;
 using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
-using System.IO;
 
 namespace MSC_Localization_Core
 {
@@ -19,22 +18,17 @@ namespace MSC_Localization_Core
         public override string ID => "MSC_Localization_Core_BR";
         public override string Name => "MSC_Localization_Core";
         public override string Author => "LucasMonOficial";
-        public override string Version => "1.2.6";
+        public override string Version => "1.2.7";
         public override string Description => "Núcleo de localização multilíngue para My Summer Car";
         public override Game SupportedGames => Game.MySummerCar;
 
-        private static readonly string[] MainTranslationFiles = new string[]
-        {
-            "translate.txt",
-            "translate_mod.txt"
-        };
-
         // Shared state
-        private TranslationDictionary translations = new TranslationDictionary();
-        private Dictionary<string, Font> customFonts = new Dictionary<string, Font>();
+        private TranslationDictionary translations;
+        private Dictionary<string, Font> customFonts;
         private LocalizationConfig config;
         private TextMeshTranslator translator;
-        private TranslationContext ctx;
+        private string assetsFolder;
+        private HashSet<string> loadedFiles;
         private List<ITranslationSurface> surfaces;
 
         // Scene state (formerly SceneTranslationManager).
@@ -51,7 +45,6 @@ namespace MSC_Localization_Core
 
         // Font bundle (static so it persists across MSCLoader instance recreation)
         private static AssetBundle fontBundle;
-        private bool hasLoadedTranslations = false;
 
         // MSCLoader settings
         private const string ReloadKeyDisplayPrefix = "Atalho atual de recarga: ";
@@ -126,31 +119,24 @@ namespace MSC_Localization_Core
         private void Mod_OnMenuLoad()
         {
             ModConsole.Print($"[{Name}] Menu principal carregado - inicializando núcleo de localização...");
-
-            translations = new TranslationDictionary();
-            customFonts = new Dictionary<string, Font>();
-
-            config = new LocalizationConfig();
-            config.LoadConfig(Path.Combine(ModLoader.GetModAssetsFolder(this), "config.txt"));
-
-            CoreConsole.Initialize(showDebugLogs, showWarningLogs);
-
+            assetsFolder = ModLoader.GetModAssetsFolder(this);
+            // The loader can enter the menu before Update observes the scene change.
+            if (surfaces != null)
+            {
+                ResetScene();
+                foreach (var surface in surfaces) surface.ClearTranslations();
+            }
+            else LocalizationUtils.PruneCaches();
             translatedScenes.Clear();
-            currentScene = string.Empty;
-            lastLevel = int.MinValue;
+            currentScene = "MainMenu";
+            lastLevel = Application.loadedLevel;
 
-            LoadCustomFonts();
-
+            var pack = ReadPack(null, out var fonts);
+            config = pack.Config;
+            translations = pack.Translations;
+            customFonts = fonts;
+            loadedFiles = pack.LoadedFiles;
             translator = new TextMeshTranslator(translations, customFonts, config);
-
-            LoadAllMainTranslationFiles();
-
-            ctx = new TranslationContext(
-                translations,
-                customFonts,
-                config,
-                translator,
-                ModLoader.GetModAssetsFolder(this));
 
             textureReplacementSurface = new TextureReplacementSurface(
                 () => loadTextureMods != null && loadTextureMods.GetValue(),
@@ -169,8 +155,7 @@ namespace MSC_Localization_Core
                 textureReplacementSurface,
             };
 
-            for (int i = 0; i < surfaces.Count; i++)
-                surfaces[i].Initialize(ctx);
+            InitializeSurfaces(pack);
 
             CoreConsole.Print($"[{Name}] Atalho de recarga atual: {GetReloadKeybindLabel()}");
             CoreConsole.Print($"[{Name}] Traduzindo Menu Principal...");
@@ -189,7 +174,8 @@ namespace MSC_Localization_Core
         private void Mod_PostLoad()
         {
             ModConsole.Print($"[{Name}] Jogo totalmente carregado - traduzindo...");
-            LocalizationUtils.PruneCaches();
+            EnterScene("GAME");
+            lastLevel = Application.loadedLevel;
             TranslateScene();
             MarkSceneTranslated("GAME");
             RunSurfaceInitialPasses(null);
@@ -206,47 +192,21 @@ namespace MSC_Localization_Core
         {
             UpdateReloadKeyDisplay();
 
-            if (!hasLoadedTranslations || isReloading)
+            // Even a partially loaded first pack has surfaces and can recover through F8.
+            if (surfaces == null || isReloading)
                 return;
 
-            if (reloadKey != null && reloadKey.GetKeybindDown())
+            // Process transitions first so a simultaneous F8 cannot reuse the previous scene's caches.
+            int level = Application.loadedLevel;
+            if (level == lastLevel && level >= 0)
             {
-                StartReloadTranslations();
+                if (reloadKey != null && reloadKey.GetKeybindDown()) StartReloadTranslations();
                 return;
             }
-
-            // MSC assigns a distinct build index to each scene.
-            int level = Application.loadedLevel;
-            if (level >= 0 && level == lastLevel) return;
             string sceneName = Application.loadedLevelName;
             if (string.IsNullOrEmpty(sceneName)) return;
             lastLevel = level;
-            bool sceneChanged = UpdateScene(sceneName);
-
-            if (sceneChanged)
-            {
-                LocalizationUtils.PruneCaches();
-
-                if (lateUpdateHandler != null)
-                    lateUpdateHandler.ClearCache();
-                if (translator != null)
-                    translator.ClearRuntimeCaches();
-
-                if (surfaces != null)
-                {
-                    for (int i = 0; i < surfaces.Count; i++)
-                        surfaces[i].Reset();
-                }
-
-                if (lateUpdateHandlerObject != null)
-                {
-                    Object.Destroy(lateUpdateHandlerObject);
-                    lateUpdateHandlerObject = null;
-                    lateUpdateHandler = null;
-                }
-
-                CoreConsole.Print($"[{Name}] Cena alterada para '{sceneName}' - caches limpos");
-            }
+            EnterScene(sceneName);
 
             // Run the early pass once per scene. F8 owns its own pass while reloading.
             if (sceneName == "MainMenu" && ShouldTranslateScene("MainMenu"))
@@ -292,6 +252,7 @@ namespace MSC_Localization_Core
             if (reloadKeyDisplay == null || reloadKey == null)
                 return;
 
+            // GetKeybindValue formats an enum as text. Only do that on a real change.
             if (lastKey == reloadKey.GetKeyValue && lastModifier == reloadKey.GetModifierValue)
                 return;
 
@@ -361,18 +322,25 @@ namespace MSC_Localization_Core
             handler.Initialize(this);
         }
 
-        // Scene tracking (formerly SceneTranslationManager). Leaving a known scene
-        // clears its translated flag so returning to it re-runs the initial pass.
-        private bool UpdateScene(string newScene)
+        private void EnterScene(string sceneName)
         {
-            if (string.IsNullOrEmpty(newScene) || currentScene == newScene)
-                return false;
+            if (currentScene == sceneName) return;
+            translatedScenes.Remove(currentScene);
+            currentScene = sceneName;
+            ResetScene();
+            CoreConsole.Print($"[{Name}] Cena alterada para '{sceneName}' - caches limpos");
+        }
 
-            if (!string.IsNullOrEmpty(currentScene))
-                translatedScenes.Remove(currentScene);
-
-            currentScene = newScene;
-            return true;
+        private void ResetScene()
+        {
+            LocalizationUtils.PruneCaches();
+            config.ClearTextAdjustmentCaches();
+            if (lateUpdateHandler != null) lateUpdateHandler.ClearCache();
+            translator.ClearRuntimeCaches();
+            foreach (var surface in surfaces) surface.Reset();
+            if (lateUpdateHandlerObject != null) Object.Destroy(lateUpdateHandlerObject);
+            lateUpdateHandlerObject = null;
+            lateUpdateHandler = null;
         }
 
         private bool ShouldTranslateScene(string scene) { return !translatedScenes.Contains(scene); }
@@ -409,41 +377,28 @@ namespace MSC_Localization_Core
             }
         }
 
-        private void LoadAllMainTranslationFiles()
+        private TranslationPack ReadPack(HashSet<string> previous, out Dictionary<string, Font> fonts)
         {
-            string assets = ModLoader.GetModAssetsFolder(this);
-            foreach (string fileName in MainTranslationFiles)
+            bool audioEnabled = enableExpandedAudioSubtitles == null || enableExpandedAudioSubtitles.GetValue();
+            var loadedFonts = new Dictionary<string, Font>();
+            var pack = TranslationPack.Load(assetsFolder, previous, audioEnabled, candidate =>
             {
-                string path = Path.Combine(assets, fileName);
-                var lines = TranslationFileParser.ReadLines(path);
-                if (lines == null)
-                {
-                    CoreConsole.Warning($"[{Name}] Arquivo de tradução não encontrado: {path}");
-                    continue;
-                }
-
-                Dictionary<string, string> loaded = TranslationFileParser.ParseKeyValueLines(
-                    lines,
-                    normalizeKeys: true,
-                    overwriteExisting: true);
-                translations.AddAll(loaded);
-                translations.LoadPatterns(path, lines);
-
-                hasLoadedTranslations = true;
-                CoreConsole.Print($"[{Name}] Carregou {loaded.Count} traduções de {fileName} ({translations.Count} no total)");
-            }
+                // The first config.txt summary precedes the console filters.
+                if (previous == null) CoreConsole.Initialize(showDebugLogs, showWarningLogs);
+                LoadCustomFonts(candidate, loadedFonts);
+            });
+            fonts = loadedFonts;
+            return pack;
         }
 
-        bool LoadCustomFonts()
+        private void LoadCustomFonts(LocalizationConfig candidate, Dictionary<string, Font> fonts)
         {
             CoreConsole.Print($"[{Name}] Carregando fontes...");
-
-            if (config.FontMappings.Count == 0)
+            if (candidate.FontMappings.Count == 0)
             {
                 CoreConsole.Print($"[{Name}] Nenhum mapeamento de fonte configurado - usando fontes padrão");
-                return false;
+                return;
             }
-
             try
             {
                 if (fontBundle == null)
@@ -451,44 +406,62 @@ namespace MSC_Localization_Core
                     fontBundle = LoadAssets.LoadBundle(this, "fonts.unity3d");
                     CoreConsole.Print($"[{Name}] Bundle carregado, resultado: {(fontBundle == null ? "NULL" : "NOT NULL")}");
                 }
-
                 if (fontBundle == null)
                 {
-                    CoreConsole.Warning($"[{Name}] Falha ao carregar bundle de fontes");
-                    return false;
+                    TranslationDiagnostics.Error("fonts.unity3d", 0, "Não foi possível carregar o pacote de fontes.");
+                    return;
                 }
-
-                foreach (var pair in config.FontMappings)
+                foreach (var pair in candidate.FontMappings)
                 {
-                    if (string.IsNullOrEmpty(pair.Key) || string.IsNullOrEmpty(pair.Value))
-                        continue;
-
                     Font font = fontBundle.LoadAsset(pair.Value, typeof(Font)) as Font;
                     if (font != null)
                     {
-                        customFonts[pair.Key] = font;
+                        fonts[pair.Key] = font;
                         CoreConsole.Print($"[{Name}] Fonte carregada: {pair.Value} para {pair.Key}");
                     }
                     else
-                    {
-                        CoreConsole.Warning($"[{Name}] Falha ao carregar asset de fonte: {pair.Value}");
-                    }
+                        TranslationDiagnostics.Error("config.txt", candidate.FontLine(pair.Key),
+                            $"Fonte '{pair.Value}' ausente em fonts.unity3d.");
                 }
-
-                if (customFonts.Count > 0)
-                {
-                    CoreConsole.Print($"[{Name}] Carregou {customFonts.Count} fontes customizadas");
-                    return true;
-                }
-
-                CoreConsole.Warning($"[{Name}] Nenhuma fonte carregada do bundle");
-                return false;
+                if (fonts.Count > 0)
+                    CoreConsole.Print($"[{Name}] Carregou {fonts.Count} fontes customizadas");
             }
             catch (System.Exception ex)
             {
-                CoreConsole.Error($"[{Name}] Falha ao carregar fontes: {ex.Message}");
-                return false;
+                TranslationDiagnostics.Error("fonts.unity3d", 0, "Erro ao carregar fontes. " + ex.Message);
             }
+        }
+
+        private void InitializeSurfaces(TranslationPack pack)
+        {
+            var context = new TranslationContext(translations, customFonts, config, translator, assetsFolder)
+            {
+                PreparedTeletext = pack.Teletext,
+                PreparedSubtitles = pack.Subtitles
+            };
+            foreach (var surface in surfaces) surface.Initialize(context);
+        }
+
+        // No yields or file reads while the live objects are updated. Already injected
+        // HUD and teletext actions retain their references across the reload.
+        private void ApplyPack(TranslationPack pack, Dictionary<string, Font> fonts)
+        {
+            if (lateUpdateHandler != null) lateUpdateHandler.ClearCache();
+            foreach (var surface in surfaces)
+            {
+                surface.Reset();
+                surface.ClearTranslations();
+            }
+            LocalizationUtils.ClearCaches();
+            config.ClearTextAdjustmentCaches();
+            translator.PrepareForReload();
+            config.ReplaceWith(pack.Config);
+            translations.ReplaceWith(pack.Translations);
+            loadedFiles = pack.LoadedFiles;
+            customFonts.Clear();
+            foreach (var entry in fonts) customFonts[entry.Key] = entry.Value;
+            translator.RebuildFontLookup();
+            InitializeSurfaces(pack);
         }
 
         private sealed class ReloadTranslationsHandler : MonoBehaviour
@@ -505,88 +478,51 @@ namespace MSC_Localization_Core
             isReloading = true;
             int reloadLevel = Application.loadedLevel;
             string reloadScene = Application.loadedLevelName;
-            int reappliedCount = 0;
-            ProgressBarMode progressMode = BeginProgress("MSC Localization Core", 7, "Recarregando traduções...");
+            bool resumeScheduler = false;
+            ProgressBarMode progressMode = BeginProgress("MSC Localization Core", 4, "Validando traduções...");
             try
             {
                 CoreConsole.Print($"[{Name}] [F8] Recarregando traduções...");
                 yield return null;
+                if (Application.loadedLevel != reloadLevel || Application.loadedLevelName != reloadScene) yield break;
 
-                UpdateProgress(progressMode, 1, "Limpando caches...");
-                yield return null;
-
-                if (Application.loadedLevel != reloadLevel) yield break;
-
-                if (lateUpdateHandler != null) lateUpdateHandler.ClearCache();
-                translations.Clear();
-                translations.ResetPatterns();
-                if (surfaces != null)
+                if (audioSubtitles.HasSubtitles) loadedFiles.Add(SubtitleData.FileName);
+                var pack = ReadPack(loadedFiles, out var fonts);
+                if (pack.Errors != 0)
                 {
-                    // Restore positions and PlayMaker references before releasing the assets.
-                    foreach (var surface in surfaces)
-                    {
-                        surface.Reset();
-                        surface.ClearTranslations();
-                    }
-                }
-                LocalizationUtils.ClearCaches();
-                translator.ClearRuntimeCaches();
-                config.ClearTextAdjustmentCaches();
-
-                // Keep the data replacement atomic. A scene change must never see
-                // cleared dictionaries or partially initialized surfaces.
-                UpdateProgress(progressMode, 2, "Recarregando configuração e fontes...");
-
-                // Reload config + fonts + main translation files
-                config.LoadConfig(Path.Combine(ModLoader.GetModAssetsFolder(this), "config.txt"));
-                customFonts.Clear();
-                LoadCustomFonts();
-                translator.RebuildFontNameLookup();
-
-                UpdateProgress(progressMode, 3, "Recarregando arquivos de tradução...");
-                LoadAllMainTranslationFiles();
-
-                UpdateProgress(progressMode, 4, "Reinicializando superfícies...");
-
-                // Re-init surfaces (each loads its own translation files in Initialize)
-                if (surfaces != null)
-                {
-                    for (int i = 0; i < surfaces.Count; i++)
-                        surfaces[i].Initialize(ctx);
+                    string message = $"Recarga cancelada. {pack.Errors} erro(s).";
+                    CoreConsole.Print($"[{Name}] [F8] {message}");
+                    UpdateProgress(progressMode, 4, message + " " + pack.FirstError);
+                    yield break;
                 }
 
+                UpdateProgress(progressMode, 1, "Aplicando traduções e fontes...");
+                resumeScheduler = lateUpdateHandler != null;
+                ApplyPack(pack, fonts);
                 translatedScenes.Clear();
                 lastLevel = int.MinValue;
-
-                UpdateProgress(progressMode, 5, "Reaplicando traduções e fontes...");
                 yield return null;
-                if (Application.loadedLevel != reloadLevel) yield break;
+                if (Application.loadedLevel != reloadLevel || Application.loadedLevelName != reloadScene) yield break;
 
-                TextMesh[] allTextMeshes = LocalizationUtils.GetAllTextMeshesIncludingInactive();
+                UpdateProgress(progressMode, 2, "Atualizando os textos da cena...");
+                var meshes = LocalizationUtils.GetAllTextMeshesIncludingInactive();
                 const int batchSize = 64;
-                bool translate = reloadScene == "MainMenu" || reloadScene == "GAME"
-                    || reloadScene == "Intro" || reloadScene == "Ending";
-                for (int i = 0; i < allTextMeshes.Length; i++)
+                bool translate = reloadScene == "MainMenu" || reloadScene == "GAME" || reloadScene == "Intro" || reloadScene == "Ending";
+                int translated = 0, fontOnly = 0;
+                for (int i = 0; i < meshes.Length; i += batchSize)
                 {
-                    if (i > 0 && i % batchSize == 0)
+                    if (i > 0)
                     {
-                        UpdateProgress(progressMode, 5, "Reaplicando traduções e fontes... " + i + "/" + allTextMeshes.Length);
+                        UpdateProgress(progressMode, 2, $"Atualizando textos... {i}/{meshes.Length}");
                         yield return null;
                         if (Application.loadedLevel != reloadLevel) yield break;
                     }
-
-                    TextMesh tm = allTextMeshes[i];
-                    if (tm == null) continue;
-                    string path = LocalizationUtils.GetGameObjectPath(tm.gameObject);
-                    if (!translator.ApplySceneText(tm, path, translate, reapplyFonts: true, out _))
-                        continue;
-                    reappliedCount++;
+                    ApplyMeshes(meshes, i, System.Math.Min(i + batchSize, meshes.Length), translate,
+                        true, ref translated, ref fontOnly);
                 }
-
-                UpdateProgress(progressMode, 6, "Executando passes iniciais...");
+                UpdateProgress(progressMode, 3, "Executando passes iniciais...");
                 yield return null;
-                if (Application.loadedLevel != reloadLevel || Application.loadedLevelName != reloadScene)
-                    yield break;
+                if (Application.loadedLevel != reloadLevel || Application.loadedLevelName != reloadScene) yield break;
 
                 currentScene = reloadScene;
                 lastLevel = reloadLevel;
@@ -596,58 +532,60 @@ namespace MSC_Localization_Core
                     audioRefreshPending = false;
                     RunSurfaceInitialPasses("Recarregar ");
                 }
-                else if (reloadScene == "Intro" || reloadScene == "Ending")
+                else if (reloadScene == "Intro")
                     RunFsmTextHookForScene(reloadScene);
                 if (translate) config.ApplyGameObjectAdjustments();
-
-                // Restart LateUpdate driver with the new surface list (instance hasn't changed but its tick state has)
                 if (lateUpdateHandler != null)
                 {
                     textureReplacementSurface?.ApplyDynamicTextures();
+                    resumeScheduler = false;
                     lateUpdateHandler.Initialize(surfaces);
                 }
-
-                UpdateProgress(progressMode, 7, "Reload concluído.");
-                CoreConsole.Print($"[{Name}] [F8] Recarregou {translations.Count} traduções. Reaplicou fontes/ajustes em {reappliedCount} TextMeshes.");
+                UpdateProgress(progressMode, 4, $"Recarga concluída. {pack.Warnings} aviso(s).");
+                CoreConsole.Print($"[{Name}] [F8] Recarregou {translations.Count} traduções. Reaplicou fontes/ajustes em {translated + fontOnly} TextMeshes.");
                 yield return null;
             }
             finally
             {
                 CloseProgress(progressMode);
                 isReloading = false;
-                if (audioRefreshPending && Application.loadedLevel == reloadLevel)
-                    RefreshAudioSubtitles();
-                audioRefreshPending = false;
-
                 if (reloadHandlerObject != null)
                 {
                     Object.Destroy(reloadHandlerObject);
                     reloadHandlerObject = null;
                 }
+
+                // If Unity interrupts reapplication in this scene, resume scheduled work.
+                bool refresh = audioRefreshPending;
+                audioRefreshPending = false;
+                if (Application.loadedLevel == reloadLevel && Application.loadedLevelName == reloadScene)
+                {
+                    if (resumeScheduler && lateUpdateHandler != null) lateUpdateHandler.Initialize(surfaces);
+                    if (refresh) RefreshAudioSubtitles();
+                }
             }
         }
 
-        void TranslateScene()
+        private void TranslateScene()
         {
-            // Find all TextMesh components in the scene, including inactive objects.
-            TextMesh[] allTextMeshes = LocalizationUtils.GetAllTextMeshesIncludingInactive();
-            int translatedCount = 0;
-            int forcedFontAppliedCount = 0;
+            var meshes = LocalizationUtils.GetAllTextMeshesIncludingInactive();
+            int translated = 0, fontOnly = 0;
+            ApplyMeshes(meshes, 0, meshes.Length, true, false, ref translated, ref fontOnly);
+            CoreConsole.Print($"[{Name}] Tradução da cena concluída: {translated}/{meshes.Length} objetos TextMesh traduzidos, passe de fonte forçada: {fontOnly}");
+        }
 
-            foreach (TextMesh tm in allTextMeshes)
+        private void ApplyMeshes(TextMesh[] meshes, int begin, int end, bool translate, bool reapplyFonts,
+            ref int translated, ref int fontOnly)
+        {
+            for (int i = begin; i < end; i++)
             {
-                if (tm == null)
-                    continue;
-
+                TextMesh tm = meshes[i];
+                if (tm == null) continue;
                 string path = LocalizationUtils.GetGameObjectPath(tm.gameObject);
-
-                if (!translator.ApplySceneText(tm, path, translate: true, reapplyFonts: false, out bool fontOnly))
-                    continue;
-                if (fontOnly) forcedFontAppliedCount++;
-                else translatedCount++;
+                if (!translator.ApplySceneText(tm, path, translate, reapplyFonts, out bool onlyFont)) continue;
+                if (onlyFont) fontOnly++;
+                else translated++;
             }
-
-            CoreConsole.Print($"[{Name}] Tradução da cena concluída: {translatedCount}/{allTextMeshes.Length} objetos TextMesh traduzidos, passe de fonte forçada: {forcedFontAppliedCount}");
         }
     }
 

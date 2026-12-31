@@ -82,7 +82,7 @@ FugazOne-Regular = MyLocalizedFont
 Heebo-Black = MyLocalizedFont-Bold
 ```
 
-Font assets must exist in `fonts.unity3d` with names matching the right side values.
+Each name on the right must exist in `fonts.unity3d`. The Brazilian Portuguese pack maps both MSC Dosis fonts to `Dosis-SemiBold LowCase` to preserve their original mixed-case glyphs. F8 reloads the mappings. Restart the game after replacing the bundle itself.
 
 ### PNG Texture Replacements
 
@@ -107,15 +107,17 @@ Main translation file for UI, TextMesh scans, FSM hook source strings, HUD text,
 # Keys are normalized internally: uppercase and whitespace-stripped
 
 MONDAY = SEGUNDA-FEIRA
-CONNECTION CLOSED = CONEXAO ENCERRADA
-WELCOME TO YOUR NEW LIFE = BEM-VINDO A SUA NOVA VIDA
+CONNECTION CLOSED = CONEXÃO FECHADA
+WELCOME TO YOUR NEW LIFE = BEM-VINDO À SUA NOVA VIDA
 
 # Multiline support
 RALLY RESULTS = RESULTADOS DO RALLY
 ```
 
 Use `\=` when a source or translation contains a literal equals sign, and `\n` for new lines.
-Pattern entries with placeholders such as `{0}` and `{1}` are also supported for game-generated text that contains dynamic numbers or names. Single-slot `{0}` entries also provide their static pieces to FSM text hooks when the game builds a sentence in parts.
+
+For dynamic text, number the source placeholders in order from `{0}` up to `{19}`. Put literal text between consecutive placeholders. The translation can reorder, repeat or omit source parameters. A single-slot pattern can also supply fragments to PlayMaker `BuildString` actions. Exact translations remain independent of these fragments.
+
 ```ini
 Overspeeding. {0}km/h at {1}km/h vehicle limit. = Excesso de velocidade. {0} km/h em zona de {1} km/h.
 ```
@@ -140,14 +142,12 @@ Use `OBJECT` in place of `CLIP` to match the name of the GameObject with the Aud
 Press **F8** to reload edits. The subtitles follow the current playback position without changing the game's dialogue timers. Regular translations in `translate.txt` remain available when expanded subtitles are disabled or the file is missing.
 
 ### translate_teletext.txt
-Category-based translations for the teletext database. Some categories are index-ordered, so keep section order and entry order aligned with the source data. This separate file is used because the game rebuilds some teletext content while the TV is open.
-
-**Order and category names matter.** Keep the `[category]` headers and entry order aligned with the source pages unless you are intentionally updating the teletext database mapping. TV chat sections are intentionally not supported in the MSC port.
+Keep the `[category]` headers and original entry order when editing the teletext database. The game rebuilds some pages while the TV is open. MSC matches the original lines after trimming whitespace on each line. Each source should have a single translation across categories. MSC does not use TV chat sections.
 
 ```ini
 [day]
-MONDAY = SEGUNDA-FEIRA
-TUESDAY = TERCA-FEIRA
+MAANANTAI = SEGUNDA
+TIISTAI = TERÇA
 
 [kotimaa]
 Original headline
@@ -174,7 +174,7 @@ Some short dynamic strings on teletext pages, such as page 188 weather condition
 
 ### translate_mod.txt
 
-Optional extra translations for modded content. It uses the same `key = value` format as `translate.txt`.
+Use the same `key = value` format as `translate.txt` for optional mod translations. The main file takes priority when a normalized key or identical source pattern appears in both files. Within a file, the last duplicate wins. Patterns with more literal text are tried first within each file. Keep general patterns above specific ones to avoid overlap warnings.
 
 ## Removed MWC Surfaces
 
@@ -231,7 +231,7 @@ Contains(GUI/Indicators/) & !Contains(/Shadow) = 0,0,0,0.12
 
 ### Parameter Format
 
-Format:
+Use a period for decimals on every system. Commas separate fields. Leave optional fields empty to keep their original values.
 
 ```text
 Conditions = X,Y,Z[,FontSize,LineSpacing,WidthScale]
@@ -271,11 +271,12 @@ The bundle build target should match the game platform, normally Windows Standal
 
 ### Live Reload
 
-Press **F8** in-game to reload configuration, translations, fonts, surface caches, and runtime hooks:
+Press **F8** in-game to validate and reload translations, font mappings and layout rules. The mod checks the configuration, translation files, teletext, enabled subtitles and mapped fonts before changing the active pack. If validation fails, the current translations stay active. The progress bar shows the first error and its line number when available.
 
 - Edit `config.txt`, `expanded_subtitles.txt`, `translate.txt`, `translate_teletext.txt`, or `translate_mod.txt`.
 - Return to the game and press F8.
-- Check the console/output log for load counts, missing files, and warnings.
+- To restore a label or font, remove its entry or mapping and reload. Keep previously loaded files in place. A missing file cancels the reload.
+- Enable warning and debug messages in the mod settings to see file diagnostics and load counts in the console.
 
 For code changes, close the game, rebuild the mod and restart the game. MSBuild copies the DLL automatically. F8 reloads data and configuration.
 
@@ -303,7 +304,7 @@ For code changes, close the game, rebuild the mod and restart the game. MSBuild 
 - Verify the original font name on the left side of `[FONTS]`.
 - Verify the AssetBundle font asset name on the right side of `[FONTS]`.
 - Make sure `fonts.unity3d` exists in the mod asset folder.
-- Check the console for `Loaded font` messages.
+- Enable debug logs and check the console for `Fonte carregada` messages.
 
 **Text position off?**
 

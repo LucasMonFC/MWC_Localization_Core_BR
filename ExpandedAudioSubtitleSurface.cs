@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.IO;
 using UnityEngine;
 
@@ -22,13 +21,6 @@ namespace MSC_Localization_Core
         private const int OverheadFontSize = 48;
         private const int OverheadSingleLineMaxChars = 45;
 
-        private sealed class SubtitleSegment
-        {
-            public float Timestamp;
-            public float Duration;
-            public string Text;
-        }
-
         private sealed class OverheadTrack
         {
             public AudioSource Source;
@@ -46,15 +38,9 @@ namespace MSC_Localization_Core
             public MeshRenderer ShadowRenderer;
         }
 
-        private readonly Dictionary<string, List<SubtitleSegment>> clipSubtitles =
-            new Dictionary<string, List<SubtitleSegment>>(StringComparer.OrdinalIgnoreCase);
-        private readonly Dictionary<string, List<SubtitleSegment>> objectSubtitles =
-            new Dictionary<string, List<SubtitleSegment>>(StringComparer.OrdinalIgnoreCase);
-        private readonly HashSet<string> objectPathNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        private readonly HashSet<string> dynamicSourceNames = new HashSet<string>(StringComparer.Ordinal);
-        private readonly HashSet<string> dynamicSourcePaths = new HashSet<string>(StringComparer.Ordinal);
-        private readonly HashSet<string> overheadClipTargets = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        private readonly HashSet<string> overheadObjectTargets = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        private SubtitleData subtitles;
+        internal bool HasSubtitles => subtitles != null && subtitles.HasData;
+
         // Only MasterAudio owns the state of a variation. Unknown or externally
         // played sources stay on the direct path, even when their group is idle.
         private sealed class Voice
@@ -123,8 +109,6 @@ namespace MSC_Localization_Core
         private float lastAudioTime = -1f;
         private float currentSegmentEnd;
         private string currentCaption;
-        private bool subtitleDataLoaded;
-        private bool warnedMissingFile;
         private bool warnedMissingHud;
 
         public ExpandedAudioSubtitleSurface(Func<bool> isEnabled)
@@ -140,7 +124,7 @@ namespace MSC_Localization_Core
         {
             assetsFolder = ctx != null ? ctx.AssetsFolder : null;
             translator = ctx != null ? ctx.Translator : null;
-            warnedMissingFile = false;
+            subtitles = ctx?.PreparedSubtitles;
             warnedMissingHud = false;
         }
 
@@ -148,7 +132,7 @@ namespace MSC_Localization_Core
         {
             if (!IsEnabled())
             {
-                if (subtitleDataLoaded)
+                if (subtitles != null)
                 {
                     Reset();
                     ClearTranslations();
@@ -158,7 +142,7 @@ namespace MSC_Localization_Core
 
             if (Application.loadedLevelName != "GAME") return 0;
             LoadSubtitleData();
-            if (clipSubtitles.Count == 0 && objectSubtitles.Count == 0)
+            if (!HasSubtitles)
                 return 0;
 
             BindSubtitleMeshes();
@@ -171,6 +155,7 @@ namespace MSC_Localization_Core
 
         public int MonitorTick(float deltaTime)
         {
+            if (subtitles == null) return 0;
             if (currentSegments != null && (!IsSourcePlayingAudibly(currentSource)
                 || currentSource.clip != currentClip || !IsSourceInRange(currentSource)))
                 StopCurrentTrack();
@@ -222,140 +207,19 @@ namespace MSC_Localization_Core
 
         public void ClearTranslations()
         {
-            clipSubtitles.Clear();
-            objectSubtitles.Clear();
-            objectPathNames.Clear();
-            dynamicSourcePaths.Clear();
-            dynamicSourceNames.Clear();
-            overheadClipTargets.Clear();
-            overheadObjectTargets.Clear();
-            subtitleDataLoaded = false;
+            subtitles = null;
         }
 
-        private int LoadSubtitleFile()
+        private void LoadSubtitleData()
         {
-            if (string.IsNullOrEmpty(assetsFolder))
-                return 0;
-
-            string path = Path.Combine(assetsFolder, "expanded_subtitles.txt");
-            if (!File.Exists(path))
-            {
-                if (!warnedMissingFile)
-                {
-                    warnedMissingFile = true;
-                    CoreConsole.Warning("[ExpandedAudioSubtitleSurface] Arquivo não encontrado: " + path);
-                }
-                return 0;
-            }
-
-            int loaded = 0;
-            string[] lines = TranslationFileParser.ReadLines(path);
-            if (lines == null) return 0;
-            for (int i = 0; i < lines.Length; i++)
-            {
-                string line = lines[i];
-                if (string.IsNullOrEmpty(line) || line.Trim().Length == 0)
-                    continue;
-
-                if (line.TrimStart().StartsWith("#", StringComparison.Ordinal))
-                    continue;
-
-                if (line.StartsWith("DYNAMIC|", StringComparison.Ordinal))
-                {
-                    string sourcePath = line.Substring("DYNAMIC|".Length).Trim();
-                    if (sourcePath.Length > 0 && dynamicSourcePaths.Add(sourcePath))
-                        dynamicSourceNames.Add(sourcePath.Substring(sourcePath.LastIndexOf('/') + 1));
-                    continue;
-                }
-
-                if (line.StartsWith("OVERHEAD|", StringComparison.Ordinal))
-                {
-                    string[] overheadFields = line.Split(new char[] { '|' }, 3);
-                    if (overheadFields.Length == 3 && overheadFields[2].Trim().Length > 0)
-                    {
-                        if (overheadFields[1] == "CLIP")
-                            overheadClipTargets.Add(overheadFields[2].Trim());
-                        else if (overheadFields[1] == "OBJECT")
-                            overheadObjectTargets.Add(overheadFields[2].Trim());
-                        else
-                            CoreConsole.Warning("[ExpandedAudioSubtitleSurface] Tipo overhead inválido na linha " + (i + 1));
-                    }
-                    else
-                    {
-                        CoreConsole.Warning("[ExpandedAudioSubtitleSurface] Metadado overhead inválido na linha " + (i + 1));
-                    }
-                    continue;
-                }
-
-                string[] fields = line.Split(new char[] { '|' }, 5);
-                if (fields.Length != 5)
-                {
-                    CoreConsole.Warning("[ExpandedAudioSubtitleSurface] Linha " + (i + 1) + " inválida em expanded_subtitles.txt");
-                    continue;
-                }
-
-                string targetType = fields[0].Trim();
-                string targetName = fields[1].Trim();
-                float timestamp;
-                float duration;
-                if ((targetType != "CLIP" && targetType != "OBJECT")
-                    || targetName.Length == 0
-                    || !float.TryParse(fields[2], NumberStyles.Float, CultureInfo.InvariantCulture, out timestamp)
-                    || !float.TryParse(fields[3], NumberStyles.Float, CultureInfo.InvariantCulture, out duration)
-                    || float.IsNaN(timestamp) || float.IsInfinity(timestamp)
-                    || float.IsNaN(duration) || float.IsInfinity(duration)
-                    || timestamp < 0f || duration < 0f || fields[4].Length == 0)
-                {
-                    CoreConsole.Warning("[ExpandedAudioSubtitleSurface] Linha " + (i + 1) + " inválida em expanded_subtitles.txt");
-                    continue;
-                }
-
-                Dictionary<string, List<SubtitleSegment>> destination = targetType == "CLIP" ? clipSubtitles : objectSubtitles;
-                int lastSlash = targetName.LastIndexOf('/');
-                if (targetType == "OBJECT" && lastSlash >= 0)
-                    objectPathNames.Add(targetName.Substring(lastSlash + 1));
-                List<SubtitleSegment> script;
-                if (!destination.TryGetValue(targetName, out script))
-                {
-                    script = new List<SubtitleSegment>();
-                    destination[targetName] = script;
-                }
-
-                script.Add(new SubtitleSegment
-                {
-                    Timestamp = timestamp,
-                    Duration = duration,
-                    Text = fields[4]
-                });
-                loaded++;
-            }
-
-            SortScripts(clipSubtitles);
-            SortScripts(objectSubtitles);
-            return loaded;
+            if (subtitles != null) return;
+            string path = Path.Combine(assetsFolder ?? string.Empty, SubtitleData.FileName);
+            subtitles = SubtitleData.Parse(path, TranslationFileParser.ReadLines(path));
         }
 
         private bool IsEnabled()
         {
             return isEnabled == null || isEnabled();
-        }
-
-        private void LoadSubtitleData()
-        {
-            if (subtitleDataLoaded)
-                return;
-
-            int segmentCount = LoadSubtitleFile();
-            subtitleDataLoaded = true;
-            int scriptCount = clipSubtitles.Count + objectSubtitles.Count;
-            if (segmentCount > 0)
-                CoreConsole.Print("[ExpandedAudioSubtitleSurface] Carregou " + scriptCount + " roteiros de áudio e " + segmentCount + " trechos");
-        }
-
-        private static void SortScripts(Dictionary<string, List<SubtitleSegment>> scripts)
-        {
-            foreach (List<SubtitleSegment> segments in scripts.Values)
-                segments.Sort(delegate(SubtitleSegment left, SubtitleSegment right) { return left.Timestamp.CompareTo(right.Timestamp); });
         }
 
         private void BindSubtitleMeshes()
@@ -402,8 +266,8 @@ namespace MSC_Localization_Core
                 if (source == null) continue;
                 GameObject ownerObject = source.gameObject;
                 string ownerName = ownerObject.name;
-                bool dynamicSource = dynamicSourceNames.Contains(ownerName)
-                    && dynamicSourcePaths.Contains(LocalizationUtils.GetGameObjectPath(ownerObject));
+                bool dynamicSource = subtitles.DynamicSourceNames.Contains(ownerName)
+                    && subtitles.DynamicSourcePaths.Contains(LocalizationUtils.GetGameObjectPath(ownerObject));
                 if (!dynamicSource && !TryResolveScript(ownerObject, ownerName, source.clip, out _)) continue;
 
                 var voice = new Voice { Source = source, Priority = count++, Dynamic = dynamicSource };
@@ -568,24 +432,24 @@ namespace MSC_Localization_Core
             {
                 voice.ClassifiedClip = clip;
                 voice.RefreshClassification = Time.unscaledTime + 0.5f;
-                voice.Overhead = (clip != null && overheadClipTargets.Count != 0 && overheadClipTargets.Contains(clip.name))
-                    || (overheadObjectTargets.Count != 0 && overheadObjectTargets.Contains(voice.Source.gameObject.name));
+                voice.Overhead = (clip != null && subtitles.OverheadClips.Count != 0 && subtitles.OverheadClips.Contains(clip.name))
+                    || (subtitles.OverheadObjects.Count != 0 && subtitles.OverheadObjects.Contains(voice.Source.gameObject.name));
             }
             return voice.Overhead;
         }
 
         private bool TryResolveScript(GameObject owner, string ownerName, AudioClip clip, out List<SubtitleSegment> script)
         {
-            if (objectSubtitles.Count != 0)
+            if (subtitles.Objects.Count != 0)
             {
-                if (objectPathNames.Contains(ownerName)
-                    && objectSubtitles.TryGetValue(LocalizationUtils.GetGameObjectPath(owner), out script))
+                if (subtitles.ObjectPathNames.Contains(ownerName)
+                    && subtitles.Objects.TryGetValue(LocalizationUtils.GetGameObjectPath(owner), out script))
                     return true;
-                if (objectSubtitles.TryGetValue(ownerName, out script)) return true;
+                if (subtitles.Objects.TryGetValue(ownerName, out script)) return true;
             }
 
             script = null;
-            return clip != null && clipSubtitles.Count != 0 && clipSubtitles.TryGetValue(clip.name, out script);
+            return clip != null && subtitles.Clips.Count != 0 && subtitles.Clips.TryGetValue(clip.name, out script);
         }
 
         private static float GetSegmentEnd(
@@ -641,7 +505,7 @@ namespace MSC_Localization_Core
 
         private void UpdateTracks()
         {
-            bool hasOverhead = overheadClipTargets.Count != 0 || overheadObjectTargets.Count != 0;
+            bool hasOverhead = subtitles.OverheadClips.Count != 0 || subtitles.OverheadObjects.Count != 0;
             if (!hasOverhead && currentSource != null && !currentSourceIsDynamic) return;
 
             for (int i = overheadTracks.Count - 1; i >= 0; i--)
@@ -825,10 +689,11 @@ namespace MSC_Localization_Core
 
             mesh.anchor = TextAnchor.LowerCenter;
             mesh.alignment = TextAlignment.Center;
-            mesh.fontSize = OverheadFontSize;
+            bool dynamicFont = subtitleMesh != null && subtitleMesh.font != null && subtitleMesh.font.dynamic;
+            mesh.fontSize = dynamicFont ? OverheadFontSize : 0;
             mesh.characterSize = OverheadCharacterSize;
             mesh.richText = false;
-            mesh.fontStyle = subtitleMesh != null ? subtitleMesh.fontStyle : FontStyle.Normal;
+            mesh.fontStyle = dynamicFont ? subtitleMesh.fontStyle : FontStyle.Normal;
             mesh.color = shadow
                 ? (shadowMesh != null ? shadowMesh.color : Color.black)
                 : (subtitleMesh != null ? subtitleMesh.color : Color.white);
